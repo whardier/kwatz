@@ -1,0 +1,105 @@
+# Kwatz
+
+Local CLI and MCP for ingest, retrieval, and synthesis.
+
+## Project knowledge (OKF)
+
+`knowledge/` is the project's durable memory: an Open Knowledge Format (OKF) v0.3 bundle, tracked in Git. These rules
+apply to every agent, including GSD agents and other subagents.
+
+### Before deciding
+
+Check for an existing decision before making or changing a significant one. Start at `knowledge/decisions/index.md`, or
+search the bundle:
+
+```bash
+uv run --no-project --with pyyaml .claude/skills/okf-consume/scripts/scan.py knowledge --grep sqlite
+```
+
+Follow what is recorded. If you think a decision is wrong, say so instead of quietly working around it.
+
+### When to record
+
+Record a decision when someone later would ask "why is it like this?":
+
+- choosing a dependency, framework, protocol, storage or data format
+- setting or changing architecture, a public interface, or a project-wide convention
+- rejecting a reasonable alternative, or accepting a known risk or limitation
+- changing or reversing something already recorded
+
+Skip routine implementation details, task status, and anything the code already makes obvious. Never invent rationale,
+alternatives, or approval. If the reason is unknown, write that it is unknown.
+
+### How to record
+
+The `okf-generate` skill has the full format rules. Load it for anything beyond a simple decision.
+
+1. Create `knowledge/decisions/YYYY-MM-DD-short-slug.md`, one decision per file:
+
+   ```markdown
+   ---
+   type: Decision
+   title: Use SQLite for the local index
+   description: One sentence that makes sense in a list.
+   status: draft
+   tags: [storage]
+   generated: { by: "claude-code/<model-id>", at: "2026-01-31T14:00:00Z" }
+   ---
+
+   # Use SQLite for the local index
+
+   ## Context
+   ## Decision
+   ## Alternatives considered
+   ## Consequences
+   ```
+
+   Keep `status: draft` until the user has agreed to the decision, then remove the line. Use the real UTC time. Add
+   `verified` only when the user confirms the written record and tells you which `human:<id>` to use.
+2. Add it to `knowledge/decisions/index.md`, and add an entry under today's date at the top of `knowledge/log.md`.
+3. Validate, and fix every error and warning:
+
+   ```bash
+   uv run --no-project --with pyyaml .claude/skills/okf-generate/scripts/validate.py knowledge --strict
+   ```
+
+4. Commit the record with the change it explains.
+
+In the body, link to other concepts with paths relative to the file. In frontmatter, start bundle paths with `/`.
+
+To replace a decision, write a new one that links to the old one. Then set the old one to `status: deprecated` with
+`superseded_by: /decisions/<new-file>.md`, and keep its reasoning as written.
+
+Do not run mdformat on `knowledge/`. It breaks footnote citations.
+
+### Subagents
+
+- If you can write files, create the decision file. If other agents may be running in parallel, leave `index.md` and
+  `log.md` to the orchestrator to avoid merge conflicts, and list the new file in your final report.
+- If you cannot write files, or your instructions restrict what you may write, put the decision under a
+  "Decisions to record" heading in your final report.
+- The orchestrator records reported decisions and updates `index.md` and `log.md` before finishing the step.
+
+### GSD
+
+`.planning/` stays GSD's working record, in GSD's own formats. Copy decisions that outlive the phase into the bundle, and
+name the `.planning/` file they came from in the Context section:
+
+| Step | Decisions to look for |
+|---|---|
+| new project, new milestone | Key Decisions in `PROJECT.md` |
+| discuss phase | the `<decisions>` section of the phase `CONTEXT.md` |
+| research, plan phase | technology choices and rejected options |
+| execute phase | deviations from the plan, and decisions listed in `SUMMARY.md` |
+| verify, complete milestone | accepted gaps and risks, and decisions that turned out wrong |
+
+### ADRs and arc42
+
+The `documentation-and-adrs` and `arc42-documentation` skills supply the method. This section overrides where they put
+their output and how they number it.
+
+- ADRs are the decision files above, not `docs/decisions/` or `docs/adr/`. Extra sections, such as a Pugh matrix, are
+  welcome. Record the "Accepted (inferred)" status from the arc42 skill as `status: draft`, and say it is inferred.
+- arc42 chapters go in `knowledge/architecture/`, not `src/docs/`, one Markdown file per chapter such as
+  `05-building-block-view.md`, with `type: Architecture Chapter`. Put PlantUML in fenced `plantuml` blocks.
+- Chapter 9 links to the decision files instead of repeating them. Decisions refer to Chapter 11 risks by ID (`R-001`).
