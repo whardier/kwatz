@@ -1,0 +1,5 @@
+{
+  "name": "o11y-dev/opentelemetry-skill",
+  "mode": "vendored",
+  "dependencies": {}
+}
