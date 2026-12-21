@@ -1,7 +1,10 @@
 # mdformat finds this file by walking up from each input path. It does not read pyproject.toml.
 exclude = [
-  # Installed skills are hash-pinned in skills-lock.json.
+  # Skills and the sync rules carry frontmatter and tables that mdformat rewrites.
   ".claude/**",
+
+  # Vendored reference skills are hash-pinned in .reference/skills.sh/skills-lock.json.
+  ".reference/**",
 
   # mdformat escapes footnote definitions ([^id]: becomes \[^id\]:), which breaks OKF citations.
   "knowledge/**",

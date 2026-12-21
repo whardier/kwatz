@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ---
-# name: setup-skills
+# name: sync-reference-skills
 # description: >
-#   Installs skills.sh skills targeting the claude-code agent.
-#   Skills extend agent capabilities with domain-specific knowledge and patterns.
-#   Run during project onboarding or after adding new skill entries.
-# usage: ./scripts/setup-skills.sh
+#   Vendors reference skills into .reference/skills.sh/. These are raw sources, not active skills: the skill-sync-plan,
+#   skill-sync-write, and skill-sync-review skills consolidate them into .claude/skills/.
+#   Run during project onboarding, after adding a skill entry below, or to pick up upstream changes.
+# usage: ./scripts/sync-reference-skills.sh
 # requires:
 #   - git
 #   - node
@@ -15,12 +15,19 @@
 set -exu -o pipefail
 
 REPO_DIR="$(git rev-parse --show-toplevel)"
-cd "${REPO_DIR}"
+REFERENCE_DIR="${REPO_DIR}/.reference/skills.sh"
 
-# Installs one or more skills from a single repo with one `npx skills add` call, so each repo is fetched once.
+mkdir -p "${REFERENCE_DIR}"
+cd "${REFERENCE_DIR}"
+
+# Vendors one or more skills from a single repo with one `npx skills add` call, so each repo is fetched once.
 # Usage: add_skills <repo> <skill> [<skill> ...]
 #
-# Skills are copied (not symlinked) into .claude/skills/ and recorded in skills-lock.json.
+# Skills are copied into .reference/skills.sh/.agents/skills/ and recorded in .reference/skills.sh/skills-lock.json.
+#
+# --agent universal is deliberate: it installs to .agents/skills. Installing for claude-code would create a nested
+# .claude/skills directory, which Claude Code loads as active skills once it reads a file under .reference/.
+#
 # --json is deliberate: without it, the CLI silently skips a misspelled or removed skill and exits 0 as long as
 # at least one other skill matched. With it, any skill that isn't found makes the command, and this script, fail.
 #
@@ -30,7 +37,7 @@ cd "${REPO_DIR}"
 add_skills() {
     local repo="$1"
     shift
-    npx --yes skills add "$repo" --agent claude-code --skill "$@" --copy --yes --json
+    npx --yes skills add "$repo" --agent universal --skill "$@" --copy --yes --json
 }
 
 # github/awesome-copilot: commit workflows and agent evaluation
@@ -57,6 +64,7 @@ add_skills github/awesome-copilot \
 #   Creating, updating, migrating, and validating OKF v0.3 bundles: directories of Markdown concepts with YAML
 #   frontmatter. Covers provenance, honest authorship and verification, lifecycle, links, and index.md and log.md
 #   files. Includes scripts/validate.py, the conformance check this project runs on knowledge/ (needs PyYAML).
+#   Copied unchanged into .claude/skills/, where CLAUDE.md and the validation hook expect it.
 #
 # okf-consume
 #   Answering questions from an OKF bundle without changing it, reporting the trust tier, status, and freshness of each
