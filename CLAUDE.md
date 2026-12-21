@@ -103,3 +103,13 @@ their output and how they number it.
 - arc42 chapters go in `knowledge/architecture/`, not `src/docs/`, one Markdown file per chapter such as
   `05-building-block-view.md`, with `type: Architecture Chapter`. Put PlantUML in fenced `plantuml` blocks.
 - Chapter 9 links to the decision files instead of repeating them. Decisions refer to Chapter 11 risks by ID (`R-001`).
+
+## Skills
+
+Upstream skills are vendored under `.reference/` as raw material and are not loaded from there. They become active
+skills in `.claude/skills/` only through `/skill-sync-plan`, `/skill-sync-write`, and `/skill-sync-review`.
+
+- Do not edit `.reference/skills.sh/`. Rerun `scripts/sync-reference-skills.sh` to change it.
+- Do not copy a reference skill into `.claude/skills/` by hand, and change a consolidated skill only through a sync
+  run. The rules are in `.claude/skill-sync/consolidation-rules.md`; read them only when running a sync.
+- `okf-generate` and `okf-consume` are copied through unchanged. Do not edit them.
