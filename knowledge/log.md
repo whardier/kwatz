@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+* **Update**: The project owner moved the [MCP server](decisions/2026-12-22-mcp-server.md) decision to provisional.
+* **Creation**: Drafted the [MCP server](decisions/2026-12-22-mcp-server.md) decision at the project owner's direction: a thin MCP door written in the project, without FastAPI-MCP or the official MCP SDK, which bring in more than it needs.
 * **Update**: Replaced the five-valued `status` with an `x-adr-status` attribute, at the project owner's direction: the [ADR status](decisions/2026-12-22-adr-status.md) record supersedes the [five-valued status](decisions/2026-12-22-decision-status.md) record. Every decision now states `x-adr-status`, `status` keeps to OKF's own values, and the OKF skill copies match their reference again with the patch removed. The new [frontmatter attributes](standards/frontmatter-attributes.md) standard reserves the `x-adr-*` and `x-arc42-*` namespaces and lists what is registered.
 * **Update**: Reworked [Record knowledge in OKF](decisions/2026-12-21-record-knowledge-in-okf.md) and [Vendor skills as references](decisions/2026-12-21-consolidate-skills-from-references.md) at the project owner's direction: the OKF skills are adapted to the project's local requirements and are no longer kept byte for byte. Their validator and scan script now accept the five decision statuses.
 * **Update**: The [version targets](standards/version-targets.md) gain Keep a Changelog 2.0.0 as the format of `CHANGELOG.md`, moved from 1.1.0 by the project owner during the third skill sync plan.
