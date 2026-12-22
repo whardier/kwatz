@@ -4,6 +4,18 @@ This page explains two things that shape how work is done in this repository: ho
 refined, and how the project's knowledge base is kept. `CLAUDE.md` holds the rules agents follow. This page is the
 explanation for people. Work that is planned and not yet done is in [TODO.md](TODO.md).
 
+## Claude Code setup
+
+`.claude/settings.json` enables the Context7 plugin for this repository, so agents look up current library
+documentation here whether or not the plugin is turned on in your own settings. Enabling does not install it. Run
+this once in each clone:
+
+```bash
+claude plugin install context7@claude-plugins-official --scope project
+```
+
+Until then the plugin does not load, and `/plugin` lists it under Errors as not installed here.
+
 ## Agent skills
 
 ### Why skills are refined instead of installed

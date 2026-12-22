@@ -170,6 +170,27 @@ registration, add a log entry, and validate.
 Unlike a decision, a registration is edited in place when a subscriber is added or its registration status changes.
 A breaking change is a new registration that links to the old one, which becomes `retired`.
 
+## Library documentation (Context7)
+
+`.claude/settings.json` enables the Context7 plugin for this repository. These rules apply to every agent, including
+GSD agents and other subagents.
+
+- Look a library, framework, SDK, API, CLI tool, or cloud service up in Context7 before writing code or
+  configuration that uses it, and before stating a fact about it: its API, options, defaults, versions, or
+  supported features. Do this even for a well-known library. Recall can be out of date.
+- Resolve the library ID first, then query one concept per call. The tools are named
+  `mcp__plugin_context7_context7__resolve-library-id` and `mcp__plugin_context7_context7__query-docs`. If they are
+  listed as deferred, load them.
+- Skip it for general programming concepts, for changes that use only the library APIs already in the code, and for
+  documentation that is already in the conversation.
+- **Warn when Context7 is not in use.** If its tools are not available, or a call fails, say so plainly at the top
+  of your reply or final report: that Context7 was not used, why, and which claims were therefore not checked
+  against current documentation. Do not go on silently from recall. When the plugin is not installed, give the
+  fix: `claude plugin install context7@claude-plugins-official --scope project`.
+- Without Context7, check the library's own documentation by URL where you can, and name the source.
+- A subagent that could not reach Context7 says so in its final report, and the orchestrator passes the warning on
+  to the user.
+
 ## Skills
 
 Upstream skills are vendored under `.reference/` as raw material and are not loaded from there. They become active
