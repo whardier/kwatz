@@ -1,5 +1,7 @@
 # Kwatz
 
+![Kwatz](docs/assets/kwatz.jpg)
+
 Kwatz keeps a local, time-ordered mirror of your Jira, Confluence, and GitHub content. It stores how things changed
 as well as how they are now, so agents and people can read all of it, and its history, without going through the
 upstream APIs.
@@ -57,6 +59,9 @@ Summaries over time, trajectory analysis, synthesis agents, and search indexing 
 | `scripts/` | Checks that run as commit hooks. |
 
 ## Contributing
+
+Images are stored with [Git LFS](https://git-lfs.com). Install it and run `git lfs install` once in your clone, or
+the image above arrives as a small text pointer.
 
 [DEVELOPMENT.md](DEVELOPMENT.md) explains how work is done here, and [TODO.md](TODO.md) lists what is planned.
 Changes go directly to `main` for now.
