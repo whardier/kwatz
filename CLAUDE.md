@@ -57,6 +57,8 @@ The `okf-generate` skill has the full format rules. Load it for anything beyond 
    Keep `status: draft` until the user has agreed to the decision, then remove the line. Use the real UTC time. Add
    `verified` only when the user confirms the written record and tells you which `human:<id>` to use.
 2. Add it to `knowledge/decisions/index.md`, and add an entry under today's date at the top of `knowledge/log.md`.
+   End the index line with the status in bold: `**Status: draft.**`, `**Status: adopted.**` (no `status` line in the
+   file), or `**Status: deprecated.**`. Update it whenever the file's status changes.
 3. Validate, and fix every error and warning:
 
    ```bash
@@ -67,8 +69,15 @@ The `okf-generate` skill has the full format rules. Load it for anything beyond 
 
 In the body, link to other concepts with paths relative to the file. In frontmatter, start bundle paths with `/`.
 
-To replace a decision, write a new one that links to the old one. Then set the old one to `status: deprecated` with
-`superseded_by: /decisions/<new-file>.md`, and keep its reasoning as written.
+Name the file for the area of work (`python-testing`, `timestamps`), not for the answer or its finality. The title can
+state the answer.
+
+A draft may be rewritten. Once a decision is adopted (the `status: draft` line is removed), its file is not edited
+again, apart from the status change below. To adjust or extend it, write a new dated record that links to the earlier
+one under a "Builds on" heading and says what changed, so the trajectory can be followed from record to record.
+
+To replace a decision outright, write a new one that links to the old one. Then set the old one to
+`status: deprecated` with `superseded_by: /decisions/<new-file>.md`, and keep its reasoning as written.
 
 Do not run mdformat on `knowledge/`. It breaks footnote citations.
 
@@ -112,4 +121,5 @@ skills in `.claude/skills/` only through `/skill-sync-plan`, `/skill-sync-write`
 - Do not edit `.reference/skills.sh/`. Rerun `scripts/sync-reference-skills.sh` to change it.
 - Do not copy a reference skill into `.claude/skills/` by hand, and change a consolidated skill only through a sync
   run. The rules are in `.claude/skill-sync/consolidation-rules.md`; read them only when running a sync.
-- `okf-generate` and `okf-consume` are copied through unchanged. Do not edit them.
+- `okf-generate` and `okf-consume` are copied through verbatim, with only a `sources` block added to their
+  frontmatter. Do not edit them.

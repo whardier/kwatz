@@ -27,6 +27,14 @@ are copied into the bundle.
 Agents read and write the files directly, using the official `okf-consume` and `okf-generate` skills. The rules are in
 `CLAUDE.md`.
 
+How records are kept:
+
+- A decision file is named by date and area of work, not by number and not by the answer.
+- A record is `status: draft` until the project owner agrees to it. A draft may be rewritten.
+- An adopted record is not edited again. An adjustment is a new dated record that links back to the one it builds
+  on, so the trajectory can be followed.
+- The decisions index shows each record's status at the end of its line.
+
 ## Alternatives considered
 
 - **OpenKnowledge (Inkeep) MCP server and skill.** Rejected by the project owner, who does not want a dependency on
