@@ -15,8 +15,8 @@ sources:
 
 # Python testing
 
-Targets pytest 9 on Python 3.14. pytest-asyncio, pytest-cov, and Hypothesis have no version target: check each
-one's documentation for the installed version. Run everything through uv: `uv run pytest`.
+Targets pytest 9, pytest-cov 7, and Hypothesis 6 on Python 3.14. pytest-asyncio has no version target: check its
+documentation for the installed version. Run everything through uv: `uv run pytest`.
 
 ## Layout and configuration
 

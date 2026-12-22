@@ -69,7 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
   `uvicorn --factory app.main:create_app`.
 - Create the engine in the lifespan, not at import time, and dispose it after `yield`.
 - Use `lifespan`, not `@app.on_event`: those decorators are deprecated, and FastAPI skips them when `lifespan` is set.
-  A mounted sub-application runs its own lifespan, not the parent's.
+  A mounted sub-application's lifespan does not run at all unless the parent's lifespan enters it.
 - CORS: list origins from configuration. With `allow_credentials=True`, none of `allow_origins`, `allow_methods`, or
   `allow_headers` may be `["*"]`; name each value.
 - Leave `echo` off on the engine outside local debugging; it logs every statement.
