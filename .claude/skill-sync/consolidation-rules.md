@@ -301,7 +301,9 @@ rg -uun -i -e '\bpython-jose\b' -e '\bfrom jose\b' -e '\bpasslib\b' -e '\bmemory
 # stale APIs
 rg -uun -e '\bclass Config:' -e '\.from_orm\(' -e '\.parse_obj\(' -e '@(root_)?validator\b' \
   -e '\bget_event_loop\(\)' -e 'AsyncClient\(\s*app\s*=' \
-  -e '\bfrom typing import\b.*\b(List|Dict|Set|Tuple|Optional|Union)\b' .claude/skills --glob '!**/okf-*/**'
+  -e '\bfrom typing import\b.*\b(List|Dict|Set|Tuple|Optional|Union)\b' \
+  -e '\bdatetime\.(now|utcnow)\(' -e '\b(Magic|Async)Mock\b' -e '\buv-pre-commit\b' \
+  .claude/skills --glob '!**/okf-*/**'
 
 # insecure defaults
 rg -uun -e 'allow_origins\s*=\s*\[\s*."\*".\s*\]' -e '\bcors:\s*true\b' \

@@ -85,9 +85,10 @@ sync log. What stood out:
 - **Completeness has to be enforced.** The first attempt activated only the skills that looked relevant that day. The
   drift check now fails until every reference has an active skill.
 
-Still open from that run: no security advisory source is checked, and Context7 is not configured, so verification
-uses canonical documentation by URL. Decisions adopted after the skills were written left several skills behind
-them; the sync log lists each one under "Standards delta for the next run", and a second run picks them up.
+Still open from that run: no security advisory source is checked. Context7 was not available during the first
+run, so it verified against canonical documentation by URL; later runs use Context7 first when the session has it.
+Decisions adopted after the skills were written left several skills behind them; the sync log lists each one under
+"Standards delta for the next run", and a second run picks them up.
 
 ## Knowledge base
 

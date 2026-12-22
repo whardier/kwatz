@@ -7,6 +7,302 @@ Newest run first. Each run records the reference roots it read, routing collisio
 each was resolved. On a re-run of the same date, refresh that date's section in place. New resolution rows take the
 next free R (routing) or C (contradiction) ID.
 
+## 2026-12-22 (second run: written and reviewed, done 2026-12-22)
+
+Plan: `tmp/2026-12-22-skill-sync/plan.md`, status DONE (2026-12-22). A re-sync: 16 existing skills changed and 1
+was added, in 4 batches. No reference changed upstream; every change comes from a decision adopted on 2026-12-22
+after the first run's skills were written.
+
+### Summary
+
+- **Factored out:**
+  - Standard-library `datetime` for timestamps, from `python-architecture-patterns`, `python-background-jobs`,
+    `python-fastapi`, and `python-testing`.
+  - The sub-domain grouping scheme and the `api/`, `services/`, `repositories/` scheme in `python-project-structure`,
+    and the "start from three layers" advice in `python-architecture-patterns` and `python-design-patterns`. The
+    project has one layout now.
+  - `AsyncMock` for the project's own collaborators, the `slow` marker, and the `fail_under = 80` placeholder
+    (`python-testing`).
+  - CI steps that call Ruff, ty, and pytest one by one, and the published `uv-pre-commit` hook (`python-uv`,
+    `python-code-style`, `python-testing`).
+  - The generic SQLAlchemy repository called from handlers, untyped `app.state`, and `Depends(scope="lifespan")` as
+    an alternative (`python-fastapi`).
+  - Hooks and the CI gate move to one owner, `python-code-style`. Connector factories and the import contracts move
+    to one owner, `python-architecture-patterns`.
+- **Updated:**
+  - `python-code-style`: `ASYNC`, prek hooks, the CI gate, comment rules.
+  - `python-uv`, `python-type-safety`, `python-packaging`: `~=` ranges. `python-uv` also gains the three-day cooldown
+    and the GitHub container registry.
+  - `python-project-structure`: the four-layer tree and the five test directories.
+  - `python-architecture-patterns`: import-linter contracts, connector factories, frozen slotted models with
+    `from_raw`, `PurePosixPath` keys.
+  - `python-error-handling`: one base class, the ordered error-to-response table, logging and no-echo rules.
+  - `python-fastapi`: typed state, the lifespan on an exit stack, providers, use cases built per request.
+  - `python-testing`: the layout, fakes, guards (pytest-socket, typeguard, env isolation), doctests, Hypothesis
+    profiles, the three markers.
+  - `python-configuration`, `python-resilience`, `python-design-patterns`, `python-background-jobs`,
+    `python-anti-patterns`, `arc42-documentation`, `documentation-and-adrs`: a few lines each.
+- **Refreshed:** None. No reference changed, and `scripts/skill-drift.py` reports every skill `current`.
+- **Gaps filled:**
+  - Timestamp guidance, which no reference covers: a new `python-timestamps` skill from a local reference.
+  - Persistence, which no skill teaches as the project does it: three models, mapper functions, a repository per
+    aggregate, the unit of work as the transaction boundary, and staged writes for stores without transactions
+    (`python-architecture-patterns`, with the SQLAlchemy side in `python-fastapi`).
+  - Integration control registrations, which no skill mentions.
+  - Found while writing, not planned: `python-fastapi` moves password hashing behind a port and stops startup on a
+    short JWT secret; `python-testing` forbids a package import in any `conftest.py` and names the hole in the socket
+    guard; `python-anti-patterns` gains lines on moving tags and unranged dependencies.
+- **Planned and not done:** Nothing in the plan was left unwritten. No advisory source was checked, in this run or
+  the first.
+
+### Run record
+
+- **Reference roots:** `.reference/skills.sh/.agents/skills/` (24 skills, unchanged) and
+  `.reference/local/.agents/skills/` (empty; `python-timestamps` is added in batch 1).
+- **Standards:** targets verified 2026-12-22 against the PyPI JSON API and endoflife.date. Every existing target is
+  `current`. No advisory source was checked.
+- **Context7:** unavailable when the plan was approved, available later the same day as a Claude Code plugin in the
+  user's session (not in `.mcp.json`). The plan was rechecked with it. Nothing in the targets, batches, or
+  resolutions changed; four details were added for the write phase: import-linter's `exclude_type_checking_imports`
+  stays unset, uv exempts a package from the cooldown with `exclude-newer-package = { name = false }`, pytest-socket
+  may need `--allow-unix-socket` for asyncio tests, and typeguard's `InstrumentationWarning` catches a package
+  imported too early. The plan lists the library IDs.
+- **User decisions:**
+  - A new `python-timestamps` skill owns timestamp guidance.
+  - pytest-asyncio 1 in strict mode: "we will be testing more than just fastapi async." See
+    `knowledge/decisions/2026-12-22-python-async-testing.md`.
+  - The persistence record is adopted as written. See
+    `knowledge/decisions/2026-12-22-persistence-and-unit-of-work.md`.
+
+### Target map
+
+| Batch | Skills |
+| ----- | ------ |
+| 1 | `python-timestamps` (new), `python-code-style`, `python-uv`, `python-type-safety`, `python-packaging` |
+| 2 | `python-project-structure`, `python-architecture-patterns`, `python-error-handling`, `python-configuration`, `python-design-patterns` |
+| 3 | `python-fastapi`, `python-testing`, `python-resilience`, `python-background-jobs` |
+| 4 | `python-anti-patterns`, `arc42-documentation`, `documentation-and-adrs` |
+
+Unchanged: `git-commit`, `agentic-eval`, `python-async`, `python-langchain`, `python-performance`,
+`python-opentelemetry`, `opentelemetry-collector`, `okf-generate`, `okf-consume`.
+
+### Routing resolutions
+
+| ID | Collision | Resolution |
+| --- | --- | --- |
+| R13 | Timestamps have no owner; five skills show `datetime` in passing | `python-timestamps` owns it; the others use its forms and point to it |
+| R14 | Hooks and CI in four skills | `python-code-style` owns hooks and the CI gate; `python-uv` keeps install and cache |
+| R15 | Test layout in three skills | The tree stays with `python-project-structure`; `python-testing` owns what each directory may fake |
+| R16 | Domain models and errors span two skills | Models and value types to `python-architecture-patterns`; the hierarchy and response table to `python-error-handling` |
+| R17 | Lifecycle spans three skills | Connector factories and the composition root to `python-architecture-patterns`; the HTTP lifespan, state, and providers to `python-fastapi` |
+| R18 | Registering an interface | `documentation-and-adrs` says when; `arc42-documentation` lists them in Chapter 3; `CLAUDE.md` holds the format |
+
+### Contradiction resolutions
+
+| ID | Contradiction | Resolution | Decided by |
+| --- | --- | --- | --- |
+| C26 | Sub-domain or handler-service-repository layouts, or four layers | Four layers | Hexagonal architecture record |
+| C27 | `datetime.now(UTC)` (C12) or Whenever | Whenever; C12 is superseded for timestamps | Timestamp record |
+| C28 | `>=0.17,<0.18` or `~=` | `~=` | Dependencies record |
+| C29 | CI calls each tool, or `prek run --all-files` then the tests | The second | Code style record |
+| C30 | Published `uv-pre-commit` hook or local hooks through `uv run --no-sync` | Local hooks | Code style record |
+| C31 | `AsyncMock` for a collaborator or hand-written fakes | Fakes | Testing record |
+| C32 | `slow` marker and a `fail_under` placeholder, or three markers and no threshold | The record's | Testing record |
+| C33 | Validate in `__post_init__` or a `from_raw` constructor | `from_raw` for outside data | Domain models record |
+| C34 | Untyped `app.state` or `Depends(scope="lifespan")`, or typed state | Typed state | Lifecycle record |
+| C35 | Handlers call a service or repository, or one use case | One use case | Hexagonal architecture record |
+| C36 | The session dependency commits, or the use case commits through a unit of work | The use case commits | User; persistence record |
+| C37 | pytest-asyncio strict mode taught while undecided | pytest-asyncio 1, strict | User; async testing record |
+| C38 | `strict = true` and `filterwarnings = ["error"]` go beyond the testing record | Kept; neither contradicts it | Prior resolution |
+
+### Batches written
+
+| Batch | Skill | `SKILL.md` characters, before -> after | Date |
+| ----- | ----- | -------------------------------------- | ---- |
+| 1 | `python-timestamps` | new -> 5,041 | 2026-12-22 |
+| 1 | `python-code-style` | 6,299 -> 10,106 | 2026-12-22 |
+| 1 | `python-uv` | 8,379 -> 9,608 | 2026-12-22 |
+| 1 | `python-type-safety` | 7,494 -> 7,493 | 2026-12-22 |
+| 1 | `python-packaging` | 7,924 -> 7,888 | 2026-12-22 |
+| 2 | `python-project-structure` | 5,481 -> 8,260 | 2026-12-22 |
+| 2 | `python-architecture-patterns` | `SKILL.md` 7,145 + references 13,363 -> 11,684 + 30,471 in 4 files | 2026-12-22 |
+| 2 | `python-error-handling` | 8,287 -> 10,899 | 2026-12-22 |
+| 2 | `python-configuration` | 7,495 -> 8,136 | 2026-12-22 |
+| 2 | `python-design-patterns` | 6,217 -> 6,864 | 2026-12-22 |
+| 3 | `python-fastapi` | `SKILL.md` 9,549 + references 5,231 -> 11,853 + 15,024 in 2 files | 2026-12-22 |
+| 3 | `python-testing` | 8,346 + 3,907 -> 11,510 + 13,229 in 2 files | 2026-12-22 |
+| 3 | `python-resilience` | 7,588 + 4,788 -> 9,545 + 4,788 | 2026-12-22 |
+| 3 | `python-background-jobs` | 4,757 -> 5,317 | 2026-12-22 |
+| 4 | `python-anti-patterns` | 3,389 -> 4,734 | 2026-12-22 |
+| 4 | `arc42-documentation` | 7,532 -> 7,855 | 2026-12-22 |
+| 4 | `documentation-and-adrs` | 9,882 -> 10,542 | 2026-12-22 |
+
+### Corrections
+
+| Skill | Change | Reason | Source |
+| ----- | ------ | ------ | ------ |
+| `python-timestamps` | New skill: `ZonedDateTime` as the type, `format_iso()` and `parse_iso()` as the text form, an injected clock, and what the strict parser rejects | No skill covered timestamps; the timestamp record requires it | Context7 `/ariebovenberg/whenever`; every call executed on Whenever 0.11.1, Python 3.14, with warnings as errors |
+| `python-timestamps` | Names the current calls against the stale ones: `tz_id` not `.tz`, `to_stdlib()` not `py_datetime()`, `Instant.from_timestamp(...).to_tz(...)` not `ZonedDateTime.from_timestamp(...)` | The stale forms warn as deprecated or no longer exist | Executed: `WheneverDeprecationWarning` on two, `AttributeError` on the third |
+| `python-timestamps` | A wall-clock time in a daylight-saving gap needs an explicit `disambiguation` | It emits `ImplicitDisambiguationWarning`, an error under the test configuration | Executed |
+| `python-timestamps` | In a Pydantic union, `ZonedDateTime` goes before `Instant` | The other order discards the zone name | Context7; executed on Pydantic 2 |
+| `python-code-style` | `ASYNC` added to `select` and the selector table, with `ASYNC109` called out | Code style record | Context7 `/websites/astral_sh_ruff`; `ASYNC251`, `ASYNC230`, and `ASYNC109` fired on a bad file (Ruff 0.17.8) |
+| `python-code-style` | New "Hooks" section: `prek.toml` with built-in file checks and local hooks through `uv run --no-sync` for `uv lock --check`, Ruff, and the import contracts | Code style record; a published hook pins a second version | Context7 `/j178/prek`; the file run with `prek run --all-files` on prek 0.6.2 |
+| `python-code-style` | New "CI gate" section replaces the "CI form" command: `prek run --all-files`, then `ty check src scripts`, then pytest | Code style record | Context7 `/j178/prek` (`docs/ci.md`); executed |
+| `python-code-style` | How a rule changes, what needs a decision record, the comment rules, and `ruff~=0.17.0` | Code style and dependencies records | `uv add` executed on uv 0.14.0 |
+| `python-uv` | Every range is a compatible-release specifier; `uv add` needs it passed explicitly | Dependencies record; `--bounds` offers `lower`, `major`, `minor`, `exact` and writes `>=,<` | `uv add --help`; executed |
+| `python-uv` | `exclude-newer = "3 days"` and `exclude-newer-package = { <package> = false }` | Dependencies record; the skill did not teach the cooldown | Context7 `/websites/astral_sh_uv`; locked on uv 0.14.0 (`exclude-newer-span = "P3D"`) |
+| `python-uv` | `required-version = "~=0.14.0"` | Same range form everywhere | Executed |
+| `python-uv` | CI steps run the hooks, not each tool; the published `uv-pre-commit` hook is named as not to be added | Code style record | Executed |
+| `python-uv` | Images are published to `ghcr.io`; name, visibility, tags, and base image stated as undecided | Container platforms record | `knowledge/decisions/2026-12-21-container-platforms.md` |
+| `python-type-safety` | `ty>=1,<2` -> `ty~=1.0` | Dependencies record | Executed |
+| `python-packaging` | `requires = ["hatchling~=1.0", "hatch-vcs~=0.5.0"]`; the "loosest range" advice for libraries replaced by the compatible-release rule | Dependencies record | `uv build` executed with a Git tag |
+| `python-project-structure` | The tree is one package with `domain/`, `use_cases/`, `adapters/`, `infrastructure/`, and five test directories with no `__init__.py`; sub-domain grouping and the `api/`, `services/`, `repositories/` scheme are gone | Architecture and testing records | Executed: same-named test files collect only under `--import-mode=importlib` |
+| `python-project-structure` | "Where things go" names the home of ports, errors, use cases, settings, connector factories, the composition root, storage models, in-memory implementations, test data, and registrations | Records; `CLAUDE.md` | Records |
+| `python-architecture-patterns` | New `references/import-contracts.md`: `layers` with `containers`, `forbidden`, `independence`, `include_external_packages = true` | Architecture record | Context7 `/import-linter/import-linter`; executed on import-linter 2.18: three kept on clean code, each broken by one planted violation |
+| `python-architecture-patterns` | `exclude_type_checking_imports` stays unset | Imports under `TYPE_CHECKING` count; setting it turned a planted violation into a pass | Context7; executed |
+| `python-architecture-patterns` | Contract gotchas: `forbidden` without `include_external_packages` is a configuration error, a dotted external name is rejected, `independence` errors on a module that does not exist, `--contract` matches `id` not `name`, a module directly under the package is outside `layers` | Each is easy to get wrong | Executed |
+| `python-architecture-patterns` | New `references/persistence.md`: three models, mapper functions, one repository port per aggregate, a `UnitOfWork` Protocol that the use case commits, driver errors translated at add, flush, and commit, an in-memory unit of work, staged writes | Persistence record | Executed against a stand-in driver and an in-memory store |
+| `python-architecture-patterns` | Connector factories as `@asynccontextmanager` functions in `infrastructure/connectors.py`, entered on one `AsyncExitStack` | Lifecycle record | Executed |
+| `python-architecture-patterns` | Factories are annotated `AsyncGenerator[T]`, not `AsyncIterator[T]` | ty reports the latter under these decorators as deprecated | Executed on ty 1.5.0 |
+| `python-architecture-patterns` | Values, events, and requests are `@dataclass(frozen=True, slots=True)`; outside data enters through `from_raw`; `PurePosixPath` keys are rejected when they do not survive the round trip | Domain models record | Executed: `a//b` becomes `a/b` and is rejected |
+| `python-architecture-patterns` | `datetime.now(UTC)` removed; timestamps are `ZonedDateTime` values passed in through a clock; identifiers are `uuid.uuid7()` | Timestamp, persistence, and lifecycle records | Context7 `/ariebovenberg/whenever`; executed on Python 3.14 |
+| `python-architecture-patterns` | "Start from the three layers", the Clean and Onion vocabulary paragraph, and the raw-SQL adapter example dropped | Architecture record | Record |
+| `python-error-handling` | One base class in `domain/errors.py`; an error keeps its values and builds its own message; a programming error is a `RuntimeError` subclass outside the hierarchy | Domain models record | Executed |
+| `python-error-handling` | One ordered error table per driving adapter; a row logs one warning line, anything else logs the traceback and returns a generic message | Domain models record | Executed with `caplog`; the rejected input is absent from the logs |
+| `python-error-handling` | A validation message says where and why and no longer includes the value | Domain models record | Executed |
+| `python-error-handling` | The `ApiError` hierarchy and the httpx upload example removed | Room for the above | Plan |
+| `python-configuration` | The settings class lives in `infrastructure/settings.py`; only `infrastructure/` imports it | Lifecycle record | Executed: a settings import in the core breaks the `forbidden` contract |
+| `python-design-patterns` | "Layers" names the four layers and points to `python-architecture-patterns` | Architecture record | Record |
+| `python-fastapi` | Untyped `app.state` replaced by an `ApiState(State)` subclass with declared fields and a keyword-only constructor, assigned once in the lifespan | Lifecycle record; Starlette's `State` stores attributes in a dictionary, so only the constructor makes a missing field an error | Context7 `/kludex/starlette`; executed |
+| `python-fastapi` | The lifespan enters connector factories on one `AsyncExitStack`; a background task is cancelled and awaited; a `ready` flag backs a readiness route | Lifecycle record | Executed: teardown ran in reverse, and a startup that failed part-way closed what had opened |
+| `python-fastapi` | The session dependency that committed is gone; a `yield` provider enters the unit of work and the use case commits | Persistence record | Context7 `/websites/fastapi_tiangolo`; executed |
+| `python-fastapi` | A handler calls one use case built per request; the generic repository is dropped; `Depends(scope="lifespan")` is a "do not use" line | Architecture and lifecycle records | Executed |
+| `python-fastapi` | One exception handler driven by the ordered error table replaces `HTTPException` in handlers | Domain models record | Executed: no input echoed; an unmapped error returns a generic 500 and logs the traceback |
+| `python-fastapi` | `create_app()` and the lifespan live in `infrastructure/`; the state, providers, routers, and error handler live in the HTTP adapter | Only wiring names concrete adapters and reads settings | Executed layout |
+| `python-fastapi` | Tests enter the lifespan with `app.router.lifespan_context(app)`; `asgi-lifespan` is named as the documented alternative and a new dependency | `ASGITransport` runs no lifespan | Both executed; the first is not in FastAPI's or Starlette's documentation |
+| `python-fastapi` | Do not import Starlette's `TestClient` | Importing it raises a deprecation warning that fails collection under `filterwarnings = ["error"]` | Executed |
+| `python-fastapi` | New `references/sqlalchemy.md`: the SQLAlchemy unit of work, repository, and translation of an integrity error at flush and commit | Persistence record | Context7 `/websites/sqlalchemy_en`; executed on a scratch driver |
+| `python-fastapi` | **SECURITY** `jwt_secret` is `SecretStr` with `Field(min_length=32)`, so a short secret stops startup | PyJWT only warns on a short key | Executed |
+| `python-fastapi` | **SECURITY** Dummy-hash verification kept and moved behind a `PasswordHasher` port, run through `asyncio.to_thread` | pwdlib is a blocking outside library; unknown user and wrong password still return the same response | Executed |
+| `python-fastapi` | Kept and re-executed: explicit CORS methods and headers, `jwt.decode` with a fixed `algorithms` list and required `exp` and `sub`, rejection of a token for a deleted or inactive user | Earlier security fixes | Executed: expired, no `exp`, `alg=none`, wrong key, and malformed tokens all return 401 |
+| `python-fastapi` | `datetime.now(UTC)` in `auth.md` replaced by an injected clock | Timestamp record | Context7 `/ariebovenberg/whenever`; executed |
+| `python-testing` | States pytest-asyncio 1, pytest-socket 0.8, and typeguard 4 | Version targets | `knowledge/standards/version-targets.md` |
+| `python-testing` | The five directories and what each may fake; hand-written fakes, builder fixtures, emulators, failure injection through the project's own wrapper; `AsyncMock` and `patch(autospec=True)` advice dropped | Testing record | Context7 `/websites/pytest_en_stable`; executed |
+| `python-testing` | Markers `unit`, `integration`, `functional`; `slow` and `fail_under` dropped; the CI workflow replaced by a pointer | Testing and code style records | Executed under `strict = true` |
+| `python-testing` | New `references/guards.md`: the full `[tool.pytest]` table, socket guard, environment fixture, typeguard, doctests, coverage | Testing record | All plugins executed together, 30 tests |
+| `python-testing` | `typeguard-packages = ["shop"]`, hyphenated key with a list value | Its documentation shows only the older table; a string value and an underscored key are both rejected | Context7 `/agronholm/typeguard`; executed on typeguard 4.7.0 |
+| `python-testing` | No `conftest.py` at any level imports the package at module level | It aborts the run with `InstrumentationWarning` under `filterwarnings = ["error"]`; a nested conftest fails only when its directory is run alone | Executed |
+| `python-testing` | `--disable-socket --allow-hosts=127.0.0.1,::1` without `--allow-unix-socket` | asyncio tests pass in that form; only `connect()` is checked | Executed on pytest-socket 0.8.1 |
+| `python-testing` | A blocked call swallowed by `except Exception` lets the test pass | A hole in the guard that the skill now names | Executed |
+| `python-testing` | Hypothesis `dev` and `ci` profiles; a staleness test for a generated file; a session fixture that fails once on broken test data; a clock that returns `ZonedDateTime` | Testing and timestamp records | Context7 `/websites/hypothesis_readthedocs_io_en`; executed |
+| `python-resilience` | A connector's timeouts and retries are named constants in its factory; a tenacity policy's numbers sit beside the factory and are passed into the adapter | Lifecycle record; an adapter cannot import `infrastructure/` | Executed |
+| `python-background-jobs` | `datetime.now(UTC)` replaced by an injected clock; the dead letter carries `failed_at` as `format_iso()` text | Timestamp record | Executed against fakes |
+| `python-code-style`, `python-uv` | The CI test command passes `--hypothesis-profile=ci` | `python-testing` loads the `dev` profile by default | Executed in batch 3 |
+| `python-opentelemetry` | The lifespan in `references/sdk-setup.md` is annotated `AsyncGenerator[None]` (found in review) | ty reports `AsyncIterator` under `@asynccontextmanager` as deprecated | Executed on ty 1.5.0 |
+| `python-anti-patterns` | Eleven checklist lines replace or join the old ones: connectors opened at import, moving tags and unranged dependencies, inner layers importing outward, storage types as domain objects, fat controllers, standard-library timestamps, input echoed in errors, errors outside the base class, mocks of project classes, and tests that can reach the network | The adopted records; each line names the owning skill | `knowledge/decisions/` |
+| `python-anti-patterns` | "Mock only external services" removed | The testing record: adapters run against an emulator, not a mock of the client library | `knowledge/decisions/2026-12-22-python-testing.md` |
+| `arc42-documentation` | Chapter 3 lists the registrations in `knowledge/integrations/`; Chapter 5 shows the four layers | Integration and architecture records; `CLAUDE.md` | `CLAUDE.md` |
+| `documentation-and-adrs` | An adopted record is not edited and is extended by a "Builds on" record; files are named for the area of work; when an interface needs a registration | `CLAUDE.md` rules added on 2026-12-22; integration record | `CLAUDE.md` |
+
+### Review (2026-12-22)
+
+- **Standards:** targets verified 2026-12-22 against the PyPI JSON API and endoflife.date. The user set one target
+  during the run, pytest-asyncio 1. Every skill states a version the standards name, or says its library has no
+  target. No advisory source was checked.
+- **Checks:** no dangling links, orphans, or unknown names; `scripts/skill-drift.py` exits 0 (`python-timestamps`
+  prints `untracked` because a local source has no hash); nothing over a ceiling; no description over 350 characters;
+  no routing collision. Every staleness hit is a named correction ("not the stale ...").
+- **Results:** 17 skills written, 1 of them new. 29 active skills.
+
+  | Loading level | Before | After | Estimated tokens |
+  | --- | --- | --- | --- |
+  | Always-on (descriptions) | 10,033 | 10,432 | 2,508 -> 2,608 |
+  | On activation (`SKILL.md`) | 190,095 | 221,714 | 47,524 -> 55,429 |
+  | On demand (`references/`) | 115,979 | 152,204 | 28,995 -> 38,051 |
+
+  Every level grew. This run condensed no reference; it added what the decisions adopted on 2026-12-22 require, and
+  one new skill.
+- **Over the 6,000 target:** 30 files, none over the 12,000 ceiling. Largest first:
+  `python-fastapi/SKILL.md` (11,853), `python-architecture-patterns/SKILL.md` (11,684), `python-testing/SKILL.md`
+  (11,510), `python-error-handling/SKILL.md` (10,899), `python-opentelemetry/references/sdk-setup.md` (10,788),
+  `documentation-and-adrs/SKILL.md` (10,542), `python-code-style/SKILL.md` (10,130), `python-langchain/SKILL.md`
+  (9,972), `python-architecture-patterns/references/persistence.md` (9,942), `python-uv/SKILL.md` (9,632),
+  `python-resilience/SKILL.md` (9,545), `python-opentelemetry/references/genai.md` (9,300),
+  `python-opentelemetry/SKILL.md` (9,124), `python-architecture-patterns/references/domain-driven-design.md`
+  (8,804), `opentelemetry-collector/SKILL.md` (8,579), `python-performance/SKILL.md` (8,576),
+  `python-project-structure/SKILL.md` (8,260), `python-configuration/SKILL.md` (8,136),
+  `python-fastapi/references/auth.md` (8,114), `python-architecture-patterns/references/clean-architecture.md`
+  (7,963), `python-packaging/SKILL.md` (7,888), `arc42-documentation/SKILL.md` (7,855),
+  `python-type-safety/SKILL.md` (7,493), `python-async/SKILL.md` (7,484), `python-fastapi/references/sqlalchemy.md`
+  (6,910), `python-testing/references/guards.md` (6,875), `python-design-patterns/SKILL.md` (6,864),
+  `python-langchain/references/graphs.md` (6,812), `python-testing/references/advanced.md` (6,354),
+  `git-commit/SKILL.md` (6,207).
+- **Corrections:** 62. Security fixes:
+  - `python-fastapi`: the JWT secret must be at least 32 characters, so a short one stops startup.
+  - `python-fastapi`: dummy-hash verification for an unknown user moved behind a password hasher port and off the
+    event loop.
+  - Kept and executed again: explicit CORS methods and headers, `jwt.decode` with a fixed `algorithms` list and
+    required `exp` and `sub`, and rejection of a token for a deleted or inactive user.
+- **A skill and a record disagree:** `python-fastapi` loads settings in `create_app()`, because CORS middleware
+  needs them before the lifespan runs. The lifecycle record says the lifespan builds the settings. Not resolved;
+  it needs the user's answer and, if the skill is right, a record that builds on the lifecycle one.
+
+### Open items
+
+- The plan's Context7 recheck said pytest-socket emits a `SocketBlockedWarning`. That describes a release newer
+  than the 0.8 target: 0.8.1 has no such class and warns with a plain `UserWarning`. Context7 serves the newest
+  documentation, so a claim from it still has to be run on the targeted version.
+- `filterwarnings = ["error"]` is confirmed by no record, and two guards now depend on it: the typeguard conftest
+  trap aborting the run, and how a blocked socket is reported.
+- `app.router.lifespan_context(app)` is how tests enter the lifespan. It works on the installed versions and is in
+  neither FastAPI's nor Starlette's documentation.
+- Recognizing an integrity error is driver-specific. `python-fastapi` shows the shape and tells the reader to prove
+  it against the chosen driver.
+- Choices batch 3 made that are really the project's, none recorded as a decision: `create_app()` and the lifespan
+  in `infrastructure/api.py` with the rest of the HTTP code in the adapter; the typed state holds ports, port
+  factories, and plain values, never a session; settings load in `create_app()` because middleware needs them
+  before the lifespan, where the lifecycle record says the lifespan builds them; a request before startup fails
+  with a 500; `@pytest.mark.enable_socket` and the `socket_enabled` fixture are forbidden; markers are applied per
+  module with `pytestmark`; token handling is HTTP adapter code while password hashing is a port.
+- Placeholders batch 3 picked: `/livez` and `/readyz`, `docs/openapi.json`, the `SHOP_` and `AWS_` prefixes in the
+  environment fixture, and 200 and 50 Hypothesis examples.
+- `python-fastapi` is 11,853 characters and `python-testing` 11,510, against the 12,000 ceiling.
+- `auth.md` adds a `find_credentials` method to the `UserRepository` port that `python-architecture-patterns` does
+  not show.
+- tenacity, PyJWT, and pwdlib were not checked against Context7 in this run; their claims were re-executed.
+- Batch 2 showed a shape for each point a record leaves open and marked it open in the skill: `adapters/`
+  subpackages named `persistence/`, `cli/`, `http/`, `mcp/`; the unit of work as a Protocol; in-memory
+  implementations in `tests/support/in_memory.py`; a conformance line under `TYPE_CHECKING`.
+- Choices batch 2 made that are really the project's, none of them recorded as a decision: the entry-point function
+  sits in `infrastructure/`; an invariant failure in `__post_init__` raises a domain error, not a programming error;
+  entities stay mutable dataclasses while values, events, and requests are frozen; an error table row is
+  `(error class, status, public message or None)`; an error message may carry an email address into a log line;
+  the container has one request-scope provider per use case; an `ignore_imports` entry needs a decision record;
+  `.import_linter_cache/` is gitignored; a second bounded context needs a decision first.
+- Not executed in batch 2: the outbox fragment in `domain-driven-design.md`, and the persistence adapter against a
+  real store (it ran against a stand-in driver).
+- `python-architecture-patterns` is 11,684 characters against the 12,000 ceiling, and its references total 30,471
+  against 32,000. Any addition needs a matching cut.
+- `sources` blocks were not given a second entry: every changed skill was already built from the same reference at
+  the same hash on 2026-12-22, so a new entry would repeat the old one. Only `python-timestamps` has a new source.
+- `scripts/skill-drift.py` prints a local source as `untracked` and does not fail on it. A local reference that
+  changes is found with `git log -- .reference/local/`.
+- `python-code-style` puts prek in the `dev` dependency group and runs it as `uv run --no-sync prek`, so its version
+  comes from `uv.lock` like the other tools. The code style record does not say how prek is installed. Unconfirmed.
+- The `uv-lock` hook is written as a local hook running `uv lock --check`, which fails when the lockfile is stale and
+  does not rewrite it. The record says the hook "keeps it current". Unconfirmed which is wanted.
+- `python-packaging` no longer gives the looser range advice for a published library. The project is an application
+  and the dependencies record covers every dependency.
+- No advisory source was checked.
+- Whenever, pydantic-settings, and FastAPI have no version target; the library rule covers them.
+- Open in the records, so the skills show the shape and say the point is open: how `adapters/` divides between driven
+  and driving adapters; the base image, image name, and tags; which emulators the integration tests use; whether
+  adapters declare port conformance under `TYPE_CHECKING`; Protocol or abstract base class for the unit of work;
+  where in-memory implementations live.
+- `python-testing` keeps `filterwarnings = ["error"]`, which no record confirms.
+- The first run's "Standards delta for the next run" is this run's input. Its open items that this run does not
+  touch still stand.
+
 ## 2026-12-21 (first run: written and reviewed, done 2026-12-22)
 
 Plan: `tmp/2026-12-21-skill-sync/plan.md`, status DONE (2026-12-22). 25 targets in 8 batches: 23 written skills and
