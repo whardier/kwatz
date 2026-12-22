@@ -1,0 +1,36 @@
+# Root prek project: repository-wide hygiene. https://prek.j178.dev
+#
+# Install the Git hook once per clone: `prek install`. Check everything: `prek run --all-files`.
+#
+# Every hook is prek's own built-in, so nothing is fetched and no hook carries a revision of its
+# own. The Python hooks (uv-lock, Ruff, the import contracts) join as local hooks when the Python
+# project exists; see knowledge/decisions/2026-12-22-python-code-style-and-checks.md.
+
+default_stages = ["pre-commit"]
+
+# No repository-wide `exclude` on purpose: it would also disable the read-only checks.
+# Only the file-modifying hooks carry exclusions, for files this repository does not own:
+#
+#   .reference/                 vendored skills, hash-pinned in skills-lock.json
+#   .claude/skills/             changed only through a skill sync run
+#   .claude/gsd-core/ and the other GSD paths   installed by GSD, which records a hash per file
+#   .gitignore                  whitespace is significant: `foo\ ` matches a name ending in a space
+#
+# check-shebang-scripts-are-executable counts as modifying: the fix is a mode change.
+
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-added-large-files" },
+  { id = "check-merge-conflict" },
+  { id = "detect-private-key" },
+  { id = "check-json" },
+  { id = "check-toml" },
+  { id = "check-yaml" },
+  { id = "check-shebang-scripts-are-executable", exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-)' },
+  { id = "end-of-file-fixer", exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-|\.claude/gsd-[^/]+\.json$)|(^|/)\.gitignore$' },
+  # Two trailing spaces are a hard line break in Markdown, so they are kept there.
+  { id = "trailing-whitespace", args = ["--markdown-linebreak-ext=md"], exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-|\.claude/gsd-[^/]+\.json$)|(^|/)\.gitignore$' },
+  # Sorted keys, two-space indent, one trailing newline, so a JSON diff shows only what changed.
+  { id = "pretty-format-json", args = ["--autofix", "--no-ensure-ascii"], exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/gsd-[^/]+\.json$)' },
+]

@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+* **Creation**: Drafted the [commit hooks](decisions/2026-12-22-commit-hooks.md) decision at the project owner's request and added `prek.toml`: prek's built-in file checks, and sorted keys in project-owned JSON.
 * **Open**: The `python-fastapi` skill and the [application lifecycle](decisions/2026-12-22-application-lifecycle-and-dependency-injection.md) record disagree on where settings load. The skill loads them in `create_app()`, because CORS middleware needs the allowed origins before the lifespan runs; the record says the lifespan builds them. The project owner wants this resolved soon. The answer is either a new record that builds on the lifecycle one, or a change to the skill in a sync run.
 * **Update**: The project owner adopted [persistence and the unit of work](decisions/2026-12-22-persistence-and-unit-of-work.md) as written. Every decision record is now adopted.
 * **Creation**: Recorded the [async testing](decisions/2026-12-22-python-async-testing.md) decision (pytest-asyncio in strict mode), which builds on the testing record, and added pytest-asyncio to the [version targets](standards/version-targets.md).
