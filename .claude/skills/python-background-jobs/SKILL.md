@@ -25,8 +25,9 @@ Use a job when work takes more than a few seconds or depends on an unreliable se
 - **Assume at-least-once delivery.** Any handler can run twice, or again after a crash halfway through.
 - **Make every handler idempotent**: check state before acting, pass external services an idempotency key derived
   from the job ID, write with upserts, or keep a window of processed IDs.
-- **Persist state transitions** `pending -> running -> succeeded | failed`, each with a timezone-aware timestamp
-  (`datetime.now(UTC)`). Make the claim one conditional update, so two workers cannot both take a job.
+- **Persist state transitions** `pending -> running -> succeeded | failed`, each with a timestamp: a
+  `ZonedDateTime` taken from a clock the handler is given, never read inside it (`python-timestamps`). Make the
+  claim one conditional update, so two workers cannot both take a job.
 - **Retry at one layer only.** If the queue redelivers, the handler does not also loop, and the client inside it
   does not also retry. Choose the layer and its backoff with `python-resilience`.
 - **Do not retry permanent failures** such as invalid input or revoked credentials. Fail the job at once.
@@ -45,9 +46,9 @@ Use a job when work takes more than a few seconds or depends on an unreliable se
 ## Handler shape
 
 ```python
-async def run_export(job_id: str, params: dict) -> None:
+async def run_export(job_id: str, params: dict, *, clock: Clock) -> None:
     # One conditional update, pending -> running. None when the job is missing, terminal, or already claimed.
-    job = await jobs.claim(job_id, now=datetime.now(UTC))
+    job = await jobs.claim(job_id, now=clock())
     if job is None:
         logger.info("job %s skipped: not claimable", job_id)
         return
@@ -55,19 +56,29 @@ async def run_export(job_id: str, params: dict) -> None:
         async with asyncio.timeout(SOFT_LIMIT_SECONDS):
             result = await export(params, idempotency_key=f"export-{job_id}")
     except PermanentError as exc:
-        await jobs.finish(job_id, JobStatus.FAILED, error=type(exc).__name__, now=datetime.now(UTC))
-        await dead_letters.send({"job_id": job_id, "params": params, "error": repr(exc), "attempts": job.attempts})
+        await jobs.finish(job_id, JobStatus.FAILED, error=type(exc).__name__, now=clock())
+        await dead_letters.send(
+            {
+                "job_id": job_id,
+                "params": params,
+                "error": repr(exc),
+                "attempts": job.attempts,
+                "failed_at": clock().format_iso(),
+            }
+        )
         logger.error("job %s failed permanently after %d attempts", job_id, job.attempts)
     except Exception:
         await jobs.release(job_id)  # back to pending; the queue redelivers, and dead-letters at its limit
         raise
     else:
-        await jobs.finish(job_id, JobStatus.SUCCEEDED, result=result, now=datetime.now(UTC))
+        await jobs.finish(job_id, JobStatus.SUCCEEDED, result=result, now=clock())
         logger.info("job %s succeeded", job_id)
 ```
 
-`JobStatus` is a `StrEnum` of the four states, and `PermanentError` marks failures that a retry cannot fix. Log
-calls take positional arguments only.
+`JobStatus` is a `StrEnum` of the four states, and `PermanentError` marks failures that a retry cannot fix. `Clock`
+is `Callable[[], ZonedDateTime]`: the worker's wiring passes the real one and a test passes a fixed one. A timestamp
+that leaves the process as text, as in the dead letter, is `format_iso()` output. Log calls take positional
+arguments only.
 
 ## Related skills
 
@@ -79,3 +90,5 @@ When the task touches one of these areas, load that skill by name instead of gue
   `asyncio.timeout`.
 - `python-fastapi` (`.claude/skills/python-fastapi/`): load when writing the endpoints that start a job and report
   its status.
+- `python-timestamps` (`.claude/skills/python-timestamps/`): load when storing, comparing, or formatting the
+  timestamps of a job's transitions.

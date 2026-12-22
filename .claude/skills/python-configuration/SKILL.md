@@ -20,6 +20,9 @@ Targets Python 3.14. pydantic-settings has no version target: the forms below ar
 - Every value that differs between environments comes from the environment: URLs, credentials, limits, feature
   flags. None is written in code, and the same image runs everywhere.
 - One settings class parses and validates all of it at startup. No `os.getenv()` elsewhere in the code.
+- The class lives in `infrastructure/`: `shop/infrastructure/settings.py` in a package named `shop`. Only
+  `infrastructure/` imports it. The domain and the use cases never read it; the wiring passes values in. The import
+  contracts in `python-architecture-patterns` fail the commit otherwise.
 - A missing or invalid value stops the process at startup with a message that names the setting. It does not
   surface later as `None` in the middle of a request.
 - Defaults make local development work. A secret never has a default.
@@ -113,7 +116,10 @@ def get_settings() -> Settings:
   malformed credential is the credential.
 - `loc` holds the field name (`api_key`), not the variable name. The prefix and uppercase are the reader's to add.
 - A function with `lru_cache` gives one instance without work at import time, and a test can call
-  `get_settings.cache_clear()`. Pass `Settings` into the code that needs it instead of importing a global.
+  `get_settings.cache_clear()`.
+- The entry point passes `Settings` to the connector factories and the composition root, which sit beside it in
+  `infrastructure/`. An adapter or a use case is given the values or the client it needs, never the settings
+  object.
 
 ## Sources and precedence
 
@@ -154,4 +160,7 @@ When the task touches one of these areas, load that skill by name instead of gue
   or for validator and `ValidationError` details.
 - `python-testing` (`.claude/skills/python-testing/`): load when testing code that reads settings or environment
   variables.
-- `python-fastapi` (`.claude/skills/python-fastapi/`): load when injecting settings into routes as a dependency.
+- `python-fastapi` (`.claude/skills/python-fastapi/`): load when the HTTP lifespan builds the settings and opens
+  the connectors.
+- `python-architecture-patterns` (`.claude/skills/python-architecture-patterns/`): load when writing a connector
+  factory or the composition root that reads the settings.

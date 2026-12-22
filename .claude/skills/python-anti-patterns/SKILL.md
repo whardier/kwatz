@@ -21,12 +21,21 @@ this skill holds no fixes of its own.
   (`python-resilience`).
 - [ ] The same call retried at more than one layer: client, decorator, and queue (`python-resilience`).
 - [ ] A host, credential, or other setting written in code instead of typed settings (`python-configuration`).
+- [ ] A connection, client, or pool opened at import time or held as a module-level global instead of opened by a
+  connector factory (`python-architecture-patterns`).
+- [ ] An image or CI action referenced by a moving tag instead of a digest or commit SHA, or a dependency declared
+  without a `~=` range (`python-uv`).
 
 ## Architecture
 
-- [ ] An ORM model or other storage type returned across an API boundary (`python-design-patterns`).
-- [ ] Queries or network calls inside business logic, so it cannot run without them (`python-design-patterns`;
-  `python-architecture-patterns` for ports and adapters).
+- [ ] `domain/` or `use_cases/` importing an adapter, `infrastructure/`, a framework, a client library, or the
+  settings module (`python-architecture-patterns`).
+- [ ] An ORM model or other storage type used as a domain object or returned across a port or an API boundary
+  (`python-architecture-patterns`).
+- [ ] A controller that does more than parse the input, call one use case, and map the result
+  (`python-architecture-patterns`; `python-fastapi` for HTTP).
+- [ ] A standard-library `datetime` used as a timestamp, or a timestamp written without its bracketed zone name
+  (`python-timestamps`).
 
 ## Errors
 
@@ -34,6 +43,9 @@ this skill holds no fixes of its own.
   (`python-error-handling`).
 - [ ] A batch that stops at the first failure and loses which items succeeded (`python-error-handling`).
 - [ ] External input used before it is validated at the boundary (`python-error-handling`).
+- [ ] An error response or log line that echoes the rejected input, or an unexpected error whose text reaches the
+  caller (`python-error-handling`).
+- [ ] A deliberate error that does not descend from the project's base class (`python-error-handling`).
 
 ## Resources and async
 
@@ -49,8 +61,9 @@ this skill holds no fixes of its own.
 ## Tests
 
 - [ ] Only the success path is tested: no invalid input, no conflict, no edge case (`python-testing`).
-- [ ] Every collaborator is a mock, so the test checks calls and not behavior. Mock only external services
-  (`python-testing`).
+- [ ] A mock object standing in for one of the project's own classes, or a test that asserts on call counts instead
+  of outcomes. Use a hand-written fake of the port (`python-testing`).
+- [ ] A test that can reach the network or read the developer's real credentials (`python-testing`).
 
 ## Related skills
 
@@ -65,3 +78,6 @@ When the task touches one of these areas, load that skill by name instead of gue
 - `python-type-safety` (`.claude/skills/python-type-safety/`): load when fixing a types item.
 - `python-testing` (`.claude/skills/python-testing/`): load when fixing a tests item.
 - `python-code-style` (`.claude/skills/python-code-style/`): load when the finding is a lint or naming rule.
+- `python-timestamps` (`.claude/skills/python-timestamps/`): load when fixing a timestamp item.
+- `python-uv` (`.claude/skills/python-uv/`): load when fixing a pin or a dependency range.
+- `python-fastapi` (`.claude/skills/python-fastapi/`): load when thinning an HTTP handler.

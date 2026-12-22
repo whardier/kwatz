@@ -27,6 +27,8 @@ Targets Python 3.14. tenacity and httpx have no version target: the names below 
 - **Back off exponentially with jitter**, so many clients do not retry in step.
 - **Log every retry** at warning level. Silent retries hide a failing dependency.
 - **Every network call has a timeout.** An explicit one, even where the library has a default.
+- **A connector's timeouts and retries are set once, in its factory in `infrastructure/`,** as named constants
+  with the reasoning beside them. See "In the connector factory" below.
 - **Decide what the caller sees when retries run out**: the original exception (`reraise=True`), a fallback value
   for a non-critical path, or an open circuit.
 
@@ -79,6 +81,34 @@ async def fetch_json(client: httpx.AsyncClient, url: str) -> dict[str, object]:
   fixed ones that add up to more than the caller will wait.
 - Database drivers, queue clients, and subprocess calls have their own timeout parameters. Set them too.
 
+## In the connector factory
+
+Each connector (anything with a connection or a pool) has one factory in `shop/infrastructure/connectors.py`;
+`python-architecture-patterns` owns its shape. That factory is the one place the connector's policy is written:
+
+```python
+# A catalog page is small; a read that stalls longer than this is a stuck connection, not a slow answer.
+CATALOG_READ_TIMEOUT_SECONDS = 10.0
+# Connecting is local network only. Fail fast so the retry policy, not the socket, spends the budget.
+CATALOG_CONNECT_TIMEOUT_SECONDS = 2.0
+# tenacity retries the calls (see "Retry policy"), so the transport must not retry as well.
+CATALOG_TRANSPORT_RETRIES = 0
+
+
+@asynccontextmanager
+async def open_catalog_client(settings: Settings) -> AsyncGenerator[httpx.AsyncClient]:
+    timeout = httpx.Timeout(CATALOG_READ_TIMEOUT_SECONDS, connect=CATALOG_CONNECT_TIMEOUT_SECONDS)
+    transport = httpx.AsyncHTTPTransport(retries=CATALOG_TRANSPORT_RETRIES)
+    async with httpx.AsyncClient(base_url=settings.catalog_url, timeout=timeout, transport=transport) as client:
+        yield client
+```
+
+- One constant per number, named for the connector, with a comment that says why that value. A bare `timeout=10`
+  at a call site is a second policy nobody will find.
+- A tenacity policy's numbers (attempts, total delay, backoff) are constants of the same kind, beside the factory.
+  An adapter cannot import `infrastructure/`, so the wiring passes them into the adapter's constructor with the
+  client, and the adapter applies them with the block form (`AsyncRetrying`, under "Retry policy").
+
 ## Where retries may already exist
 
 Check each layer before adding a policy, and keep exactly one:
@@ -130,6 +160,8 @@ When the task touches one of these areas, load that skill by name instead of gue
   retries or translating them for callers.
 - `python-async` (`.claude/skills/python-async/`): load when the deadline is `asyncio.timeout()` or cancellation
   must be handled.
+- `python-architecture-patterns` (`.claude/skills/python-architecture-patterns/`): load when writing the connector
+  factory that holds these settings, or the adapter that uses the client.
 - `python-testing` (`.claude/skills/python-testing/`): load when testing a retry policy, a timeout, or a breaker
   without real sleeps.
 - `python-background-jobs` (`.claude/skills/python-background-jobs/`): load when the retry belongs to a job queue

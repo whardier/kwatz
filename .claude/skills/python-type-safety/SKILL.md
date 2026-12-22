@@ -40,7 +40,7 @@ possibly-missing-attribute = "ignore"
 ```
 
 ```bash
-uv add --dev "ty>=1,<2"
+uv add --dev "ty~=1.0"
 uv run ty check
 uv run ty explain rule <rule>
 ```

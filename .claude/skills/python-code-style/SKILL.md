@@ -2,8 +2,8 @@
 name: python-code-style
 description: >
   Load when configuring Ruff, fixing a lint or format failure, naming a module, class, function, or constant, ordering
-  imports, or writing a docstring. Covers the Ruff rule set, formatter settings, naming, import order, and
-  Google-style docstrings. Not for type checker settings (python-type-safety) or READMEs and changelogs
+  imports, writing a docstring or comment, or changing commit hooks or the CI gate. Covers the Ruff rule set, naming,
+  docstrings, prek hooks, CI. Not for type checker settings (python-type-safety) or READMEs
   (documentation-and-adrs).
 sources:
   - path: .reference/skills.sh/.agents/skills/python-code-style
@@ -13,8 +13,9 @@ sources:
 
 # Python code style
 
-Targets Ruff 0.17 and Python 3.14. Ruff is the only linter and formatter: Ruff, not the stale Black, isort, or
-flake8. The formatter decides layout; do not argue with it or hand-format around it.
+Targets Ruff 0.17, prek 0.6, and Python 3.14. Ruff is the only linter and formatter: Ruff, not the stale Black,
+isort, or flake8. The formatter decides layout; do not argue with it or hand-format around it. The decision is
+`knowledge/decisions/2026-12-22-python-code-style-and-checks.md`.
 
 ## Ruff configuration
 
@@ -25,7 +26,7 @@ target-version = "py314"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "D", "UP", "B", "C4", "SIM", "TID", "DTZ", "ANN", "RUF"]
+select = ["E", "W", "F", "I", "N", "D", "UP", "B", "C4", "SIM", "TID", "DTZ", "ANN", "ASYNC", "RUF"]
 ignore = ["E501"]
 
 [tool.ruff.lint.pydocstyle]
@@ -55,25 +56,33 @@ docstring-code-format = true
 | `UP` | syntax older than the target: `List[int]`, `Optional[X]`, `TypeVar` generics, `timezone.utc` |
 | `B`, `C4`, `SIM` | likely bugs, comprehensions, simplifications |
 | `TID` | `TID252`: relative imports |
-| `DTZ` | naive datetimes, including `datetime.utcnow()` |
+| `DTZ` | naive standard-library datetimes. A hit usually means the code should use Whenever: `python-timestamps` |
 | `ANN` | missing annotations, and `Any` in a signature (`ANN401`) |
+| `ASYNC` | blocking calls in `async def` (`time.sleep`, `open`, subprocesses), and a `timeout` parameter on one |
 | `RUF` | Ruff's own rules, including unused `# noqa` (`RUF100`) |
 
 - `target-version` repeats the floor in `requires-python`. Change both together.
 - `E501` is ignored because the formatter owns line length. It leaves a line long only when it cannot split it.
 - Ruff rejects an unknown setting or selector, so a successful run confirms the configuration.
   `uv run ruff rule <code>` explains a rule; `uv run ruff linter` lists the selectors.
+- `ASYNC109` rejects `async def f(timeout=...)`: the caller wraps the call in `asyncio.timeout()` instead.
+
+This block is the baseline, not a fixed list. Once the project has a `pyproject.toml`, that file is the truth.
+
+- To add, drop, or ignore a rule family, change `pyproject.toml` and put the reason in a comment beside it. That
+  needs no decision record.
+- A second linter or formatter, a different line length, or dropping a whole area the conventions rely on (typing
+  syntax, import form, docstrings) does need one.
+- Vendored or verbatim code is excluded from lint and format (`extend-exclude`), with a comment that says why.
 
 ## Commands
 
 ```bash
-uv add --dev "ruff>=0.17,<0.18"
+uv add --dev "ruff~=0.17.0"
 uv run ruff check --fix .
 uv run ruff format .
-uv run ruff check . && uv run ruff format --check .
 ```
 
-- The last line is the CI form: it changes nothing and fails on any finding.
 - Run `check --fix` before `format`, because a fix can leave code the formatter then reflows.
 - `--unsafe-fixes` can change behavior. Read the diff (`--diff`) before applying them.
 - Fix a finding instead of silencing it. When a rule is wrong for one line, write `# noqa: <code>` with the code and
@@ -133,6 +142,12 @@ def process_batch(
 - `docstring-code-format` formats the code in `Example` sections, so write it as real code.
 - Update the docstring in the same change as the behavior it describes.
 
+## Comments
+
+- A comment says why, not what: the constraint, the trade-off, or the mistake it prevents.
+- A decision that lives in one module is explained in that module's docstring.
+- A pure function carries a doctest example, as above. `python-testing` runs them.
+
 ## Layout
 
 The formatter produces these; write them this way to begin with.
@@ -140,6 +155,84 @@ The formatter produces these; write them this way to begin with.
 - One parameter per line with a trailing comma once a signature does not fit on one line.
 - Wrap a long chain or expression in parentheses and break before each `.method()` call or operator.
 - Build a long message from adjacent f-string literals inside parentheses, not with backslashes or `+`.
+
+## Hooks
+
+prek is the hook runner, configured in `prek.toml` at the repository root. It reads the pre-commit hook format, and
+the stale choice is `pre-commit` itself.
+
+```toml
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-merge-conflict" },
+  { id = "check-added-large-files" },
+  { id = "detect-private-key" },
+  { id = "check-toml" },
+  { id = "check-yaml" },
+  { id = "check-json" },
+  { id = "trailing-whitespace" },
+  { id = "end-of-file-fixer" },
+]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "uv-lock"
+name = "uv lock --check"
+language = "system"
+entry = "uv lock --check"
+files = '^(pyproject\.toml|uv\.lock)$'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "ruff-check"
+name = "ruff check"
+language = "system"
+entry = "uv run --no-sync ruff check --fix"
+types = ["python"]
+
+[[repos.hooks]]
+id = "ruff-format"
+name = "ruff format"
+language = "system"
+entry = "uv run --no-sync ruff format"
+types = ["python"]
+
+[[repos.hooks]]
+id = "import-contracts"
+name = "import contracts"
+language = "system"
+entry = "uv run --no-sync lint-imports"
+types = ["python"]
+pass_filenames = false
+```
+
+- Project tools run as **local** hooks through `uv run --no-sync`, so the version comes from `uv.lock` alone. Do not
+  add a published hook repository for Ruff or uv: its pinned `rev` is a second version that nothing keeps in step.
+- `repo = "builtin"` hooks ship inside prek and need no network. A built-in hook takes no `entry`.
+- `--no-sync` needs the environment to exist. The setup script runs `uv sync --locked`, then
+  `uv run --no-sync prek install`.
+- prek appends the staged file names to `entry`. Set `pass_filenames = false` for a tool that checks the whole
+  project.
+- The import contracts belong to `python-architecture-patterns`. Add a local hook of the same shape for each
+  generated file that has a staleness check.
+- Where `ty check` runs, as a hook or only in CI, is not decided. Do not add it as a hook without asking.
+
+## CI gate
+
+CI runs the same hooks, so the gate and a developer's machine cannot drift apart. It does not call Ruff on its own.
+
+```bash
+uv sync --locked
+uv run --no-sync prek run --all-files
+uv run --no-sync ty check src scripts
+uv run --no-sync pytest --hypothesis-profile=ci
+```
+
+`prek run --all-files` exits non-zero when a hook fails or rewrites a file. The checkout needs full history, because
+the version comes from Git tags; `python-uv` has the workflow steps around these commands.
 
 ## Elsewhere
 
@@ -151,6 +244,10 @@ The formatter produces these; write them this way to begin with.
 When the task touches one of these areas, load that skill by name instead of guessing.
 
 - `python-type-safety` (`.claude/skills/python-type-safety/`): load when configuring ty or fixing a type error.
-- `python-uv` (`.claude/skills/python-uv/`): load when adding Ruff to the project or running it in CI.
+- `python-uv` (`.claude/skills/python-uv/`): load when adding a tool to the project or writing the CI workflow.
+- `python-timestamps` (`.claude/skills/python-timestamps/`): load when a `DTZ` rule fires.
+- `python-architecture-patterns` (`.claude/skills/python-architecture-patterns/`): load when writing or changing the
+  import contracts the hook runs.
+- `python-testing` (`.claude/skills/python-testing/`): load when configuring doctests or the test run.
 - `documentation-and-adrs` (`.claude/skills/documentation-and-adrs/`): load when writing a README, a changelog, or
   comments.

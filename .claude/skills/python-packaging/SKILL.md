@@ -21,7 +21,7 @@ twine.
 
 ```toml
 [build-system]
-requires = ["hatchling>=1,<2", "hatch-vcs>=0.5,<0.6"]
+requires = ["hatchling~=1.0", "hatch-vcs~=0.5.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -61,9 +61,8 @@ packages = ["src/demo"]
 
 - `license` is an SPDX expression string. The `{ text = "..." }` table form is deprecated.
 - Do not put an upper bound on `requires-python`.
-- In a library, give a dependency the loosest range that is true: a lower bound when an API requires one, a ceiling
-  only for a known break, never `==`. `~=1.4.2` means `>=1.4.2,<1.5`. `uv.lock` pins exact versions for development;
-  it is not published.
+- Declare a dependency with a compatible-release specifier, never `==`: `~=2.14` means `>=2.14,<3`, and `~=0.5.0`
+  means `>=0.5.0,<0.6`, the form for a package below 1.0. `uv.lock` pins exact versions; it is not published.
 - Development tools go in `[dependency-groups]`, which `python-uv` owns, not in a `dev` extra.
 - The README and changelog shapes belong to `documentation-and-adrs`.
 

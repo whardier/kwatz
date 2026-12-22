@@ -2,8 +2,8 @@
 name: python-uv
 description: >
   Load when creating or syncing a Python environment, adding, removing, or upgrading a dependency, locking, installing
-  a Python version, running a command with `uv run`, or writing the Python container image. Covers uv project
-  commands, dependency groups, workspaces, CI, and the Dockerfile. Not for build metadata or publishing
+  a Python version, running `uv run`, or writing the Python container image. Covers uv commands, version ranges, the
+  release cooldown, workspaces, CI setup, and the Dockerfile. Not for build metadata or publishing
   (python-packaging).
 sources:
   - path: .reference/skills.sh/.agents/skills/uv-package-manager
@@ -24,8 +24,8 @@ Targets uv 0.14 and Python 3.14. Use uv's project commands only: no `pip install
 | New project | `uv init --package --build-backend hatch --python 3.14 <name>` |
 | Install what the lockfile says | `uv sync` (`--locked` fails if `uv.lock` is stale; `--frozen` skips the check) |
 | Run in the environment | `uv run pytest`, `uv run python -m <module>`, `uv run --with <package> <command>` |
-| Add a runtime dependency | `uv add httpx` |
-| Add a development dependency | `uv add --dev pytest`, `uv add --group docs <package>` |
+| Add a runtime dependency | `uv add "<package>~=<major>.<minor>"` |
+| Add a development dependency | `uv add --dev "pytest~=9.0"`, `uv add --group docs "<package>~=<major>.<minor>"` |
 | Add to an extra | `uv add --optional postgres <package>` |
 | Add from Git or a path | `uv add git+https://github.com/org/repo --tag v1.2.0`, `uv add --editable ../lib` |
 | Remove | `uv remove httpx`, `uv remove --dev pytest` |
@@ -39,8 +39,9 @@ Targets uv 0.14 and Python 3.14. Use uv's project commands only: no `pip install
   `python-packaging` describes.
 - Commit `pyproject.toml`, `uv.lock`, and `.python-version` together. Never commit `.venv`.
 - `uv run` and `uv add` lock and sync first. `uv lock` only writes `uv.lock`; it never installs.
-- `uv add` writes a lower bound for the version it resolved. Pass a specifier (`uv add "<package><2"`) or
-  `--bounds major` when the project needs a ceiling.
+- Every dependency is declared with a compatible-release specifier. `~=2.14` means `>=2.14,<3`; below 1.0 the minor
+  is the breaking unit, so write three parts: `~=0.17.0` means `>=0.17.0,<0.18`. `uv add <package>` alone writes only
+  a lower bound, and `--bounds` has no `~=` choice, so pass the specifier.
 - `--offline` works on any command and uses only the cache: `uv sync --locked --offline`.
 - A resolution failure prints the conflicting requirements. Fix the constraint in `pyproject.toml`; do not delete
   `uv.lock` to get past it.
@@ -59,17 +60,17 @@ Corrections to forms a model may recall:
 ```toml
 [project]
 requires-python = ">=3.14"
-dependencies = ["httpx"]
+dependencies = ["httpx~=<major>.<minor>"]
 
 [project.optional-dependencies]
-postgres = ["psycopg"]
+postgres = ["psycopg~=<major>.<minor>"]
 
 [dependency-groups]
-dev = ["pytest>=9,<10", "ruff>=0.17,<0.18", "ty>=1,<2"]
-docs = ["mkdocs"]
+dev = ["prek~=0.6.0", "pytest~=9.0", "ruff~=0.17.0", "ty~=1.0"]
 
 [tool.uv]
-required-version = ">=0.14,<0.15"
+required-version = "~=0.14.0"
+exclude-newer = "3 days"
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 
 [tool.uv.sources]
@@ -81,8 +82,13 @@ shared-lib = { git = "https://github.com/org/shared-lib", tag = "v1.2.0" }
 - The `dev` group syncs by default. Other groups need `--group <name>` or `--all-groups`; `--no-dev` leaves `dev` out.
 - `cache-keys` makes uv rebuild the project when the commit or tag changes, which the Git-tag version needs. Setting
   it replaces the defaults, so keep the `pyproject.toml` entry.
-- Libraries carry no version here on purpose: the project has set no library targets. Check the documentation for the
-  version `uv.lock` resolved.
+- `exclude-newer = "3 days"` is the release cooldown: the resolver ignores anything published in the last three days,
+  so a release that is pulled or found malicious soon after publication never reaches `uv.lock`. A security fix
+  published inside the window cannot be locked until the cooldown is lifted for that package:
+  `exclude-newer-package = { <package> = false }`. Use the same form for a package from an index the project
+  controls. Remove a temporary exemption once the window has passed.
+- Libraries show a placeholder version on purpose: the project has set no library targets. Use the current minor
+  when adding one, and check the documentation for the version `uv.lock` resolved.
 
 ## Workspaces
 
@@ -156,6 +162,8 @@ docker buildx build --platform linux/amd64,linux/arm64 --build-arg VERSION=<vers
 - `--no-editable` installs the project into `.venv`, so the final stage needs neither the source nor uv. Both stages
   use the same base image and path, which keeps the interpreter path inside `.venv` valid.
 - Before adding a dependency, confirm it ships a `linux/arm64` wheel or builds from source there.
+- Images are published to the GitHub container registry (`ghcr.io`). The image name, its visibility, its tags, and
+  the base image are not decided: ask before writing a publish step, and treat `python:3.14-slim` as a placeholder.
 
 ## Continuous integration
 
@@ -169,15 +177,16 @@ steps:
       version: "0.14.0"
       enable-cache: true
   - run: uv sync --locked
-  - run: uv run ruff check .
-  - run: uv run ruff format --check .
-  - run: uv run ty check
-  - run: uv run pytest
+  - run: uv run --no-sync prek run --all-files
+  - run: uv run --no-sync ty check src scripts
+  - run: uv run --no-sync pytest --hypothesis-profile=ci
 ```
 
-uv installs the Python that `.python-version` names during `uv sync`. For a pre-commit check that `uv.lock` is
-current, use the `uv-lock` hook from `https://github.com/astral-sh/uv-pre-commit`. In an editor, select
-`.venv/bin/python` as the interpreter and install the Ruff and ty extensions.
+- CI runs the hooks, not each tool on its own. `python-code-style` owns `prek.toml` and the gate, including the local
+  `uv-lock` hook that keeps `uv.lock` current; do not add the published `uv-pre-commit` hooks.
+- uv installs the Python that `.python-version` names during `uv sync`. It names the minor, so CI gets the latest
+  patch instead of whatever a runner cached.
+- In an editor, select `.venv/bin/python` as the interpreter and install the Ruff and ty extensions.
 
 ## Related skills
 
@@ -187,4 +196,5 @@ When the task touches one of these areas, load that skill by name instead of gue
   setting the version, building, or publishing.
 - `python-project-structure` (`.claude/skills/python-project-structure/`): load when deciding where modules and tests
   go.
-- `python-code-style` (`.claude/skills/python-code-style/`): load when configuring Ruff or fixing lint failures.
+- `python-code-style` (`.claude/skills/python-code-style/`): load when configuring Ruff, the prek hooks, or the CI
+  gate.

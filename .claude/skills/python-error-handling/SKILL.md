@@ -13,46 +13,121 @@ sources:
 # Python error handling
 
 Targets Python 3.14. Pydantic has no version target: the forms below are the current ones from
-<https://docs.pydantic.dev/latest/>, so check them against the installed version.
+<https://docs.pydantic.dev/latest/>, so check them against the installed version. The decision is
+`knowledge/decisions/2026-12-22-domain-models-and-errors.md`.
 
 ## Rules
 
-- **Validate at the boundary, before any work.** A public function, a request handler, a CLI command, and a message
-  consumer check their inputs first. Code behind the boundary trusts its types and does not re-validate.
-- **Report every problem at once** when a caller can fix several in one pass. A Pydantic model does this for free.
-- **Convert to domain types at the boundary**: a string to an `Enum`, a dictionary to a model, a naive timestamp to
-  an aware one. Nothing inside carries a raw string that stands for a choice.
-- **Raise the most specific built-in exception** that fits: `ValueError` for a bad value, `TypeError` for a wrong
-  type, `LookupError` subclasses for a missing item, `TimeoutError` for a deadline. Never raise bare `Exception`.
-- **A message names the field, the rule, and the value received**: `"'page_size' must be 1-100, got 500"`. Do not
-  put a secret or a whole payload in a message; messages reach logs and API responses.
+- **Validate at the boundary, before any work.** A controller (request handler, CLI command, MCP tool, message
+  consumer) turns its input into domain values first. Code behind the boundary trusts its types and does not
+  re-validate.
+- **Convert to domain types at the boundary**: a string to an `Enum`, raw fields to a frozen request through its
+  `from_raw` constructor, timestamp text to a `ZonedDateTime` (`python-timestamps`). Nothing inside carries a raw
+  string that stands for a choice.
+- **Every error the project raises on purpose descends from one base class in `domain/errors.py`.** Subclass only
+  for a case some caller handles differently. Never raise bare `Exception`. A built-in is raised only where a
+  library's contract asks for one, such as `ValueError` inside a Pydantic validator.
+- **An error takes the values that describe it, keeps them as attributes, and builds its own message.** A caller
+  passes facts, never a preformatted string.
+- **A programming error is a `RuntimeError` subclass outside that hierarchy,** for example a method called in a
+  state that does not allow it. It is never mapped to a caller's mistake.
+- **A validation error says where and why, not the offending value.** No secret and no payload goes into a
+  message; messages reach logs.
+- **A port's docstring names the errors its methods raise,** and the adapter translates the driver's or vendor's
+  errors into them. Test each error path.
 - **Catch only what you can handle, where you can handle it.** No bare `except:`, and no `except Exception: pass`.
-  A broad `except Exception` is acceptable in two places: a per-item loop that records the failure, and the
-  outermost handler that logs and converts it.
-- **Chain when translating**: `raise ServiceError(...) from exc`. Use `from None` only to hide a cause that is noise.
-- **Log or raise, not both.** The layer that handles the exception logs it once, with `logger.exception` or
-  `exc_info=True`. Use standard-library `logging` with `%s` arguments; it accepts no extra keyword arguments.
-- **Document what a public function raises** in its docstring, and test each error path.
+  A broad `except Exception` is acceptable in two places: a per-item loop that records the failure, and a
+  controller's outermost handler, which maps it through the table below.
+- **Chain when translating**: `raise PublishFailedError(...) from exc`. Use `from None` only to hide a cause that
+  is noise.
+- **Log or raise, not both.** The driving adapter logs once, where it maps the error. Use standard-library
+  `logging` with `%s` arguments; it accepts no extra keyword arguments.
 
-## Parse into domain types
+## The hierarchy
 
 ```python
-class OutputFormat(StrEnum):
-    JSON = "json"
-    CSV = "csv"
+# --- shop/domain/errors.py
+class ShopError(Exception):
+    """Base class of every error the project raises on purpose."""
 
 
-def parse_output_format(value: str) -> OutputFormat:
-    try:
-        return OutputFormat(value.lower())
-    except ValueError:
-        valid = ", ".join(OutputFormat)
-        raise ValueError(f"invalid format {value!r}; valid options: {valid}") from None
+class InvalidInputError(ShopError):
+    """A value from outside failed validation. Says where and why, never the value."""
+
+    def __init__(self, field: str, reason: str) -> None:
+        self.field = field
+        self.reason = reason
+        super().__init__(f"{field}: {reason}")
+
+
+class EmailAlreadyExistsError(ShopError):
+    def __init__(self, email: str) -> None:
+        self.email = email
+        super().__init__(f"a user with email {email} already exists")
+
+
+class SessionStateError(RuntimeError):
+    """A programming error: a method was called in a state that does not allow it."""
+
+    def __init__(self, method: str, state: str) -> None:
+        self.method = method
+        self.state = state
+        super().__init__(f"{method}() called while {state}")
 ```
+
+- Set the attributes, then call `super().__init__(message)` with the built message, so `str(exc)` and logs work.
+- Errors that only an adapter raises (a failed publish, a missing stored file) sit in `domain/errors.py` with the
+  business rules. Moving them beside their port has not been decided.
+- A boundary parser raises the same error a `from_raw` constructor would:
+
+  ```python
+  def parse_output_format(value: str) -> OutputFormat:  # OutputFormat is a StrEnum
+      try:
+          return OutputFormat(value.lower())
+      except ValueError:
+          raise InvalidInputError("format", f"must be one of {', '.join(OutputFormat)}") from None
+  ```
+
+## Errors to responses
+
+Each driving adapter maps errors to its own responses in one module, with one ordered table. The first matching
+row wins, so a subclass goes above its base. Anything not in the table is an internal error.
+
+```python
+# --- shop/adapters/cli/errors.py
+logger = logging.getLogger(__name__)
+
+# (error, exit status, public message). None: the error's own message is safe to show.
+ERROR_TABLE: tuple[tuple[type[ShopError], int, str | None], ...] = (
+    (InvalidInputError, 2, None),
+    (EmailAlreadyExistsError, 3, "that email is already registered"),
+    (UserNotFoundError, 4, "no such user"),
+)
+INTERNAL_ERROR = (1, "internal error")
+
+
+def to_response(exc: Exception) -> tuple[int, str]:
+    for error_type, status, message in ERROR_TABLE:
+        if isinstance(exc, error_type):
+            logger.warning("rejected: %s", exc)
+            return status, message or str(exc)
+    logger.error("internal error", exc_info=exc)
+    return INTERNAL_ERROR
+```
+
+- **A rejection that is the caller's doing logs one warning line with the reason. A failure on our side logs the
+  traceback.** A `ShopError` with no row, a `RuntimeError`, and anything unexpected all take the second path.
+- **A response never echoes the input, and an unexpected error returns a generic message.** The public message is
+  fixed text from the table. Only an error whose own message holds no input, such as `InvalidInputError`, is shown
+  as it is. Never send `str(exc)` of an arbitrary exception to a caller.
+- An HTTP adapter has the same table with status codes, used by one exception handler (`python-fastapi`). An MCP
+  adapter has its own. The tables are not shared: driving adapters do not import each other.
+- Guard the order with a test: no row's class may be a subclass of an earlier row's class.
 
 ## Structured input with Pydantic
 
-Use a model when input has more than a couple of fields or arrives as JSON.
+Pydantic stays in the controllers and the settings class; `domain` and `use_cases` never import it. Use a model
+when an HTTP or JSON input has more than a couple of fields, then pass its fields to the request's `from_raw`.
 
 ```python
 from typing import Self
@@ -60,7 +135,7 @@ from typing import Self
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
 
-class CreateUser(BaseModel):
+class CreateUserBody(BaseModel):
     email: str = Field(min_length=5, max_length=255)
     age: int = Field(ge=0, le=150)
     password: str
@@ -81,7 +156,7 @@ class CreateUser(BaseModel):
 
 
 try:
-    user = CreateUser.model_validate(payload)
+    body = CreateUserBody.model_validate(payload)
 except ValidationError as exc:
     problems = exc.errors(include_input=False, include_url=False)
 ```
@@ -90,49 +165,12 @@ except ValidationError as exc:
   not `assert`, which `python -O` removes.
 - `@field_validator` goes above `@classmethod` and returns the value. A `mode="after"` model validator is an
   instance method that returns `self`. The stale `@validator` and `@root_validator` are not used.
-- One `ValidationError` carries every field error. Each entry of `errors()` has `type`, `loc`, `msg`, and, unless
-  excluded, `input`. A model validator runs only when the fields pass, and its error has an empty `loc`.
+- One `ValidationError` carries every field error, so a caller can fix several in one pass. Each entry of
+  `errors()` has `type`, `loc`, `msg`, and, unless excluded, `input`. A model validator runs only when the fields
+  pass, and its error has an empty `loc`.
 - `errors()` and `str(exc)` include the rejected input. Pass `include_input=False` before a password or token can
   reach a log or a response.
-- Do not let `ValidationError` cross a layer that should not know about Pydantic; translate it and chain it.
-
-## Exception hierarchies
-
-Give each package or integration one base exception, with subclasses only for cases a caller handles differently.
-Carry the facts a handler needs as attributes, not only inside the message.
-
-```python
-class ApiError(Exception):
-    def __init__(self, message: str, status_code: int, body: str | None = None) -> None:
-        super().__init__(message)
-        self.status_code = status_code
-        self.body = body
-
-
-class RateLimitError(ApiError):
-    def __init__(self, retry_after: int) -> None:
-        super().__init__(f"rate limit exceeded; retry after {retry_after}s", 429)
-        self.retry_after = retry_after
-```
-
-Translate low-level errors once, at the edge of the integration, and keep the cause:
-
-```python
-def upload(client: httpx.Client, path: str) -> str:
-    try:
-        with open(path, "rb") as handle:
-            response = client.post("/upload", files={"file": handle})
-        return response.raise_for_status().json()["url"]
-    except FileNotFoundError as exc:
-        raise UploadError(f"no file at {path!r}") from exc
-    except httpx.HTTPStatusError as exc:
-        raise UploadError(f"server returned {exc.response.status_code}") from exc
-    except httpx.RequestError as exc:
-        raise UploadError(f"network error calling {exc.request.url}") from exc
-```
-
-`httpx.HTTPStatusError` comes from `raise_for_status()` and has `.response`; `httpx.RequestError` covers transport
-failures and has `.request`. Whether a failure is retried is decided in `python-resilience`, not here.
+- Do not let `ValidationError` cross into a use case. The controller answers it, or translates it and chains it.
 
 ## Partial failures in a batch
 
@@ -180,6 +218,11 @@ if not result.all_succeeded:
 
 When the task touches one of these areas, load that skill by name instead of guessing.
 
+- `python-architecture-patterns` (`.claude/skills/python-architecture-patterns/`): load when writing the `from_raw`
+  constructors, the ports whose docstrings name these errors, or the adapter that translates driver errors.
+- `python-fastapi` (`.claude/skills/python-fastapi/`): load when turning the error table into the HTTP exception
+  handler.
+- `python-timestamps` (`.claude/skills/python-timestamps/`): load when the input being parsed is a timestamp.
 - `python-type-safety` (`.claude/skills/python-type-safety/`): load when modeling the domain types that boundary
   parsing produces, or typing a generic result.
 - `python-resilience` (`.claude/skills/python-resilience/`): load when deciding which failures to retry, or adding

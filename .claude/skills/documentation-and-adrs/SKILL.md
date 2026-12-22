@@ -45,8 +45,15 @@ Content rules:
   advantages, its drawbacks, and the reason it was rejected.
 - Consequences list what the decision costs as well as what it gains. Refer to architecture risks by ID (`R-001`).
 - Never invent rationale, alternatives, or approval. Write "unknown" when the reason is unknown.
-- A record is never deleted or rewritten when the decision changes. Write a new one that links to the old one, and
-  mark the old one deprecated as `CLAUDE.md` describes.
+- An adopted record is not edited. To adjust or extend it, write a new dated record that links back under a "Builds
+  on" heading. To replace it, write a new one and mark the old one deprecated. `CLAUDE.md` has both procedures.
+- Name the file for the area of work (`python-testing`), not for the answer.
+
+An interface that something outside its owner depends on also needs an integration control registration in
+`knowledge/integrations/`: one Kwatz publishes (an MCP tool, an HTTP route group, a command with stable output, a
+file or data format) or one it consumes from elsewhere (a provider's API, a store's protocol). A port inside the code
+does not. The decision says why the interface is as it is; the registration says who owns it, who depends on it, and
+what they were promised. `CLAUDE.md` has the template and the rules.
 
 ## Comments
 

@@ -1,23 +1,35 @@
-# Python testing: property tests, databases, coverage, CI
+# Python testing: properties, adapters, generated files, test data
 
-Read this for one of the four tasks below. Everything else is in `SKILL.md`.
+Read this for one of the tasks below. Everything else is in `SKILL.md`. Run on Hypothesis 6 and pytest 9 on
+2026-12-22.
 
 ## Property-based tests
 
-Use Hypothesis when a function has an invariant over a whole input space: a round trip (`decode(encode(x)) == x`),
-idempotence, an ordering, or "never raises for valid input". Keep example tests for named business cases.
+Use Hypothesis where inputs have structure worth exploring: a round trip (`decode(encode(x)) == x`), idempotence,
+an ordering, or "never raises for valid input". Keep example tests for named business cases.
 
 ```python
-from hypothesis import given
-from hypothesis import strategies as st
-
-
-@given(st.lists(st.integers()))
-def test_sort_is_idempotent(values: list[int]) -> None:
-    assert sorted(sorted(values)) == sorted(values)
+@given(st.emails(), st.text(min_size=1).filter(str.strip))
+def test_from_raw_is_idempotent(email: str, name: str) -> None:
+    once = CreateUserRequest.from_raw(email=email, name=name)
+    assert CreateUserRequest.from_raw(email=once.email.value, name=once.name) == once
 ```
 
-- State the property, do not reimplement the function under test inside the assertion.
+Two profiles, registered once in `tests/conftest.py`:
+
+```python
+from hypothesis import settings
+
+settings.register_profile("dev", max_examples=200)  # explores more
+settings.register_profile("ci", max_examples=50, derandomize=True)  # smaller, and the same inputs every run
+settings.load_profile("dev")
+```
+
+- CI selects its profile on the command line: `uv run pytest --hypothesis-profile=ci`. The flag wins over the
+  `load_profile` call in the conftest. The example counts are starting values, not a recorded decision.
+- Name the second profile `ci` and register it yourself. Hypothesis has a built-in profile of that name that it
+  loads when it detects a CI environment, and registering replaces it, so CI runs what this file says.
+- State the property; do not reimplement the function under test inside the assertion.
 - Build domain objects with `st.builds(Model, ...)` and constrain at the strategy (`st.integers(min_value=1)`)
   instead of discarding inputs with `assume`.
 - Hypothesis shrinks a failure to a minimal input and replays it from `.hypothesis/`; keep that directory out of
@@ -25,76 +37,101 @@ def test_sort_is_idempotent(values: list[int]) -> None:
 - A function-scoped fixture is not reset between generated inputs, and Hypothesis fails the test with a health
   check for using one. Create per-input state inside the test.
 
-## Database code
+## Adapter tests
 
-No database or driver is decided for this project, so the pattern is shown with the standard library. It carries
-over to any driver: one fixture owns the connection, every test starts from a known schema, and nothing survives
-the test.
+A real adapter and its in-memory twin pass the same assertions, so the two cannot drift. Write each assertion once,
+as a plain function in `tests/support/` that takes the port, and call it from both places:
 
 ```python
-@pytest.fixture
-def conn() -> Iterator[sqlite3.Connection]:
-    connection = sqlite3.connect(":memory:")
-    connection.execute("CREATE TABLE users (email TEXT UNIQUE)")
-    yield connection
-    connection.close()
+# --- tests/support/contracts.py
+async def check_duplicate_email_is_rejected(uow: UnitOfWork, make_user: Callable[..., User]) -> None:
+    async with uow:
+        await uow.users.save(make_user())
+        await uow.commit()
+    with pytest.raises(EmailAlreadyExistsError):
+        async with uow:
+            await uow.users.save(make_user())  # same email, new identifier
 
 
-def test_duplicate_email_is_rejected(conn: sqlite3.Connection) -> None:
-    add_user(conn, "a@example.com")
-    with pytest.raises(sqlite3.IntegrityError):
-        add_user(conn, "a@example.com")
+# --- tests/integration/test_unit_of_work.py; tests/unit/adapters/ has the same test on the in-memory twin
+pytestmark = pytest.mark.integration
+
+
+@pytest_asyncio.fixture
+async def uow(session_factory: async_sessionmaker[AsyncSession]) -> AsyncIterator[UnitOfWork]:
+    async with open_unit_of_work(session_factory) as uow:  # the real adapter, on the emulator
+        yield uow
+
+
+@pytest.mark.asyncio
+async def test_duplicate_email_is_rejected(uow: UnitOfWork, make_user: Callable[..., User]) -> None:
+    await contracts.check_duplicate_email_is_rejected(uow, make_user)
 ```
 
-- Against a server database, create the schema once in a `session` fixture and wrap each test in a transaction
-  that the fixture rolls back.
-- Test constraints and queries against the same engine production uses. An in-memory SQLite test says nothing
-  about another engine's types, locking, or SQL dialect; mark the real-engine tests `integration`.
-- Run integration tests in Docker, on `linux/amd64` and `linux/arm64`, with the service image pinned by digest.
+- The `uow` fixture is the only part that differs: the unit one returns `InMemoryUnitOfWork()`.
+- **Which emulator each store gets is open,** because no store is chosen. Ask before adding one. It listens on
+  localhost, which is all the network guard allows.
+- One fixture owns the connection, every test starts from a known schema, and nothing survives the test: create
+  the schema once in a `session` fixture and give each test a transaction that is rolled back, or a fresh store.
+- An emulator that works by patching one client library does not intercept another client for the same service. A
+  change of client can turn an emulated test into a real call; the network guard then fails it.
+- Inject a failure the emulator cannot produce by patching the project's own wrapper method:
 
-## Coverage configuration
+```python
+async def test_failed_commit_stores_nothing(uow: UnitOfWork, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def fail(self: SqlUnitOfWork) -> None:
+        raise ConnectionError("connection lost")
 
-pytest-cov reads coverage.py's settings from `pyproject.toml`:
-
-```toml
-[tool.coverage.run]
-source = ["kwatz"]
-branch = true
-
-[tool.coverage.report]
-show_missing = true
-fail_under = 80
-exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
+    monkeypatch.setattr(SqlUnitOfWork, "commit", fail)
+    ...  # save and commit, expect the error, then assert through a new unit of work that nothing was stored
 ```
 
-- `source` names the import package. `--cov` with no value then uses it.
-- `fail_under` here replaces `--cov-fail-under` on the command line. The number is a project choice; 80 is a
-  placeholder, not a recorded decision.
-- `--cov-report=html` writes `htmlcov/` for reading locally; `--cov-report=xml` writes `coverage.xml` for CI.
-- `exclude_also` adds patterns to the default exclusions, which already cover `# pragma: no cover`.
+- Integration tests run in Docker, on `linux/amd64` and `linux/arm64`, with every service image pinned by digest.
 
-## CI workflow
+## Generated files
 
-Actions are pinned by full commit SHA with the version in a comment. Dependencies come from the lockfile through
-uv, and the Python version from the project.
+A file generated from code, such as an OpenAPI document, is committed, and a test fails when it no longer matches:
 
-```yaml
-# .github/workflows/test.yml
-name: Tests
-on: [push, pull_request]
+```python
+OPENAPI = Path(__file__).parents[2] / "docs" / "openapi.json"  # the path is a placeholder
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@<sha> # <version>
-      - uses: astral-sh/setup-uv@<sha> # <version>
-      - run: uv python install
-      - run: uv sync --locked
-      - run: uv run pytest --cov --cov-report=xml
+
+def test_openapi_document_is_current(settings: Settings) -> None:
+    rendered = json.dumps(create_app(settings).openapi(), indent=2, sort_keys=True) + "\n"
+    assert OPENAPI.read_text() == rendered, "regenerate docs/openapi.json"
 ```
 
-- One Python version, 3.14, so there is no version matrix.
-- This job runs on one architecture. The project also requires tests to pass in Docker on `linux/amd64` and
-  `linux/arm64`; that job is not defined yet.
-- No coverage service is chosen. Upload `coverage.xml` with a SHA-pinned action once one is.
+- The test and the generator call the same render function, so they cannot disagree about formatting.
+- Sort keys and end with one newline, so the file is stable and the end-of-file hook leaves it alone.
+- `create_app()` builds the schema without entering the lifespan, so this test needs no connector.
+- The same check runs as a commit hook; `python-code-style` owns the hooks and the CI gate.
+
+## Test data
+
+`tests/data/` holds small, synthetic, committed files and a README that explains their naming. One session fixture
+checks them all, so a broken file is reported once instead of as a failure in every test that reads it:
+
+```python
+DATA = Path(__file__).parent / "data"
+
+
+@pytest.fixture(scope="session")
+def data() -> Path:
+    broken = []
+    for path in sorted(DATA.glob("*.json")):
+        try:
+            json.loads(path.read_text())
+        except ValueError as exc:
+            broken.append(f"{path.name}: {exc}")
+    if broken:
+        pytest.fail("broken test data: " + "; ".join(broken), pytrace=False)
+    return DATA
+```
+
+- Never commit real data, a real credential, or anything copied from a real account.
+- Binary inputs are generated in the test or in a fixture, not committed.
+
+## CI
+
+`python-code-style` owns the commit hooks and the CI gate, which runs the hooks and then `uv run pytest`. This skill
+defines no workflow.

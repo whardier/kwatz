@@ -42,25 +42,32 @@ skill does not define them. It says how to decide with them.
 
 ## Layers
 
-Keep three concerns apart, with imports pointing one way: handler, then service, then repository.
+The project has four layers in one package, with imports pointing inward: `infrastructure/`, then `adapters/`, then
+`use_cases/`, then `domain/`. `python-architecture-patterns` owns the rules, and the layout is not a judgment call.
+What each layer means for a design decision:
 
-- **Handler**: parse the request, call one service method, format the response. No business rules and no queries.
-- **Service**: business rules and orchestration. Takes and returns domain types. Prefer pure functions that receive
-  loaded data (`calculate_discount(user, orders)`) over functions that fetch it themselves.
-- **Repository**: queries, external calls, caches. Returns domain types, never driver rows or ORM models.
+- **Controller** (a driving adapter): parse the input, call one use case, map the result. No business rules and no
+  queries.
+- **Use case**: orchestration of ports. Takes a frozen request and returns domain values.
+- **Domain**: the business rules. Prefer pure functions that receive loaded data
+  (`calculate_discount(user, orders)`) over functions that fetch it themselves.
+- **Driven adapter**: queries, external calls, caches, behind a port. Returns domain types, never driver rows or
+  ORM models.
+- **Infrastructure**: settings, connector factories, and the one place that names concrete classes.
 
-Do not return an ORM model or any other storage type from a handler. Map it to a response type at the boundary, so
-a schema change is not an API change.
+Do not return an ORM model or any other storage type from a controller. Map it to a response type at the boundary,
+so a schema change is not an API change.
 
 ## Composition and dependency injection
 
 - Give a class its collaborators through the constructor. Do not construct a client inside `__init__`: it cannot be
   replaced in a test.
-- Type each collaborator as a `typing.Protocol` that the consumer owns, with only the methods it calls. Production
-  classes and test fakes then need no common base class.
+- Type each collaborator as a `typing.Protocol` with only the methods the consumer calls. Production classes and
+  test fakes then need no common base class. A use case's Protocols are the ports in `domain/ports.py`.
 - Inherit only for a real "is a" relation with shared behavior. To add a channel, a backend, or a strategy, pass
   another collaborator.
-- Build the object graph in one place at startup (the composition root). Nothing else chooses a concrete class.
+- Build the object graph in one place (the composition root, in `infrastructure/`). Nothing else chooses a
+  concrete class.
 
 ```python
 import logging
@@ -99,6 +106,9 @@ class UserService:
 # tests:      UserService(InMemoryUserRepository(), FakeCache())
 ```
 
+The example shows the injection only. In project code this class is a use case with one `execute` method, and it
+reaches a repository through the unit of work; `python-architecture-patterns` has that shape.
+
 ## Troubleshooting
 
 | Symptom | Do this |
@@ -107,15 +117,15 @@ class UserService:
 | A constructor takes seven or more dependencies | The class has too many responsibilities. Split the class first; each constructor then shrinks. |
 | Wrappers nest so deep that a call is hard to trace | Keep composition to two or three levels. Replace a chain of wrapper objects with a Protocol or plain function composition. |
 | The Rule of Three says wait, but copies are diverging into bugs | Extract now, with a test on the shared behavior. The rule is a heuristic. |
-| A service imports from the handler layer | Move the shared types into a module both layers import, so imports still point handler, service, repository. |
+| A use case imports from an adapter | State what it needs as a port in `domain/`, so imports still point inward. `python-architecture-patterns` has the fix. |
 | Business logic cannot be tested without a database | The function fetches its own data. Pass the loaded data in, or inject a repository Protocol and use a fake. |
 
 ## Related skills
 
 When the task touches one of these areas, load that skill by name instead of guessing.
 
-- `python-architecture-patterns` (`.claude/skills/python-architecture-patterns/`): load when the layers need named
-  ports and adapters, aggregates, or bounded contexts.
+- `python-architecture-patterns` (`.claude/skills/python-architecture-patterns/`): load when writing a port, an
+  adapter, a use case, or an aggregate, or when a layer rule is in question.
 - `python-anti-patterns` (`.claude/skills/python-anti-patterns/`): load when reviewing finished code before a merge.
 - `python-project-structure` (`.claude/skills/python-project-structure/`): load when deciding where the modules for
   each layer live.

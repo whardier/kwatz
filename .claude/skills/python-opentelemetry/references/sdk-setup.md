@@ -140,14 +140,14 @@ def bridge_stdlib_logging(logger_provider: LoggerProvider) -> None:
 - Tie setup and shutdown to the application lifespan:
 
   ```python
-  from collections.abc import AsyncIterator
+  from collections.abc import AsyncGenerator
   from contextlib import asynccontextmanager
 
   from telemetry import configure_telemetry
 
 
   @asynccontextmanager
-  async def lifespan(app: object) -> AsyncIterator[None]:
+  async def lifespan(app: object) -> AsyncGenerator[None]:
       shutdown = configure_telemetry("orders")
       try:
           yield

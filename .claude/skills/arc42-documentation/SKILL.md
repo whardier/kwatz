@@ -87,6 +87,8 @@ Check all five before calling the document done.
 
 1. Every Chapter 1.2 quality goal maps to a named approach in Chapter 4.
 2. The external systems in Chapter 3 and in the Chapter 5 level 1 view are the same set: one system boundary.
+   Chapter 3 lists the registrations in `knowledge/integrations/` as the external interfaces and links to each; an
+   interface in the chapter with no registration, or the reverse, is a gap to report.
 3. Every Chapter 5 building block appears in at least one Chapter 6 scenario, and Chapter 6 has at least one error
    or recovery scenario.
 4. Chapter 9 carries the decision index.
@@ -115,9 +117,9 @@ Keep two subsections.
 | --- | --- |
 | `01-introduction-and-goals.md` | 1.2 has 3 to 5 goals; each maps to a Chapter 4 approach. |
 | `02-architecture-constraints.md` | Technical, organizational, and convention constraints are told apart. |
-| `03-context-and-scope.md` | A diagram. External systems equal the Chapter 5 level 1 set. |
+| `03-context-and-scope.md` | A diagram. External systems equal the Chapter 5 level 1 set and the registrations in `knowledge/integrations/`. |
 | `04-solution-strategy.md` | An approach for every 1.2 goal. |
-| `05-building-block-view.md` | A C4 diagram. Each block: responsibility, interface, source location. |
+| `05-building-block-view.md` | A C4 diagram. The four layers (`domain`, `use_cases`, `adapters`, `infrastructure`). Each block: responsibility, interface, source location. |
 | `06-runtime-view.md` | A diagram. Every Chapter 5 block in a scenario; an error or recovery scenario. |
 | `07-deployment-view.md` | A diagram. |
 | `08-crosscutting-concepts.md` | Each concept links to its decision. |
