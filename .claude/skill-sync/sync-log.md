@@ -246,9 +246,12 @@ Unchanged: `git-commit`, `agentic-eval`, `python-async`, `python-langchain`, `py
 - **A skill and a record disagree:** `python-fastapi` loads settings in `create_app()`, because CORS middleware
   needs them before the lifespan runs. The lifecycle record says the lifespan builds the settings. Not resolved;
   it needs the user's answer and, if the skill is right, a record that builds on the lifecycle one.
+  The user asked on 2026-12-22 that this be resolved soon.
 
 ### Open items
 
+- **Resolve soon, at the user's request (2026-12-22):** where settings load, `create_app()` or the lifespan. See
+  "A skill and a record disagree" in the review above.
 - The plan's Context7 recheck said pytest-socket emits a `SocketBlockedWarning`. That describes a release newer
   than the 0.8 target: 0.8.1 has no such class and warns with a plain `UserWarning`. Context7 serves the newest
   documentation, so a claim from it still has to be run on the targeted version.
