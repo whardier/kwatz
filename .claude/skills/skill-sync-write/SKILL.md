@@ -94,7 +94,9 @@ items and ask the user.
 
 ## Finish each batch
 
-Record, then move on. Report once, at the end of the run, in a few lines:
+Record, then move on. When a batch does something the "Summary (planned)" in the sync log did not foresee, such as a
+topic dropped or a gap filled, add it there under the right heading. Report once, at the end of the run, in a few
+lines:
 
 - The targets you wrote.
 - Estimated tokens before and after.

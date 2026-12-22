@@ -15,6 +15,15 @@ Standards targets verified: YYYY-MM-DD against <sources>
 Context7: available | unavailable
 Baseline (estimated tokens): always-on A, activation B, on demand C
 
+## Summary
+
+What this run will do, in a few lines per heading, naming the skills. "None." when a heading is empty.
+
+- **Factored out:** <topics dropped, tools ruled out, slices moved to a single owner>
+- **Updated:** <skills changing because a decision or version target moved>
+- **Refreshed:** <skills changing because their reference changed upstream>
+- **Gaps filled:** <new skills, and material no reference supplied or a decision requires>
+
 ## Standards review
 
 Every row needs a verdict before any batch is written. `unset`, `behind`, and `security floor` are questions for the

@@ -12,6 +12,42 @@ next free R (routing) or C (contradiction) ID.
 Plan: `tmp/2026-12-21-skill-sync/plan.md`, status DONE (2026-12-22). 25 targets in 8 batches: 23 written skills and
 the 2 Open Knowledge Format skills copied through.
 
+### Summary
+
+- **Factored out:**
+  - Kubernetes, ECS, VM, serverless, and JavaScript material from the OpenTelemetry reference (user decision), and
+    its 109 eval, test, and CI files.
+  - Tools the standards rule out: pip and `requirements.txt`, setuptools and twine, mypy and pyright, Black, isort,
+    and flake8. Also dropped as unmaintained, stale, or outnumbered: memory-profiler, python-jose, passlib,
+    freezegun, aiohttp, and `requests`.
+  - Choices nobody has made: Celery and Redis (`python-background-jobs`), database drivers, Stripe, Pinecone, and a
+    Redis cache (`python-fastapi`, `python-architecture-patterns`, `python-langchain`).
+  - Migration and version content: Collector upgrade notes, porting guides, and every library version string.
+  - Slices moved to one owner: README and changelog to `documentation-and-adrs`, type checker settings to
+    `python-type-safety`, async tests to `python-testing`, the directory tree to `python-project-structure`, and the
+    ADR template to `knowledge/decisions/` through `CLAUDE.md`.
+  - The BAD and GOOD code pairs in `python-anti-patterns`, now a checklist that names the owning skill.
+- **Updated:**
+  - Every Python skill retargeted to Python 3.14, uv 0.14, Ruff 0.17, ty 1, Hatchling 1 with hatch-vcs 0.5, and
+    pytest 9, with current typing syntax, structured concurrency, and Pydantic 2 and SQLAlchemy 2 forms.
+  - Images pinned by digest and actions by commit SHA, with both platforms, wherever a skill shows them
+    (`python-uv`, `python-testing`, `python-packaging`, `opentelemetry-collector`).
+  - ADRs and arc42 chapters written to `knowledge/` (`documentation-and-adrs`, `arc42-documentation`).
+  - In review: `python-testing` states pytest-cov 7 and Hypothesis 6.
+- **Refreshed:** None. This was the first run, so no reference had changed under an existing skill.
+- **Gaps filled:**
+  - 23 written skills where there were none, and the 2 Open Knowledge Format skills given a `sources` block.
+  - `opentelemetry-skill` split into `opentelemetry-collector` and `python-opentelemetry`.
+  - 18 security fixes, listed under "Corrections".
+  - Material the references named and did not supply: a circuit breaker and a `Retry-After` wait
+    (`python-resilience`), the claim and stuck-job sweep (`python-background-jobs`), private index configuration
+    (`python-uv`), and the `ASGITransport` and sub-application lifespan notes (`python-fastapi`).
+  - Source examples that did not run were fixed and executed; "Corrections" names each one.
+- **Planned and not done:** nothing from the plan. Decisions adopted after the write phase left eight rows for the
+  next run, under "Standards delta for the next run".
+
+### Run record
+
 - **Reference roots:** `.reference/skills.sh/.agents/skills/` (24 skills) and `.reference/local/.agents/skills/` (empty).
 - **Standards:** targets verified 2026-12-21 against endoflife.date and the PyPI JSON API. Context7 was unavailable, and
   no advisory source was checked.

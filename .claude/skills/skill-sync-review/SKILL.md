@@ -43,6 +43,8 @@ Read `.claude/skill-sync/consolidation-rules.md` before starting.
    using the same commands the plan recorded, and write the result into the plan. If a level grew, say why.
 6. **Log the run** in this run's dated section of `.claude/skill-sync/sync-log.md`. This is the only record a later run
    reads, so anything it needs has to land here. Keep it short even so; the plan holds the detail:
+   - Summary: rewrite "Summary (planned)" at the top of the section as what happened, under the four headings
+     "Records" in the rules defines, and rename it "Summary". Add a last line for anything planned and not done.
    - Standards: the date the targets were verified, the sources used, and any target the user moved during the run. A
      later run reads this to know how stale the targets are.
    - Results: the targets written, and estimated tokens before and after.

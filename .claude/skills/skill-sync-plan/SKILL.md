@@ -68,7 +68,8 @@ re-sync: start a new namespace and let steps 1 and 2 decide what, if anything, c
 9. **Batches.** Number them 1 to N with no gaps, and put each target in exactly one.
 10. **Write the plan** with status DRAFT, into a namespace you create for this run
     (`mkdir -p tmp/$(date +%F)-skill-sync`). Read `references/plan-template.md` for the shape and what each column
-    means.
+    means. Fill in its Summary last, from the targets and the Standards delta, so the user can see what the run will
+    factor out, update, refresh, and fill before approving it.
 11. **Ask the user.** Ask only what precedence can't settle, at most three questions per round, then stop and wait.
 12. **Apply the answers.**
     - Record them under "User answers" and update the affected targets and batches.
@@ -76,8 +77,9 @@ re-sync: start a new namespace and let steps 1 and 2 decide what, if anything, c
       moves a standard or rules a tool in or out in `knowledge/decisions/`, both as `CLAUDE.md` describes. Add a
       pattern to the rules' "Security and staleness" greps for each tool ruled out.
     - Set the status to `APPROVED (YYYY-MM-DD)`.
-    - Add a dated section for this run to the sync log, newest first: roots, the date the standards targets were
-      verified, new resolution rows, user decisions, and open items.
+    - Add a dated section for this run to the sync log, newest first. Open it with "Summary (planned)", the four
+      headings "Records" in the rules defines, copied from the plan's Summary. Then: roots, the date the standards
+      targets were verified, new resolution rows, user decisions, and open items.
     - Tell the user the next step: `/skill-sync-write` for batch 1.
 
 ## Related skills

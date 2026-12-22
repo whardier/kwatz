@@ -378,6 +378,15 @@ sources:
 
 - **Sync log:** `.claude/skill-sync/sync-log.md` is the durable record. Newest run first, it holds resolutions, user
   decisions, a corrections summary, and open items, including follow-up work. Earlier sections stay intact.
+- **Each run's section opens with a Summary** that a reader can take in without the tables below it. It has four
+  fixed headings, each a short list naming the skills involved, or "None." when empty:
+  - **Factored out:** topics dropped, tools ruled out, and slices moved to another skill as their single owner.
+  - **Updated:** skills changed because a decision or a version target moved.
+  - **Refreshed:** skills changed because their vendored reference changed upstream.
+  - **Gaps filled:** new skills, and material added that no reference supplied or that a decision required.
+
+  The plan phase writes it as intent, under "Summary (planned)". The review phase rewrites it as what happened,
+  renames it "Summary", and adds a last line for anything planned and not done.
 - **Decisions:** a user decision that sets or moves a standard, rules a tool in or out, or changes these rules is also
   recorded in `knowledge/decisions/` as `CLAUDE.md` describes. The sync log links to the record instead of restating
   it.

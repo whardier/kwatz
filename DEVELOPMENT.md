@@ -44,7 +44,7 @@ scripts/sync-reference-skills.sh      upstream skills  ->  .reference/skills.sh/
   block added.
 
 The rules are in `.claude/skill-sync/consolidation-rules.md`. Each run is logged in `.claude/skill-sync/sync-log.md`:
-what was decided, every correction, and what is still open.
+a summary of what was factored out, updated, refreshed, and filled in, then every decision, correction, and open item.
 
 ### Knowing when a skill is out of date
 
