@@ -10,14 +10,13 @@ lasting account. An item that is a tool choice gets a decision record when it is
   [lifecycle record](knowledge/decisions/2026-12-22-application-lifecycle-and-dependency-injection.md) says the
   lifespan builds them. Settle which is right: either a new record that builds on the lifecycle one, or a change to
   the skill in a sync run.
-- **Confirm the commit hooks record.** [It](knowledge/decisions/2026-12-22-commit-hooks.md) is a draft: the hook
-  list, the exclusions, and the choice of formatter have not been confirmed.
 
 ## At the next skill sync
 
 - **Replace httpx with aiohttp in the Python skills.** The project owner wants aiohttp as the HTTP client and httpx
   out of consideration. Nine skills assume httpx in their text or examples, among them `python-resilience`,
-  `python-testing`, `python-async`, and `python-fastapi`. This needs a decision record first, then a sync run.
+  `python-testing`, `python-async`, and `python-fastapi`. The
+  [HTTP client record](knowledge/decisions/2026-12-22-http-client.md) is adopted, so this needs a sync run.
 
 ## Once the Python project exists
 

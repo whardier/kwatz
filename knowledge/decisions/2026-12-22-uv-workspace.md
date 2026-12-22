@@ -2,10 +2,9 @@
 type: Decision
 title: Workspace. One uv workspace holding several packages
 description: Kwatz is developed as several Python packages in one repository, managed as a single uv workspace with one lockfile.
-status: draft
-x-adr-status: draft
+x-adr-status: provisional
 tags: [python, uv, packaging, layout]
-generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T18:29:30Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 ---
 
 # Workspace. One uv workspace holding several packages
@@ -25,8 +24,9 @@ be a multi-package setup where we will have kwatz-core" and, in time, "a modular
 indexing solutions, and the reasoning systems able to help with synthesis." They also said: "I plan on just using a
 single repository for now and not worry about community projects at this point."
 
-The decision to use a uv workspace in a single repository is the project owner's. The details under "Proposed" were
-written by the agent and are not confirmed, which is why this record is a draft. No `pyproject.toml` exists yet.
+The project owner settled the details on 2026-12-22 while discussing roadmap Phase 1
+(`.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`) and moved this record to provisional. The reason for
+a version per package was not stated.
 
 ## Decision
 
@@ -35,19 +35,27 @@ written by the agent and are not confirmed, which is why this record is a draft.
   for every package.
 - A package depends on another workspace package by name, with `{ workspace = true }` in `[tool.uv.sources]`.
 
-### Proposed, not confirmed
-
-- Members live under `packages/`, one directory per package, matched by `members = ["packages/*"]`. A directory is named
-  for the package it publishes.
-- Each member keeps the `src/` layout and its own `tests/`.
-- Settings that apply to every package sit in the root `pyproject.toml`: the uv version, the release cooldown from
-  the [dependencies record](2026-12-22-dependencies-and-pinning.md), Ruff, ty, and pytest.
+- The workspace root is virtual: it is not a package. It holds the workspace table and the settings that apply to
+  every package: the uv version, the release cooldown from the
+  [dependencies record](2026-12-22-dependencies-and-pinning.md), Ruff, ty, pytest, the import contracts, and the
+  development tools.
+- Members live under `packages/`, one directory per package, matched by `members = ["packages/*"]`. A directory is
+  named for the package it publishes.
+- Each member keeps the `src/` layout and its own `tests/`, laid out as the
+  [testing record](2026-12-22-python-testing.md) describes. Functional tests that cross packages live in a root
+  `tests/`.
+- Each package has its own version, taken by hatch-vcs from its own Git tags of the form `<package>/v<version>`,
+  such as `kwatz-core/v0.1.0`.
 
 ## Alternatives considered
 
 - **Independent projects joined by path dependencies.** uv's documentation recommends this when members have
   conflicting requirements or each needs its own virtual environment. Not chosen: the project owner asked for a
   workspace, and neither condition holds today.
+- **A root `kwatz` package** depending on every member. Not chosen: it adds a package and a version.
+- **One version shared by all packages,** from one tag. Recommended by the agent; the project owner chose a version
+  per package.
+- **One `tests/` tree at the root.** Not chosen: packages would be less self-contained.
 - **A repository per package.** Not chosen: the project owner wants a single repository for now.
 - **One package.** What the earlier records assumed. Not chosen: the project owner expects separate packages for
   the core and for each capability.
@@ -58,10 +66,11 @@ written by the agent and are not confirmed, which is why this record is a draft.
   workspace does not suit members with conflicting requirements; if two packages ever need incompatible versions,
   this decision has to be revisited.
 - Commands name the package they act on, for example `uv run --package <name>`.
-- Not decided, and to be settled when the first `pyproject.toml` is written:
-  - whether the workspace root is itself a package or only holds the workspace;
-  - how versions work across packages, since hatch-vcs takes one version from the Git tag;
-  - whether the import contracts are written per package or once for the workspace;
+- Every package needs its own hatch-vcs configuration that reaches the repository root and matches only its own
+  tags.
+- Not decided:
+  - whether a plain `uv sync` reaches every member of a virtual root, or the documented command needs
+    `--all-packages`;
+  - which version a container image carries;
   - how the container image is built from a workspace.
-- The `python-uv`, `python-project-structure`, and `python-packaging` skills describe a single package. They
-  change at a skill sync after this record is adopted.
+- The `python-uv`, `python-project-structure`, and `python-packaging` skills describe a single package.

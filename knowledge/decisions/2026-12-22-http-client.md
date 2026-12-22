@@ -2,10 +2,9 @@
 type: Decision
 title: HTTP client. aiohttp, not httpx
 description: Outbound HTTP uses aiohttp, and no project code imports httpx or a fork of it.
-status: draft
-x-adr-status: draft
+x-adr-status: adopted
 tags: [dependencies, http]
-generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 ---
 
 # HTTP client. aiohttp, not httpx
@@ -21,10 +20,13 @@ aiohttp's documentation, read on 2026-12-22, shows a proxy set per request, prox
 read from the environment with `trust_env=True`. The research reports it supports plain HTTP proxies and CONNECT
 tunnels only; whether a SOCKS proxy is needed is not known.
 
+The project owner settled how far the ban reaches and adopted this record on 2026-12-22.
+
 ## Decision
 
 1. aiohttp is the HTTP client.
-2. No project code imports `httpx` or `httpx2`.
+2. No project code imports `httpx` or `httpx2`, test code included. Either may be present in the lockfile as a
+   dependency of a dependency or of a development tool.
 3. Upstream APIs are called through thin clients written in the project.
 
 ## Alternatives considered
@@ -34,6 +36,6 @@ tunnels only; whether a SOCKS proxy is needed is not known.
 
 ## Consequences
 
-- Nine Python skills assume httpx in their text or examples. They need a skill sync; `TODO.md` lists it.
-- Whether a fork of httpx may still arrive as a dependency of a dependency, for example through a test client, is
-  not decided.
+- An import contract has to reject `httpx` and its forks in every package and its tests.
+- Skills that teach httpx do not apply here as written.
+- A lockfile check is not a test of this rule.

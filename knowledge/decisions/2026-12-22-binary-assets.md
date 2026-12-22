@@ -2,10 +2,9 @@
 type: Decision
 title: Binary assets. Images are stored through Git LFS
 description: Images in this repository are stored through Git LFS under docs/assets, so Git history holds pointers and not the files.
-status: draft
-x-adr-status: draft
+x-adr-status: adopted
 tags: [repository, git-lfs]
-generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 ---
 
 # Binary assets. Images are stored through Git LFS
@@ -16,6 +15,8 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 include requirements for git-lfs if needed.. I don't like blobs like this in source if it can be avoided. will
 need to install git-lfs properly in the repo and then follow up with prek again for hooks it needs to be involved
 with."
+
+The project owner adopted this record on 2026-12-22.
 
 ## Decision
 

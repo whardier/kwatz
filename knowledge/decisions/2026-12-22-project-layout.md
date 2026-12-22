@@ -1,11 +1,10 @@
 ---
 type: Decision
 title: Project layout. kwatz-core and one package per capability
-description: Kwatz is kwatz-core plus separate packages named kwatz-ingest, kwatz-retrieval, and kwatz-synthesis followed by the implementation, in one repository. The schema is a starting point and is not yet validated.
-status: draft
-x-adr-status: draft
+description: Kwatz is kwatz-core, capability packages named by area and implementation, and server and CLI packages, in one repository. The schema is not yet validated.
+x-adr-status: provisional
 tags: [architecture, layout, packaging, naming]
-generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T18:41:42Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 ---
 
 # Project layout. kwatz-core and one package per capability
@@ -50,30 +49,31 @@ maintained within the core project." They also said: "it should be noted that th
 validated.. even if we approve the decision.. and that it may end up being broken down further into ddd specific
 roles."
 
+The project owner settled the names, the imports, and the wiring on 2026-12-22 while discussing roadmap Phase 1
+(`.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`) and moved this record to provisional. Reasons for
+those choices were not stated.
+
 ## Decision
 
-- **The schema is a starting point.** It has not been validated against working code, and adopting this record
-  does not validate it. It may be broken down further into packages for DDD-specific roles.
-- **`kwatz-core` is one package.** It holds the domain, the ports, and the use cases. There is no API and SDK
-  split. The separation between those layers is kept inside the package, by the layer rules and import contracts
-  of the hexagonal record.
-- **Capabilities are separate packages,** named `kwatz-<area>-<implementation>`. The areas are the three in the
-  project description:
-  - `kwatz-ingest-*`
-  - `kwatz-retrieval-*`
-  - `kwatz-synthesis-*`
+- **The schema is a starting point.** It has not been validated against working code. It may be broken down further
+  into packages for DDD-specific roles.
+- **`kwatz-core` is one package.** It holds the domain, the ports, and the use cases. There is no API and SDK split.
+  The separation between those layers is kept inside the package, by the layer rules and import contracts of the
+  hexagonal record.
+- **Capabilities are separate packages,** named `kwatz-<area>-<implementation>`. The areas are `ingest`,
+  `retrieval`, `synthesis`, and `storage`.
+- **Entry points are their own packages:** `kwatz-server` and `kwatz-cli`.
+- **The first packages** are `kwatz-core`, `kwatz-ingest-github`, `kwatz-ingest-jira-cloud`,
+  `kwatz-ingest-confluence-cloud`, `kwatz-storage-filesystem`, `kwatz-server`, and `kwatz-cli`.
+- **Atlassian source packages end in `-cloud`,** so that Data Center adapters need no rename.
+- **Import names are flat,** one top-level name per package: `kwatz_core`, `kwatz_ingest_github`.
+- **`kwatz-server` holds the composition root,** settings, and connector factories. It is the package that depends
+  on the source and storage packages. `kwatz-cli` is a client of the server.
+- **A capability package is a driven adapter:** it implements ports from `kwatz-core`. It imports `kwatz-core`,
+  never the reverse, and capability packages do not import each other.
+- **A folder is named for the package it publishes.**
 - **One repository.** Packages maintained by a community are out of scope for now.
 - The project owner checked that no package on PyPI matches `kwatz`.
-
-### Proposed, not confirmed
-
-- **Flat import names,** one top-level name per package: `kwatz_core`, `kwatz_ingest_<implementation>`. This is
-  what `uv init --package` creates. A shared `kwatz.` namespace was the other option.
-- **A capability package is a driven adapter:** it implements one port from `kwatz-core` against one outside
-  dependency. It imports `kwatz-core`, never the reverse, and capability packages do not import each other.
-- **The entry points are their own packages:** `kwatz-cli` and `kwatz-mcp` hold the driving adapters, and a thin
-  `kwatz` package installs the usual set without pulling in any provider by default.
-- **A folder is named for the package it publishes.**
 
 ## Alternatives considered
 
@@ -81,6 +81,9 @@ roles."
   The agent advised the split, to make a contract change visible and to keep a capability package from importing a
   use case. The project owner chose one package as "easiest for now". The split stays possible later; with flat
   import names it would mean rewriting imports in the capability packages.
+- **Storage inside `kwatz-core`.** Not chosen: the core would then do file I/O.
+- **A shared `kwatz.` namespace** for import names. Not chosen; flat names are what `uv init --package` creates.
+- **A separate thin `kwatz` package for wiring,** or each entry point wiring its own. Not chosen.
 - **A slim package with optional extras.** Not chosen: capabilities would live in one package behind optional
   dependencies, which is less modular than the project owner described.
 - **One package with subpackages per capability.** What the hexagonal record described. Not chosen: the project
@@ -97,9 +100,9 @@ roles."
   published for use outside this repository, it needs an
   [integration control registration](2026-12-22-integration-control-registrations.md).
 - Not decided:
-  - the implementation names, and so the first real package names;
   - how a capability is discovered and loaded: entry points, explicit wiring in the composition root, or both;
-  - where settings, connector factories, and the composition root live once there are several packages;
+  - where code shared by the two Atlassian sources lives;
+  - which package the MCP door goes in;
   - what "DDD-specific roles" would mean as packages, if the schema is broken down further.
-- The skills and the records that describe one package (`python-architecture-patterns`,
-  `python-project-structure`, the testing layout, the import contracts) need a pass once this is adopted.
+- The skills that describe one package (`python-architecture-patterns`, `python-project-structure`) and the import
+  contracts need a pass.

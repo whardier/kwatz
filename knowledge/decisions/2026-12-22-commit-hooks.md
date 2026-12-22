@@ -2,10 +2,9 @@
 type: Decision
 title: Commit hooks. prek built-ins and sorted JSON
 description: prek.toml runs prek's built-in file checks on every commit and rewrites project-owned JSON with sorted keys, so a diff shows only what changed.
-status: draft
-x-adr-status: draft
+x-adr-status: adopted
 tags: [hooks, json, formatting]
-generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T18:06:16Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 ---
 
 # Commit hooks. prek built-ins and sorted JSON
@@ -25,8 +24,8 @@ and then asked to set up `prek`, pointing at the `prek.toml` files in their othe
 Two tracked JSON files belong to the project, `.claude/settings.json` and `.planning/config.json`. Both are written
 by tools (Claude Code and GSD) and by hand, and neither was in sorted order.
 
-The hook list, the exclusions, and the choice of formatter below were proposed by the agent. The project owner has
-not yet confirmed them, which is why this record is a draft.
+The hook list, the exclusions, and the choice of formatter were proposed by the agent. The project owner adopted
+this record on 2026-12-22.
 
 ## Decision
 
@@ -67,8 +66,6 @@ not yet confirmed them, which is why this record is a draft.
   `.planning/config.json`, and a GSD `config-set` write left the sorted layout unchanged.
 - Whether Claude Code keeps the order when it rewrites `.claude/settings.json` was not checked. If it does not, the
   hook restores it at the next commit.
-- The Python hooks from the code style record (`uv-lock`, Ruff, the import contracts, staleness checks) are still
-  to be added, as local hooks, when the Python project exists.
 - The hook list in the `python-code-style` skill does not include `pretty-format-json` or
   `check-shebang-scripts-are-executable`. It changes at the next skill sync.
-- CI does not run the hooks yet, so only clones with the hook installed are protected.
+- Only clones with the hook installed are protected until CI runs the hooks.
