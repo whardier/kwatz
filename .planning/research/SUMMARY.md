@@ -238,6 +238,11 @@ Phases with standard patterns (skip research-phase):
 
 ## Conflicts Between Researchers
 
+> **Superseded after research, 2026-12-22.** The project owner decided the MCP door is a thin internal implementation,
+> with no FastAPI-MCP and no official MCP SDK (`knowledge/decisions/2026-12-22-mcp-server.md`). Where this summary or
+> `STACK.md` recommends the official `mcp` SDK, or leaves `httpx2` open (conflict 15, open question 15), that decision
+> applies instead.
+
 Each resolution below states the side taken and the reason. Items 1 to 4 are the conflicts flagged in the research brief; items 5 to 15 were found on reading the four reports together.
 
 | # | Topic | Sides | Resolution and reason |
