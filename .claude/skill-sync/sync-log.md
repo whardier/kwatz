@@ -7,6 +7,71 @@ Newest run first. Each run records the reference roots it read, routing collisio
 each was resolved. On a re-run of the same date, refresh that date's section in place. New resolution rows take the
 next free R (routing) or C (contradiction) ID.
 
+## 2026-12-22 (fourth run: written and reviewed, done 2026-12-22)
+
+Plan: `tmp/2026-12-22c-skill-sync/plan.md`, status DONE (2026-12-22). A re-sync directed by the user in one
+instruction, scoped to the same four skills as the third run: it reverses that run's five-valued `status`. No
+reference changed upstream. The user's instruction was the approval; no question was open.
+
+### Summary
+
+- **Factored out:**
+  - The five decision values as values of OKF's `status`, from `documentation-and-adrs` and `arc42-documentation`.
+  - Every local difference in `okf-generate` and `okf-consume`. `.claude/skill-sync/patches/okf-local.patch` is
+    removed, and the two skills match their reference apart from the `sources` block.
+- **Updated:**
+  - `documentation-and-adrs`: a decision states `x-adr-status` with the five values; OKF `status` follows from it;
+    other `x-adr-*` keys must be registered.
+  - `arc42-documentation`: an inferred decision is `x-adr-status: draft`; the Chapter 9 Status column shows
+    `x-adr-status`; project frontmatter is `x-arc42-*` on chapters and `x-adr-*` on decisions, registered only.
+  - The rules file: the standards are the decisions whose `x-adr-status` is `provisional`, `adopted`, or
+    `divesting`; the patch mechanism for the copied-through skills stays, with no patch on file.
+  - `skill-sync-write`: the copy-through step applies the patch "if one is on file".
+- **Refreshed:** None.
+- **Gaps filled:** the reserved `x-adr-*` and `x-arc42-*` namespaces, which no reference supplies.
+- **Planned and not done:** nothing.
+
+### Run record
+
+- **Reference roots:** unchanged since the third run.
+- **Standards:** no version target was in scope or rechecked. No advisory source was checked.
+- **Context7:** available; not needed, nothing in scope is a library.
+- **User decisions:** a decision's five values move from `status` to `x-adr-status`, OKF's `status` is used as OKF
+  defines it, and `x-adr-*` and `x-arc42-*` are reserved for further attributes. See
+  `knowledge/decisions/2026-12-22-adr-status.md`, which replaces `2026-12-22-decision-status.md`, and
+  `knowledge/standards/frontmatter-attributes.md`.
+
+### Contradiction resolutions
+
+| ID  | Conflict | Resolution | Decided by |
+| --- | -------- | ---------- | ---------- |
+| C43 | C39, C41, and C42 put five values in OKF's `status` and patched the OKF skills to accept them; the user now wants OKF's `status` respected as is | The five values live in `x-adr-status`; C41's patch mechanism stays but the patch is removed; C42 is withdrawn | User decision, 2026-12-22 |
+
+### Batches written
+
+| Batch | Targets | Before -> after (characters) |
+| ----- | ------- | ---------------------------- |
+| 1 | `okf-generate`, `okf-consume` | back to the reference sizes |
+| 2 | `documentation-and-adrs`, `arc42-documentation` | 11,989 -> 11,996; 8,108 -> 8,317 |
+
+### Corrections
+
+None. No security fix.
+
+### Review
+
+- `scripts/skill-drift.py` passes with no patch on file. `.reference/` is unchanged.
+- The knowledge validator passes in strict mode with the unmodified OKF validator: 28 files, no errors, warnings,
+  or notes.
+- `scripts/check-knowledge-attributes.py` passes, and rejected four planted faults on a scratch copy.
+
+### Open items
+
+- `documentation-and-adrs` is still just under the 12,000 ceiling. The next addition needs a `references/` file.
+- `scripts/check-knowledge-attributes.py` and `knowledge/standards/frontmatter-attributes.md` hold the same list
+  and are kept the same by hand.
+- The third run's open items stand, apart from the ones this run reverses.
+
 ## 2026-12-22 (third run: written and reviewed, done 2026-12-22)
 
 Plan: `tmp/2026-12-22b-skill-sync/plan.md`, status DONE (2026-12-22). A re-sync scoped by the user to the skills
