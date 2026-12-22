@@ -12,6 +12,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified by the Kwatz project: this copy also treats the decision statuses
+# provisional, adopted, and divesting as current. See knowledge/decisions/2026-12-22-decision-status.md.
 
 """List the concepts in an OKF v0.3 bundle with their trust and freshness.
 
@@ -50,7 +53,7 @@ except ImportError:
 DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TRUST_ORDER = ("human-reviewed", "machine-confirmed", "unverified")
-CURRENT_STATUSES = ("stable", "draft")
+CURRENT_STATUSES = ("stable", "draft", "provisional", "adopted", "divesting")
 BOM = "\ufeff"
 
 
@@ -185,7 +188,7 @@ def describe(bundle: Bundle, path: Path, meta: dict, now: datetime) -> dict:
 
     status = meta.get("status")
     status = "stable" if blank(status) else str(status)
-    if status not in ("stable", "draft", "deprecated"):
+    if status not in (*CURRENT_STATUSES, "deprecated"):
         notes.append(f"unknown status {status!r}: not current")
     superseded_by = meta.get("superseded_by")
     replacement = bundle.concept_id(path, superseded_by) if status == "deprecated" else None

@@ -73,8 +73,8 @@ subagent write under `.reference/`.
 
    - Use today's date for each source. When re-syncing an existing skill, keep its earlier `sources` entries.
    - Add `references/` only as the rules allow, and give each file a "read when" line in `SKILL.md`.
-   - Copy the Open Knowledge Format skills through as the rules describe: the whole directory verbatim, then add only
-     the `sources` block to `SKILL.md`. No "Related skills" section. Then run the validator on `knowledge/`.
+   - Copy the Open Knowledge Format skills through as the rules describe: the whole directory, then the recorded
+     patch, then add only the `sources` block to `SKILL.md`. No "Related skills" section. Then run the validator on `knowledge/`.
 
 6. **Check the result.** Run "Integrity" and "Security and staleness" from "Checks", scoped to
    `.claude/skills/<name>`.

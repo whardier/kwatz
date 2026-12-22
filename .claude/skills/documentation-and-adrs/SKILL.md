@@ -45,8 +45,15 @@ Content rules:
   advantages, its drawbacks, and the reason it was rejected.
 - Consequences list what the decision costs as well as what it gains. Refer to architecture risks by ID (`R-001`).
 - Never invent rationale, alternatives, or approval. Write "unknown" when the reason is unknown.
-- An adopted record is not edited. To adjust or extend it, write a new dated record that links back under a "Builds
-  on" heading. To replace it, write a new one and mark the old one deprecated. `CLAUDE.md` has both procedures.
+- Every record states `status`, never omitted and never `stable`: `draft` (ADR "Proposed"), `provisional` (agreed,
+  not yet validated in code), `adopted`, `divesting` (in force, moving away), or `deprecated` (also "Superseded",
+  with `superseded_by`). The middle three are ADR "Accepted". The index line ends `**Status: <status>.**`.
+- Only the user moves a status. A record starts at `draft`; on agreement, ask: `provisional` or `adopted`?
+- Before building on a decision: a `draft` is not authority, a `divesting` one takes nothing new, and a
+  `deprecated` one is followed to its replacement.
+- A record is not edited once it leaves `draft`, apart from its status. To adjust or extend it, write a new dated
+  record that links back under a "Builds on" heading. To replace it, write a new one and set the old one to
+  `deprecated`. `CLAUDE.md` has both procedures.
 - Name the file for the area of work (`python-testing`), not for the answer.
 
 An interface that something outside its owner depends on also needs an integration control registration in
@@ -131,27 +138,37 @@ A short overview that links to `knowledge/architecture/` and `knowledge/decision
 
 ## Changelog
 
-`CHANGELOG.md` follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Write entries for users, not
-as a commit list.
+`CHANGELOG.md` follows [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/). Write entries for users, not
+as a commit list: a generated or drafted list is raw material that a person curates.
 
 ```markdown
 # Changelog
 
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 ## [Unreleased]
 
-### Added
+### Changed
 
-- Task sharing between team members (#123)
+- **Breaking:** `search` returns a result object instead of raising.
 
 ## [1.2.0] - 2026-01-20
 
 ### Fixed
 
-- Duplicate tasks created by a rapid double submit (#125)
+- Duplicate tasks on double submit.
+
+[Unreleased]: https://github.com/your/project/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/your/project/compare/v1.1.0...v1.2.0
 ```
 
 - Section names are `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, and `Security`, with ISO dates and the
   newest release first. New entries go under `Unreleased` and move to a version heading at release.
+- `Fixed` is for behavior that was wrong; `Changed` is for intended behavior that now differs. A `Security` entry
+  leads with its CVE identifier. Each version heading resolves to a comparison link at the bottom of the file.
+- Mark a breaking change `**Breaking:**` inside its own type, and link to long upgrade steps. Mark a thing
+  `Deprecated` in one release, naming the version that removes it, and `Removed` in a later one.
 - The version heading matches the Git tag, because the package version comes from the tag.
 - Append only. When you correct a document that keeps a change log, add a dated entry that says why. Never rewrite
   or collapse earlier entries: Git keeps the old text, but the log is the only record of the reasons.

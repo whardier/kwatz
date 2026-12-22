@@ -76,10 +76,13 @@ Decisions are the files in `knowledge/decisions/`, not sections of Chapter 9. Th
 
 - When the rationale is unconfirmed, the decision is "Accepted (inferred)": record it as `status: draft`, say in the
   body that it is inferred, and put `?` in each Pugh cell that needs the team's judgment. Do not guess a number.
+  Only the user later moves it to `provisional` or `adopted`.
 - A decision's Consequences name the risks it creates by Chapter 11 ID (`R-001`). A risk that is not yet in
   Chapter 11 is either added there or recorded in the decision as accepted without a tracked risk.
 - Every Chapter 8 concept links back to the decision that settled it.
 - Chapter 9 is an index table (Decision, Title, Status) whose rows link to the decision files. It repeats nothing.
+  Status is the file's own value: `draft`, `provisional`, `adopted`, `divesting`, or `deprecated`.
+- A `provisional` or `divesting` decision that carries a risk is named in Chapter 11 by ID.
 
 ## 4. Traceability rules
 

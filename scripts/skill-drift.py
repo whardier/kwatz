@@ -5,23 +5,28 @@
 #   Checks that every reference skill has an up-to-date active skill in .claude/skills/. Compares the hash each active
 #   skill recorded in its `sources` frontmatter with the hash in .reference/skills.sh/skills-lock.json, and fails when
 #   a reference changed upstream since then or when a reference skill has no active skill built from it. For the
-#   skills copied through verbatim (okf-*), it also fails when anything but the `sources` block differs.
+#   copied-through skills (okf-*), it also fails when the active copy differs from its reference in any way but the
+#   `sources` block and the recorded patch in .claude/skill-sync/patches/.
 #   Run after scripts/sync-reference-skills.sh, and at the start and end of a skill sync.
 # usage: ./scripts/skill-drift.py
 # exit: 0 when every reference skill has a current active skill, 1 otherwise, 2 when the lock file is missing
 # requires:
 #   - python3
+#   - patch
 # ---
 """Compare recorded source hashes of active skills with the reference lock file."""
 
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 REFERENCE_PREFIX = ".reference/skills.sh/.agents/skills/"
 COPIED_THROUGH = ("okf-",)
+COPIED_THROUGH_PATCH = ".claude/skill-sync/patches/okf-local.patch"
 NOT_FROM_REFERENCES = ("skill-sync-",)
 
 
@@ -45,8 +50,28 @@ def sources_of(skill_md: Path) -> list[dict[str, str]]:
     return entries
 
 
+def patched_references(root: Path, workdir: Path) -> Path:
+    """Copy the copied-through reference skills into workdir and apply the recorded patch to the copies."""
+    base = workdir / "b"
+    base.mkdir()
+    for reference in sorted((root / REFERENCE_PREFIX).iterdir()):
+        if reference.name.startswith(COPIED_THROUGH):
+            shutil.copytree(reference, base / reference.name)
+    patch = root / COPIED_THROUGH_PATCH
+    if patch.is_file():
+        result = subprocess.run(
+            ["patch", "--strip=1", "--silent", "--no-backup-if-mismatch", f"--input={patch}"],
+            cwd=base, capture_output=True, text=True, check=False,
+        )
+        if result.returncode != 0:
+            print(f"skill-drift: {COPIED_THROUGH_PATCH} does not apply to the reference:\n{result.stdout}{result.stderr}",
+                  file=sys.stderr)
+            sys.exit(1)
+    return base
+
+
 def edits_to_copy(reference: Path, active: Path) -> list[str]:
-    """Name the files of a copied-through skill that differ from its reference, apart from the `sources` block."""
+    """Name the files of a copied-through skill that differ from its patched reference, apart from `sources`."""
 
     def files(base: Path) -> dict[str, bytes]:
         found = (p for p in base.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
@@ -66,6 +91,9 @@ def main() -> int:
         return 2
     lock = json.loads(lock_path.read_text(encoding="utf-8"))["skills"]
 
+    workdir = tempfile.TemporaryDirectory()
+    patched = patched_references(root, Path(workdir.name))
+
     used: set[str] = set()
     stale: list[str] = []
     rows: list[str] = []
@@ -73,8 +101,8 @@ def main() -> int:
         name = skill_md.parent.name
         if name.startswith(NOT_FROM_REFERENCES):
             continue
-        if name.startswith(COPIED_THROUGH) and (edited := edits_to_copy(root / REFERENCE_PREFIX / name, skill_md.parent)):
-            rows.append(f"{'EDITED':8} {name}: differs from its reference in {', '.join(edited)}")
+        if name.startswith(COPIED_THROUGH) and (edited := edits_to_copy(patched / name, skill_md.parent)):
+            rows.append(f"{'EDITED':8} {name}: differs from its patched reference in {', '.join(edited)}")
             stale.append(name)
         for entry in sources_of(skill_md):
             path = entry.get("path", "")

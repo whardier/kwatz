@@ -1,0 +1,111 @@
+Every difference between the Open Knowledge Format reference skills and the active copies in .claude/skills,
+apart from the sources block in each SKILL.md. Applied after a copy-through; checked by scripts/skill-drift.py.
+These are the project's local requirements for those skills. Reasons:
+knowledge/decisions/2026-12-21-record-knowledge-in-okf.md and knowledge/decisions/2026-12-22-decision-status.md.
+
+diff -ruN a/okf-consume/SKILL.md b/okf-consume/SKILL.md
+--- a/okf-consume/SKILL.md
++++ b/okf-consume/SKILL.md
+@@ -61,6 +61,7 @@
+ 2. **Status.** A missing `status` means `stable`.
+    - If the status is `draft`, say that the concept is a draft.
+    - If the status is `deprecated`, do not present the concept as current. Follow `superseded_by` to the replacement. If `superseded_by` is absent, look for the replacement in the links and the body. Say that you did this.
++   - Project addition (Kwatz, not OKF v0.3): a Decision's status may be `provisional`, `adopted`, or `divesting`. All three are current. Say that a `provisional` decision is agreed but not yet validated in working code, and that a `divesting` decision is in force but the project is moving away from it.
+    - If the status is any other value, the concept is not current. Show the raw value.
+ 3. **Freshness.** The concept is stale when the current time is at or after `stale_after`. A date without a time means the start of that day in UTC. Say when the concept became stale. If `stale_after` does not parse, treat the concept as stale and say that the value is malformed. Stale means "check again", not "false".
+ 4. **Sources.** Use the credibility signals of the sources to weigh claims that disagree. They are facts, not scores:
+@@ -72,7 +73,7 @@
+ 
+ If two concepts disagree, prefer them in this order. The first difference decides.
+ 
+-1. A current concept: its status is `stable` or `draft`.
++1. A current concept: its status is `stable` or `draft`, or for a Decision `provisional`, `adopted`, or `divesting`.
+ 2. A higher trust tier: human-reviewed, then machine-confirmed, then unverified.
+ 3. A concept that is not stale.
+ 4. The later `generated.at`.
+diff -ruN a/okf-consume/scripts/scan.py b/okf-consume/scripts/scan.py
+--- a/okf-consume/scripts/scan.py
++++ b/okf-consume/scripts/scan.py
+@@ -12,6 +12,9 @@
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
++#
++# Modified by the Kwatz project: this copy also treats the decision statuses
++# provisional, adopted, and divesting as current. See knowledge/decisions/2026-12-22-decision-status.md.
+ 
+ """List the concepts in an OKF v0.3 bundle with their trust and freshness.
+ 
+@@ -50,7 +53,7 @@
+ DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$")
+ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ TRUST_ORDER = ("human-reviewed", "machine-confirmed", "unverified")
+-CURRENT_STATUSES = ("stable", "draft")
++CURRENT_STATUSES = ("stable", "draft", "provisional", "adopted", "divesting")
+ BOM = "\ufeff"
+ 
+ 
+@@ -185,7 +188,7 @@
+ 
+     status = meta.get("status")
+     status = "stable" if blank(status) else str(status)
+-    if status not in ("stable", "draft", "deprecated"):
++    if status not in (*CURRENT_STATUSES, "deprecated"):
+         notes.append(f"unknown status {status!r}: not current")
+     superseded_by = meta.get("superseded_by")
+     replacement = bundle.concept_id(path, superseded_by) if status == "deprecated" else None
+diff -ruN a/okf-generate/SKILL.md b/okf-generate/SKILL.md
+--- a/okf-generate/SKILL.md
++++ b/okf-generate/SKILL.md
+@@ -69,7 +69,7 @@
+ 4. Cite a specific claim with a footnote, for example `Revenue excludes tax.[^rev-policy]`. Define it as `[^rev-policy]: Revenue recognition policy`. The label must equal a `sources[].id`. Do not use numbered labels such as `[^1]`.
+ 5. Set `generated: { by: "<your actor>", at: "<current UTC time>" }` on each concept that you create or change in meaning. If your change only fixes format, whitespace, or links, keep the existing `generated` value.
+ 6. Write actors as `<producer>/<version>` or `<scheme>:<id>`, with the schemes `human:`, `team:`, and `process:`. Only `human:` gives the human-reviewed trust tier.
+-7. For normal content, omit `status`. A missing `status` means `stable`.
++7. For normal content, omit `status`. A missing `status` means `stable`. Project addition (Kwatz, not OKF v0.3): a Decision always states `status`, as `draft`, `provisional`, `adopted`, `divesting`, or `deprecated`; `CLAUDE.md` gives the meaning of each.
+ 8. If the content is incomplete or needs review by its owner, set `status: draft`.
+ 9. If a concept is retired, keep the file with its definition and `verified` history, and set `status: deprecated`. If a replacement exists, set `superseded_by` to its path, and state the reason in the body.
+ 10. To move or rename a concept, keep its `generated` and `verified` values, because a move does not change its meaning. Keep a short deprecated concept at the old path with `superseded_by` set to the new path.
+diff -ruN a/okf-generate/references/frontmatter.md b/okf-generate/references/frontmatter.md
+--- a/okf-generate/references/frontmatter.md
++++ b/okf-generate/references/frontmatter.md
+@@ -55,7 +55,7 @@
+ 
+ | Field | Status | Value |
+ |---|---|---|
+-| `status` | Optional | `draft`, `stable`, or `deprecated`. A missing value means `stable`. Any other value means that the concept is not current. |
++| `status` | Optional | `draft`, `stable`, or `deprecated`. A missing value means `stable`. Any other value means that the concept is not current. Project addition (Kwatz, not OKF v0.3): a Decision uses `draft`, `provisional`, `adopted`, `divesting`, or `deprecated`; `provisional`, `adopted`, and `divesting` are current. |
+ | `superseded_by` | Optional | The path of the concept that replaces this one. It has a meaning only with `status: deprecated`. |
+ | `stale_after` | Optional | A timestamp. The concept is stale when the current time is at or after it. A value that does not parse counts as stale. |
+ 
+diff -ruN a/okf-generate/scripts/validate.py b/okf-generate/scripts/validate.py
+--- a/okf-generate/scripts/validate.py
++++ b/okf-generate/scripts/validate.py
+@@ -12,6 +12,9 @@
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
++#
++# Modified by the Kwatz project: this copy also accepts the decision statuses
++# provisional, adopted, and divesting. See knowledge/decisions/2026-12-22-decision-status.md.
+ 
+ """Check an OKF v0.3 bundle for conformance and field shape.
+ 
+@@ -48,7 +51,7 @@
+     print("validate.py needs PyYAML. Install it with: pip install pyyaml", file=sys.stderr)
+     sys.exit(2)
+ 
+-STATUSES = ("draft", "stable", "deprecated")
++STATUSES = ("draft", "stable", "deprecated", "provisional", "adopted", "divesting")
+ DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$")
+ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ ACTOR_RE = re.compile(r"^([^\s/:]+/\S+|[A-Za-z][A-Za-z0-9+.-]*:\S+)$")
+@@ -379,7 +382,7 @@
+     def check_lifecycle(self, path: Path, meta: dict) -> None:
+         status = meta.get("status")
+         if not blank(status) and status not in STATUSES:
+-            self.warn(path, 1, "W105", f"status is draft, stable, or deprecated; consumers treat {status!r} as not current (section 5.4)")
++            self.warn(path, 1, "W105", f"status is draft, stable, deprecated, or a project decision status (provisional, adopted, divesting); consumers treat {status!r} as not current (section 5.4)")
+         superseded_by = meta.get("superseded_by")
+         if blank(superseded_by):
+             return

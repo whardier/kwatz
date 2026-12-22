@@ -117,20 +117,29 @@ batch, and keep Open Knowledge Format in a batch of its own. The write phase wor
 
 ## Open Knowledge Format skills are copied through
 
-- **Copy them verbatim, under their upstream names.** `okf-generate` and `okf-consume` are the official skills from
-  the Open Knowledge Format repository. `CLAUDE.md` and `scripts/okf-validate-hook.sh` call
-  `.claude/skills/okf-generate/scripts/validate.py` and `.claude/skills/okf-consume/scripts/scan.py`, so the names,
-  the scripts, and the upstream frontmatter keys stay exactly as upstream ships them.
-- **The one addition is provenance.** Every active skill says where it came from, verbatim or not, so the copy's
-  `SKILL.md` gains the same `sources` block "Provenance" describes: path, date, and lock-file hash. Nothing else in
-  the directory differs from the reference by a byte.
+- **Copy them through under their upstream names, then adapt them to the project's local requirements with the
+  one recorded patch.** `okf-generate` and `okf-consume` are the official skills from the Open Knowledge Format
+  repository. `CLAUDE.md` and `scripts/okf-validate-hook.sh` call `.claude/skills/okf-generate/scripts/validate.py`
+  and `.claude/skills/okf-consume/scripts/scan.py`, so the names, the scripts, and the upstream frontmatter keys
+  stay as upstream ships them.
+- **The patch is `.claude/skill-sync/patches/okf-local.patch`.** It holds every difference from the reference.
+  Today that is one requirement: the validator and the scan script accept the project's decision statuses
+  (`provisional`, `adopted`, `divesting`), and the lines of skill text that list valid statuses name them. The
+  reason is in `knowledge/decisions/2026-12-22-decision-status.md`. Each changed script carries a notice that the
+  project modified it, as its Apache-2.0 license asks. A further local requirement is planned as SUBSTANTIAL in a
+  sync run and goes into the patch, never into the active copy alone.
+- **The other addition is provenance.** Every active skill says where it came from, so the copy's `SKILL.md` gains
+  the same `sources` block "Provenance" describes: path, date, and lock-file hash.
 - **Never merge them** into another skill, pull other guidance into them, or condense them. Budgets and the "Related
   skills" section do not apply.
 - **`scripts/skill-drift.py` checks both things**: that the recorded hash still matches the lock file, and that every
-  file matches its reference apart from the `sources` block. `CHANGED` means the reference moved: copy the directory
-  through again, restore the block with the new date and hash, and run the validator on `knowledge/`. `EDITED` means
-  the active copy was modified: restore it from the reference.
-- **Project-specific Open Knowledge Format rules belong in `CLAUDE.md`**, not in these skills.
+  file matches its reference with the patch applied, apart from the `sources` block. `CHANGED` means the reference
+  moved: copy the directory through again, apply the patch (`patch --strip=1` from `.claude/skills`), restore the
+  block with the new date and hash, and run the validator on `knowledge/`. If the patch no longer applies, stop and
+  ask. `EDITED` means the active copy holds a change the patch does not: restore it, or move the change into the
+  patch through a sync run.
+- **Project-specific Open Knowledge Format rules belong in `CLAUDE.md`**, not in these skills. The decision
+  statuses in the patch are the one exception.
 - Anything about the Open Knowledge Format, its bundles, or its tooling counts as Open Knowledge Format material.
 
 ## Reference sources
@@ -147,8 +156,9 @@ batch, and keep Open Knowledge Format in a batch of its own. The write phase wor
 
 The standards are the authority for what every skill targets. They are:
 
-- the adopted decisions in `knowledge/decisions/` (a record with `status: draft` is listed in the plan as pending and
-  changes no skill), and
+- the decisions in `knowledge/decisions/` whose `status` is `provisional`, `adopted`, or `divesting`. A skill built
+  on a `divesting` decision adds nothing new on it and says the project is moving away. A `draft` record is listed
+  in the plan as pending and changes no skill, and a `deprecated` one is taken out of skills; and
 - the version targets in `knowledge/standards/version-targets.md`: which major, minor, or patch floor applies to each
   runtime, library, and tool, and the date each was last checked.
 
@@ -268,7 +278,8 @@ find .claude/skills -name SKILL.md -exec awk \
   | rg -oN '\(([a-z][a-z0-9-]*)\)' -r '$1' | sort -u > tmp/skill-sync/named.txt
 comm -23 tmp/skill-sync/named.txt tmp/skill-sync/have.txt   # names no skill has
 
-# every reference skill has a current active skill, and the copied-through skills are still verbatim
+# every reference skill has a current active skill, and the copied-through skills match their reference plus
+# the recorded patch
 scripts/skill-drift.py
 ```
 

@@ -18,6 +18,7 @@ default_stages = ["pre-commit"]
 #
 # check-shebang-scripts-are-executable counts as modifying: the fix is a mode change.
 
+# A .patch file keeps its trailing whitespace and final line as they are: trimming them breaks the patch.
 [[repos]]
 repo = "builtin"
 hooks = [
@@ -28,9 +29,9 @@ hooks = [
   { id = "check-toml" },
   { id = "check-yaml" },
   { id = "check-shebang-scripts-are-executable", exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-)' },
-  { id = "end-of-file-fixer", exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-|\.claude/gsd-[^/]+\.json$)|(^|/)\.gitignore$' },
+  { id = "end-of-file-fixer", exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-|\.claude/gsd-[^/]+\.json$)|(^|/)\.gitignore$|\.patch$' },
   # Two trailing spaces are a hard line break in Markdown, so they are kept there.
-  { id = "trailing-whitespace", args = ["--markdown-linebreak-ext=md"], exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-|\.claude/gsd-[^/]+\.json$)|(^|/)\.gitignore$' },
+  { id = "trailing-whitespace", args = ["--markdown-linebreak-ext=md"], exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-|\.claude/gsd-[^/]+\.json$)|(^|/)\.gitignore$|\.patch$' },
   # Sorted keys, two-space indent, one trailing newline, so a JSON diff shows only what changed.
   { id = "pretty-format-json", args = ["--autofix", "--no-ensure-ascii"], exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/gsd-[^/]+\.json$)' },
 ]

@@ -40,8 +40,9 @@ scripts/sync-reference-skills.sh      upstream skills  ->  .reference/skills.sh/
 - **Every vendored skill becomes an active skill.** Skills are merged only where they are redundant or contradict
   each other. A skill that is not wanted is removed from the ingest script, not left behind.
 - **The knowledge base wins.** Adopted decisions and version targets override whatever a reference recommends.
-- **The Open Knowledge Format skills** are the exception. They are copied through verbatim, with only the source
-  block added.
+- **The Open Knowledge Format skills** are the exception. They are copied through with the source block added and
+  adapted to local requirements by one recorded patch. Today it makes their validator accept the project's five
+  decision statuses.
 
 The rules are in `.claude/skill-sync/consolidation-rules.md`. Each run is logged in `.claude/skill-sync/sync-log.md`:
 a summary of what was factored out, updated, refreshed, and filled in, then every decision, correction, and open item.
