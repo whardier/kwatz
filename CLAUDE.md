@@ -112,6 +112,48 @@ their output and how they number it.
 - arc42 chapters go in `knowledge/architecture/`, not `src/docs/`, one Markdown file per chapter such as
   `05-building-block-view.md`, with `type: Architecture Chapter`. Put PlantUML in fenced `plantuml` blocks.
 - Chapter 9 links to the decision files instead of repeating them. Decisions refer to Chapter 11 risks by ID (`R-001`).
+- Chapter 3 (context and scope) lists the registrations in `knowledge/integrations/` as the external interfaces.
+
+### Integration control registrations (ICRs)
+
+`knowledge/integrations/` registers every interface that something outside its owner depends on, after the VA's VistA
+ICR process. The rules are in `knowledge/decisions/2026-12-22-integration-control-registrations.md`.
+
+Register an interface when Kwatz publishes it for others (an MCP tool, an HTTP route group, a command with stable
+output, a file or data format) or depends on one owned elsewhere (a provider's API, a store's protocol). A port
+inside the code is not a registration.
+
+Create `knowledge/integrations/<interface-slug>.md`, with no date in the name:
+
+```markdown
+---
+type: Integration Control Registration
+title: Search tool for MCP clients
+description: One sentence that makes sense in a list.
+x-custodian: kwatz
+x-subscribers:
+  - { name: "MCP clients", details: "Call the tool and read its result.", since: "2026-01-31" }
+x-usage: supported        # supported | controlled | private
+x-interface: mcp-tool     # mcp-tool | http | cli | data-format | service | ...
+x-registration: pending   # pending | active | retired | withdrawn
+x-duration: until otherwise agreed
+tags: [mcp]
+generated: { by: "claude-code/<model-id>", at: "2026-01-31T14:00:00Z" }
+---
+
+# Search tool for MCP clients
+
+## General description
+## Components
+## Related
+```
+
+Under Components, give each entry point its inputs, outputs, and errors. Under Related, link the decision that
+explains the interface. Add the file to `knowledge/integrations/index.md`, ending the line with custodian, usage, and
+registration, add a log entry, and validate.
+
+Unlike a decision, a registration is edited in place when a subscriber is added or its registration status changes.
+A breaking change is a new registration that links to the old one, which becomes `retired`.
 
 ## Skills
 

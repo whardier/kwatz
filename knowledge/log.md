@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+* **Creation**: Started [integrations](integrations/index.md) for integration control registrations, and recorded the draft [decision](decisions/2026-12-22-integration-control-registrations.md) that defines them.
 * **Update**: Rewrote the [container platforms](decisions/2026-12-21-container-platforms.md) decision at the project owner's direction and renamed its file. Docker is the primary target, not a first step; the reason is recorded; images are published to the GitHub container registry.
 * **Update**: Cleaned the adopted records before they are frozen: removed transient state and links to drafts, and brought the skills and knowledge-base records up to date.
 * **Update**: Consolidated the Python records before any was committed. Fourteen became nine, each named for its area of work. The merged-away drafts were deleted, and their content is in the records below.
