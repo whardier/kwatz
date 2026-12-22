@@ -46,6 +46,12 @@ source was checked on that date.
 | pytest-cov | 7 | 7.1.0 | Coverage reporting. |
 | pytest-asyncio | 1 | 1.5.0 | Runs async tests, in strict mode. |
 
+## Document formats
+
+| Thing | Target | Latest on the verified date | Notes |
+| ----- | ------ | --------------------------- | ----- |
+| Keep a Changelog | 2.0.0 | 2.0.0 | The format of `CHANGELOG.md`. Moved from 1.1.0 by the project owner on 2026-12-22; 2.0.0 changes the guidance, not the file format. Verified against keepachangelog.com that day. |
+
 ## Not set
 
 No library has a target. That covers application libraries (for example Pydantic, httpx, FastAPI, SQLAlchemy,
