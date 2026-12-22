@@ -27,6 +27,7 @@ Read `.claude/skill-sync/consolidation-rules.md` before starting.
    - Check each pair of skills that could load on the same prompt against the plan's Resolutions. Tighten any
      descriptions that still collide.
    - Confirm that every planned target exists and that nothing unplanned was added.
+   - Run `scripts/skill-drift.py`. It must pass: every reference skill is the source of a current active skill.
 3. **Standards conformance.** Read `knowledge/standards/version-targets.md` and `knowledge/decisions/` again, and for
    every skill confirm that the version it states matches the standards, that no guidance for an older or unreleased
    major survived, and that a stale name appears only as a named correction. A skill that targets something the

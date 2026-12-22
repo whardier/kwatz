@@ -1,7 +1,7 @@
 {
   "skills": {
     "agentic-eval": {
-      "commit": "ff621dadd3b03a0494ee6cc1ed6a51972288839f",
+      "commit": "60ca4d06715d0de9735bc1d1a13088b2a7cfbbed",
       "computedHash": "8fe607ac6e6fec428a9752b520646b6bfe9454938cd3541a9289b7cdaa0f1f96",
       "installMode": "copy",
       "skillPath": "skills/agentic-eval/SKILL.md",
@@ -49,7 +49,7 @@
       "sourceType": "github"
     },
     "git-commit": {
-      "commit": "ff621dadd3b03a0494ee6cc1ed6a51972288839f",
+      "commit": "60ca4d06715d0de9735bc1d1a13088b2a7cfbbed",
       "computedHash": "90716f49501831c6c0679509b295495021eae83923d6a39035ce7c2d9cd2e8f2",
       "installMode": "copy",
       "skillPath": "skills/git-commit/SKILL.md",

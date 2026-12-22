@@ -4,10 +4,14 @@ These rules govern turning reference skills under `.reference/*` into active ski
 live here; the procedure lives in three skills that are run on purpose, in order:
 
 1. `/skill-sync-plan`: inventory, resolve conflicts, write the plan, get it approved.
-2. `/skill-sync-write`: write one approved batch at a time, verifying as it goes.
+2. `/skill-sync-write`: write every approved batch, verifying as it goes and recording progress after each.
 3. `/skill-sync-review`: validate, measure, log the run, and propose commits.
 
-All three run the checks in "Checks" below. There is no helper script; the commands are the procedure.
+All three run the checks in "Checks" below. The commands are the procedure; the one helper is `scripts/skill-drift.py`,
+which compares active skills with the reference lock file.
+
+`.reference/skills.sh/` holds exactly what `scripts/sync-reference-skills.sh` downloaded. Nothing in this process, and
+no agent, edits a file under it. Refined skills are new files under `.claude/skills/`.
 
 This file is not loaded automatically. The three skills read it, and nothing else needs it.
 
@@ -15,14 +19,20 @@ This file is not loaded automatically. The three skills read it, and nothing els
 
 When two goals pull against each other, the earlier one wins.
 
-1. **Fit our requirements.** The standards and recorded user decisions override whatever a reference recommends. Every
+1. **Everything vendored becomes active.** A reference skill is vendored because the project will care about it, so
+   the default outcome for every one is an active skill under `.claude/skills/` that covers the same ground. A sync is
+   not finished while a reference skill has no active skill built from it, and `scripts/skill-drift.py` fails until
+   each one does. A skill the project no longer wants is removed from `scripts/sync-reference-skills.sh`, not skipped.
+   Dropping a whole topic area from one needs the user's approval in the plan, not just a reason.
+2. **Fit our requirements.** The standards and recorded user decisions override whatever a reference recommends. Every
    run re-reads them and re-verifies their targets first, as "Technology standards" describes.
-2. **Secure and current.** No insecure default, deprecated API, or pre-release target survives consolidation.
-3. **Settle conflicts before writing.** Every routing collision and contradiction gets a resolution in the plan, so
+3. **Secure and current.** No insecure default, deprecated API, or pre-release target survives consolidation.
+4. **Settle conflicts before writing.** Every routing collision and contradiction gets a resolution in the plan, so
    writing needs no back and forth.
-4. **Fewer tokens** at all three loading levels: always-on (name and description, paid every session), activation
-   (`SKILL.md`), and on demand (`references/`).
-5. **Actionable.** A skill tells the agent what to do in this repo, not what a topic is.
+5. **Fewer tokens** at all three loading levels: always-on (name and description, paid every session), activation
+   (`SKILL.md`), and on demand (`references/`). This shapes how a skill is written. It is never a reason to leave a
+   skill out.
+6. **Actionable.** A skill tells the agent what to do in this repo, not what a topic is.
 
 ## Conflict precedence
 
@@ -37,20 +47,23 @@ away security, drops a capability, or changes scope.
 
 ## Grouping
 
-Group like things together, without overdoing it.
+The default is one active skill for each reference skill, refined in place: same subject, our targets, corrected and
+condensed. Combine or divide only where the list below calls for it.
 
-- **Merge** sources that load on the same prompts and teach the same thing.
+- **Merge** only sources that are redundant (they load on the same prompts and teach the same thing) or that
+  contradict each other so directly that two skills could not both be followed.
 - **Move a slice** to a single owner when several sources teach the same sub-topic (for example README templates go to
   `documentation-and-adrs`). The donor keeps at most a one-line pointer.
 - **Keep separate** when the triggers differ, even if the topics are adjacent. Two lean skills beat one that loads for
   both.
 - **Split** only a large source whose parts load on clearly different triggers.
-- **Drop** content that a standard or decision rules out, that a configured MCP server serves on demand, or that a
-  capable model already knows.
+- **Drop** content, not skills: what a standard or decision rules out, what a configured MCP server serves on demand,
+  or what a capable model already knows. A reference skill is never left out; one the project no longer
+  wants is removed from the ingest script.
 - Don't merge to reach a target count, and don't create umbrella skills.
 
 Batches are units of progress and review, not ownership. Put siblings that cross-link or share sources in the same
-batch, keep Open Knowledge Format in a batch of its own, and make batch 1 a small pilot.
+batch, and keep Open Knowledge Format in a batch of its own. The write phase works through every batch in one run.
 
 ## Writing for tokens
 
@@ -104,15 +117,19 @@ batch, keep Open Knowledge Format in a batch of its own, and make batch 1 a smal
 
 ## Open Knowledge Format skills are copied through
 
-- **Copy them unchanged, under their upstream names.** `okf-generate` and `okf-consume` are the official skills from
+- **Copy them verbatim, under their upstream names.** `okf-generate` and `okf-consume` are the official skills from
   the Open Knowledge Format repository. `CLAUDE.md` and `scripts/okf-validate-hook.sh` call
   `.claude/skills/okf-generate/scripts/validate.py` and `.claude/skills/okf-consume/scripts/scan.py`, so the names,
-  the scripts, and the frontmatter stay exactly as upstream ships them.
-- **Never merge them** into another skill, pull other guidance into them, or condense them. Budgets, the "Related
-  skills" section, and the `sources` frontmatter do not apply; the sync log records the date they were copied.
-- **Detect drift with a diff**, not by reading:
-  `diff -r -x __pycache__ .reference/skills.sh/.agents/skills/okf-generate .claude/skills/okf-generate`.
-  Any difference means the reference moved. Copy it through again and run the validator on `knowledge/`.
+  the scripts, and the upstream frontmatter keys stay exactly as upstream ships them.
+- **The one addition is provenance.** Every active skill says where it came from, verbatim or not, so the copy's
+  `SKILL.md` gains the same `sources` block "Provenance" describes: path, date, and lock-file hash. Nothing else in
+  the directory differs from the reference by a byte.
+- **Never merge them** into another skill, pull other guidance into them, or condense them. Budgets and the "Related
+  skills" section do not apply.
+- **`scripts/skill-drift.py` checks both things**: that the recorded hash still matches the lock file, and that every
+  file matches its reference apart from the `sources` block. `CHANGED` means the reference moved: copy the directory
+  through again, restore the block with the new date and hash, and run the validator on `knowledge/`. `EDITED` means
+  the active copy was modified: restore it from the reference.
 - **Project-specific Open Knowledge Format rules belong in `CLAUDE.md`**, not in these skills.
 - Anything about the Open Knowledge Format, its bundles, or its tooling counts as Open Knowledge Format material.
 
@@ -201,7 +218,7 @@ find .claude/skills -name SKILL.md -not -path '*/skill-sync-*/*' -exec cat {} + 
 find .claude/skills -path '*/references/*.md' -not -path '*/skill-sync-*/*' -exec cat {} + | wc -m
 # always-on: name and description, paid every session
 find .claude/skills -name SKILL.md -not -path '*/skill-sync-*/*' -exec awk \
-  'FNR==1{d=0} /^---[ \t]*$/{d++; next} d==1 && !/^sources:/ && !/^ *- path:/ && !/^ *date:/' \
+  'FNR==1{d=0} /^---[ \t]*$/{d++; next} d==1 && !/^sources:/ && !/^ *- path:/ && !/^ *date:/ && !/^ *hash:/' \
   {} + | wc -m
 ```
 
@@ -250,10 +267,8 @@ find .claude/skills -name SKILL.md -exec awk \
   | rg -oN '\(([a-z][a-z0-9-]*)\)' -r '$1' | sort -u > tmp/skill-sync/named.txt
 comm -23 tmp/skill-sync/named.txt tmp/skill-sync/have.txt   # names no skill has
 
-# the Open Knowledge Format skills still match their reference
-for s in okf-generate okf-consume; do
-  diff -rq -x __pycache__ ".reference/skills.sh/.agents/skills/$s" ".claude/skills/$s"
-done
+# every reference skill has a current active skill, and the copied-through skills are still verbatim
+scripts/skill-drift.py
 ```
 
 Then check the budgets in "Writing for tokens". Report both thresholds, since only the ceiling is an error:
@@ -278,7 +293,9 @@ example, both match and both stay.
 ```bash
 # unmaintained or insecure libraries, and tools a decision or standard has ruled out
 rg -uun -i -e '\bpython-jose\b' -e '\bfrom jose\b' -e '\bpasslib\b' -e '\bmemory_profiler\b' \
-  -e '\btwine\b' -e '\bsetup\.py\b' .claude/skills --glob '!**/okf-*/**'
+  -e '\btwine\b' -e '\bsetup\.py\b' -e '\bsetuptools\b' -e '\bmypy\b' -e '\bpyright\b' \
+  -e '\bblack\b' -e '\bisort\b' -e '\bflake8\b' -e '\bpip3? install\b' -e '\brequirements[\w-]*\.txt\b' \
+  -e '\bpoetry\b' -e '\bpipenv\b' .claude/skills --glob '!**/okf-*/**'
 
 # stale APIs
 rg -uun -e '\bclass Config:' -e '\.from_orm\(' -e '\.parse_obj\(' -e '@(root_)?validator\b' \
@@ -306,7 +323,7 @@ a logging library), add its pattern there in the same change, so later runs catc
 
 These come from `knowledge/decisions/`. Reread that directory each run; this list is a reminder, not the source.
 
-- **Docker first, on `linux/amd64` and `linux/arm64`.** Examples that build or run containers must work on both
+- **Docker is the primary target, on `linux/amd64` and `linux/arm64`, published to the GitHub container registry.** Examples that build or run containers must work on both
   architectures. Don't keep guidance that depends on an amd64-only image or wheel without saying so.
 - Container images are pinned by digest and CI actions by commit SHA wherever a skill shows them.
 
@@ -319,9 +336,13 @@ These come from `knowledge/decisions/`. Reread that directory each run; this lis
 
 ## Provenance
 
-- Frontmatter carries a `sources` list. Each entry is the reference skill's path from the project root and the date it
-  was used (ISO `YYYY-MM-DD`). There are no upstream or license fields, and source `license` and `allowed-tools` keys
-  are dropped.
+- Frontmatter carries a `sources` list. Each entry is the reference skill's path from the project root, the date it
+  was used (ISO `YYYY-MM-DD`), and its `hash`: the `computedHash` that `.reference/skills.sh/skills-lock.json` held for
+  that skill on that date. A source under `.reference/local/` has no lock entry and so no `hash`. There are no upstream
+  or license fields, and source `license` and `allowed-tools` keys are dropped.
+- **The hash is how drift is found.** `scripts/skill-drift.py` compares each recorded hash with the lock file and
+  names every active skill whose reference changed upstream. `scripts/sync-reference-skills.sh` runs it after
+  vendoring, and `skill-sync-plan` runs it at step 2. A skill it reports as `CHANGED` is in scope for the next run.
 - A skill built from several references lists every one. The plan records which slice a partial source contributed.
 - On a re-sync, keep the earlier entries and add an entry with the new date.
 
@@ -329,6 +350,7 @@ These come from `knowledge/decisions/`. Reread that directory each run; this lis
 sources:
   - path: .reference/skills.sh/.agents/skills/python-testing-patterns
     date: 2026-12-21
+    hash: 1f0c...e9a2
 ```
 
 ## Records
@@ -358,6 +380,14 @@ sources:
 - **Decisions:** a user decision that sets or moves a standard, rules a tool in or out, or changes these rules is also
   recorded in `knowledge/decisions/` as `CLAUDE.md` describes. The sync log links to the record instead of restating
   it.
+- **A contradiction can expose a project decision.** When resolving one settles how project code is written or built
+  (where tests live, the import style, how images are pinned), it is a project decision that the sync happened to
+  surface, not a sync artifact. Record it as `CLAUDE.md` describes: one record per subject, named for the subject,
+  with `status: draft` until the user agrees. The sync log row links to it. Resolutions about what a skill covers or
+  how it is worded stay in the sync log only.
+- **Nothing durable lives only in the plan.** The write phase copies each batch's Corrections rows and the batch's
+  before and after sizes into the run's sync log section as it finishes the batch, because the plan is gitignored and
+  a run can stop before review.
 - **Existing active skills:** apply slight updates in place. A substantial change needs the user's approval in the
   plan first.
 - **Re-sync:** when `.claude/skills` already holds consolidated skills, `skill-sync-plan` starts by diffing the

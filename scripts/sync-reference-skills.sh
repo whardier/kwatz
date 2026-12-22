@@ -5,11 +5,14 @@
 #   Vendors reference skills into .reference/skills.sh/. These are raw sources, not active skills: the skill-sync-plan,
 #   skill-sync-write, and skill-sync-review skills consolidate them into .claude/skills/.
 #   Run during project onboarding, after adding a skill entry below, or to pick up upstream changes.
+#   Afterward it prints which reference skills changed and which active skills were built from them.
 # usage: ./scripts/sync-reference-skills.sh
 # requires:
 #   - git
+#   - jq
 #   - node
 #   - npx
+#   - python3
 # ---
 
 set -exu -o pipefail
@@ -19,6 +22,15 @@ REFERENCE_DIR="${REPO_DIR}/.reference/skills.sh"
 
 mkdir -p "${REFERENCE_DIR}"
 cd "${REFERENCE_DIR}"
+
+# Keep the lock file as it was before this run, so the report at the end can say what moved.
+LOCK_BEFORE="$(mktemp)"
+trap 'rm -f "${LOCK_BEFORE}"' EXIT
+if [[ -f skills-lock.json ]]; then
+    cp skills-lock.json "${LOCK_BEFORE}"
+else
+    echo '{"skills": {}}' > "${LOCK_BEFORE}"
+fi
 
 # Vendors one or more skills from a single repo with one `npx skills add` call, so each repo is fetched once.
 # Usage: add_skills <repo> <skill> [<skill> ...]
@@ -227,3 +239,24 @@ add_skills llm-coding/semantic-anchors \
 # npx skills add https://github.com/o11y-dev/opentelemetry-skill --skill opentelemetry-skill
 add_skills o11y-dev/opentelemetry-skill \
     opentelemetry-skill
+
+# Report what this run changed.
+#
+# The lock file records each skill's upstream commit and a content hash. Comparing it with the copy taken at the start
+# names the reference skills that were added, removed, or changed. skill-drift.py then names the active skills in
+# .claude/skills/ that were built from a changed reference: those are stale until /skill-sync-plan runs.
+# Commit .reference/ on its own after a run that changed something, so git log shows when each reference moved.
+set +x
+echo
+echo "Reference skills changed by this run:"
+jq -r --slurpfile before "${LOCK_BEFORE}" '
+    .skills as $after | $before[0].skills as $old
+    | [($after | keys[]), ($old | keys[])] | unique | .[]
+    | . as $name
+    | if ($old[$name] == null) then "  added    \($name)"
+      elif ($after[$name] == null) then "  removed  \($name)"
+      elif ($old[$name].computedHash != $after[$name].computedHash) then
+        "  changed  \($name)  \($old[$name].commit[0:12]) -> \($after[$name].commit[0:12])"
+      else empty end' skills-lock.json | grep . || echo "  none"
+echo
+"${REPO_DIR}/scripts/skill-drift.py" || true

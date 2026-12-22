@@ -39,8 +39,9 @@ re-sync: start a new namespace and let steps 1 and 2 decide what, if anything, c
    references. Take the newest run date from the sync log, then:
    - `git log -p --since=<date> -- knowledge/standards knowledge/decisions` and list every version target, tool, or
      decision that moved.
-   - `git log --since=<date> --name-only -- .reference/` and list every reference that changed after the `sources` date
-     in the skill built from it.
+   - `scripts/skill-drift.py` and list every skill it reports as anything but `current`: its reference changed after
+     the skill was built from it. For a source under `.reference/local/`, which has no hash, use
+     `git log --since=<date> --name-only -- .reference/local/`.
    - For each moved item, name the skills whose stated target, config snippet, or Related entry depends on it, and mark
      each SLIGHT or SUBSTANTIAL. A moved target puts every skill that depends on it in scope even when its reference
      didn't change.
@@ -56,7 +57,9 @@ re-sync: start a new namespace and let steps 1 and 2 decide what, if anything, c
 5. **Read.** Read every source `SKILL.md` in full. For `references/`, read the headings (`rg -uun '^#'`) and the
    "Security and staleness" hits, and read a file in full only when a decision depends on it. The write phase reads
    each target's sources in full.
-6. **Decide targets** with the grouping rules. Map every source to a target, or record it as dropped with the reason.
+6. **Decide targets** with the grouping rules. The default is one target per source. Map every source to a target. A
+   source with no target, or a whole topic area dropped from one, is a question for the user in step 11, not a
+   decision to record.
 7. **Resolve every conflict**, both routing collisions and contradictory guidance, using the precedence order. Write
    one row per conflict: the conflict, the resolution, and the rule that decided it. New rows take the next free R
    (routing) or C (contradiction) ID after those in the sync log.

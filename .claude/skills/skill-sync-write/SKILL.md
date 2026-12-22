@@ -1,8 +1,8 @@
 ---
 name: skill-sync-write
 description: >
-  Write one batch of consolidated skills into .claude/skills from the approved sync plan, with verified, secure,
-  condensed content. Phase 2 of 3. Run only when the user invokes /skill-sync-write or explicitly asks to write
+  Write the consolidated skills into .claude/skills from the approved sync plan, every remaining batch, with verified,
+  secure, condensed content. Phase 2 of 3. Run only when the user invokes /skill-sync-write or explicitly asks to write
   skills from the approved sync plan. Not for ordinary coding work.
 disable-model-invocation: true
 ---
@@ -12,8 +12,17 @@ disable-model-invocation: true
 Phase 2 of 3. The input is the newest plan, located as "Records" in the rules describes. If it is missing or not
 APPROVED, stop and point the user to `/skill-sync-plan`.
 
-Scope is the batch or target the user names. Otherwise it is the first unchecked batch in the plan's Progress list.
-Write one batch per run unless the user asks for more.
+Scope is the batch or target the user names. Otherwise it is every unchecked batch in the plan's Progress list, in
+order, in this run. Do not stop between batches to ask whether to continue. Stop early only for something the plan
+can't settle: a contradiction it missed, or a security-sensitive item no source confirms.
+
+Finish each batch, including its records, before starting the next, so a run that is interrupted resumes from the
+first unchecked batch with nothing lost.
+
+Batches may be written in parallel by subagents when that is faster. Give each one the rules, the standards, its
+targets' plan entries, and the Resolutions table, and have it report its sizes, corrections, and open items instead of
+editing the plan or the sync log. The orchestrator records those, as `CLAUDE.md` describes for subagents. Never let a
+subagent write under `.reference/`.
 
 ## Before writing
 
@@ -48,6 +57,7 @@ Write one batch per run unless the user asks for more.
    sources:
      - path: .reference/skills.sh/.agents/skills/<source>
        date: YYYY-MM-DD
+       hash: <computedHash for <source> in .reference/skills.sh/skills-lock.json>
    ---
 
    # <Title>
@@ -63,8 +73,8 @@ Write one batch per run unless the user asks for more.
 
    - Use today's date for each source. When re-syncing an existing skill, keep its earlier `sources` entries.
    - Add `references/` only as the rules allow, and give each file a "read when" line in `SKILL.md`.
-   - Copy the Open Knowledge Format skills through as the rules describe: the whole directory, unchanged, with no
-     `sources` or "Related skills" added. Then run the validator on `knowledge/`.
+   - Copy the Open Knowledge Format skills through as the rules describe: the whole directory verbatim, then add only
+     the `sources` block to `SKILL.md`. No "Related skills" section. Then run the validator on `knowledge/`.
 
 6. **Check the result.** Run "Integrity" and "Security and staleness" from "Checks", scoped to
    `.claude/skills/<name>`.
@@ -82,17 +92,22 @@ Write one batch per run unless the user asks for more.
 Apply SLIGHT changes directly. Make a SUBSTANTIAL change only if the approved plan covers it. Otherwise add it to Open
 items and ask the user.
 
-## Finish the batch
+## Finish each batch
 
-Report in a few lines:
+Record, then move on. Report once, at the end of the run, in a few lines:
 
 - The targets you wrote.
 - Estimated tokens before and after.
 - The number of corrections, naming each security fix.
 - Open items.
 
-Then name the next step: the next batch, or `/skill-sync-review` once every batch is checked. After the pilot batch,
-ask whether any rule should change before continuing. Don't commit. Review proposes the commits.
+As each batch finishes, copy its Corrections rows and its before and after sizes into this run's section of
+`.claude/skill-sync/sync-log.md`, and run `scripts/skill-drift.py` to confirm every skill written reads `current`. It
+keeps failing until the last batch, because it also names the reference skills not yet written. If the batch applied
+a resolution that is really a project decision, record it as "Records" in the rules describes.
+
+When every batch is checked, run `scripts/skill-drift.py`. It must pass: every reference skill has a current active
+skill built from it. Then name the next step, `/skill-sync-review`. Don't commit. Review proposes the commits.
 
 ## Related skills
 
