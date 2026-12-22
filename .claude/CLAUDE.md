@@ -47,6 +47,8 @@ by permission, so a completeness claim names the identity, the scope, and the ti
 ## Technology Stack
 
 ## Short answer
+
+- **Decided after this research, on 2026-12-22.** The next five items override anything below that differs.
 - **MCP:** the MCP door is a thin implementation written in the project. No official `mcp` SDK, no FastAPI-MCP, no
 - **GitHub:** REST only, no GraphQL. Both a personal access token and a GitHub App are supported.
 - **Git:** a working copy of every branch is kept, and commit records are written per branch with the code change.
@@ -58,8 +60,7 @@ by permission, so a completeness claim names the identity, the scope, and the ti
 - Git: the `git` CLI through `asyncio.create_subprocess_exec`. No Git library.
 - Compression: the standard library's `compression.zstd`. No package.
 - Scheduling and locking: standard library. No scheduler package.
-- CLI: `click`. MCP (milestone 2): the official `mcp` SDK with hand-written tools.
-
+- CLI: `click`. MCP (milestone 2): the research recommended the official `mcp` SDK; superseded by the MCP item above.
 ## Conflicts with recorded decisions
 
 | Point | Detail |
