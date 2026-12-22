@@ -197,11 +197,85 @@ Filled in during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| WORK-01 | Phase 1 | Pending |
+| WORK-02 | Phase 1 | Pending |
+| WORK-03 | Phase 1 | Pending |
+| WORK-04 | Phase 1 | Pending |
+| WORK-05 | Phase 1 | Pending |
+| CONF-01 | Phase 4 | Pending |
+| CONF-02 | Phase 4 | Pending |
+| CONF-03 | Phase 4 | Pending |
+| CONF-04 | Phase 4 | Pending |
+| CONF-05 | Phase 5 | Pending |
+| JRNL-01 | Phase 2 | Pending |
+| JRNL-02 | Phase 2 | Pending |
+| JRNL-03 | Phase 2 | Pending |
+| JRNL-04 | Phase 2 | Pending |
+| JRNL-05 | Phase 2 | Pending |
+| JRNL-06 | Phase 3 | Pending |
+| JRNL-07 | Phase 3 | Pending |
+| JRNL-08 | Phase 3 | Pending |
+| JRNL-09 | Phase 3 | Pending |
+| JRNL-10 | Phase 2 | Pending |
+| JRNL-11 | Phase 2 | Pending |
+| TIME-01 | Phase 3 | Pending |
+| TIME-02 | Phase 3 | Pending |
+| TIME-03 | Phase 3 | Pending |
+| TIME-04 | Phase 9 | Pending |
+| RDCT-01 | Phase 6 | Pending |
+| RDCT-02 | Phase 6 | Pending |
+| RDCT-03 | Phase 6 | Pending |
+| RDCT-04 | Phase 7 | Pending |
+| RDCT-05 | Phase 6 | Pending |
+| SRV-01 | Phase 4 | Pending |
+| SRV-02 | Phase 4 | Pending |
+| SRV-03 | Phase 4 | Pending |
+| SRV-04 | Phase 4 | Pending |
+| RUN-01 | Phase 4 | Pending |
+| RUN-02 | Phase 5 | Pending |
+| RUN-03 | Phase 5 | Pending |
+| RUN-04 | Phase 5 | Pending |
+| RUN-05 | Phase 6 | Pending |
+| RUN-06 | Phase 6 | Pending |
+| RUN-07 | Phase 5 | Pending |
+| RUN-08 | Phase 5 | Pending |
+| RUN-09 | Phase 5 | Pending |
+| GIT-01 | Phase 7 | Pending |
+| GIT-02 | Phase 7 | Pending |
+| GIT-03 | Phase 7 | Pending |
+| GIT-04 | Phase 7 | Pending |
+| GIT-05 | Phase 7 | Pending |
+| GIT-06 | Phase 7 | Pending |
+| GH-01 | Phase 8 | Pending |
+| GH-02 | Phase 8 | Pending |
+| GH-03 | Phase 8 | Pending |
+| GH-04 | Phase 8 | Pending |
+| GH-05 | Phase 7 | Pending |
+| GH-06 | Phase 8 | Pending |
+| JIRA-01 | Phase 9 | Pending |
+| JIRA-02 | Phase 9 | Pending |
+| JIRA-03 | Phase 9 | Pending |
+| JIRA-04 | Phase 9 | Pending |
+| JIRA-05 | Phase 9 | Pending |
+| JIRA-06 | Phase 9 | Pending |
+| JIRA-07 | Phase 9 | Pending |
+| CNFL-01 | Phase 10 | Pending |
+| CNFL-02 | Phase 10 | Pending |
+| CNFL-03 | Phase 10 | Pending |
+| CNFL-04 | Phase 10 | Pending |
+| CNFL-05 | Phase 10 | Pending |
+| CLI-01 | Phase 4 | Pending |
+| CLI-02 | Phase 5 | Pending |
+| CLI-03 | Phase 4 | Pending |
+| CLI-04 | Phase 4 | Pending |
+| DOCS-01 | Phase 1 | Pending |
+| DOCS-02 | Phase 1 | Pending |
+| DOCS-03 | Phase 3 | Pending |
 
 **Coverage:**
 - v1 requirements: 74 total
-- Mapped to phases: 0
-- Unmapped: 74 ⚠️
+- Mapped to phases: 74
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-22*
