@@ -7,9 +7,9 @@ Newest run first. Each run records the reference roots it read, routing collisio
 each was resolved. On a re-run of the same date, refresh that date's section in place. New resolution rows take the
 next free R (routing) or C (contradiction) ID.
 
-## 2026-12-21 (first run: plan approved, nothing written yet)
+## 2026-12-21 (first run: written and reviewed, done 2026-12-22)
 
-Plan: `tmp/2026-12-21-skill-sync/plan.md`, status APPROVED (2026-12-21). 25 targets in 8 batches: 23 written skills and
+Plan: `tmp/2026-12-21-skill-sync/plan.md`, status DONE (2026-12-22). 25 targets in 8 batches: 23 written skills and
 the 2 Open Knowledge Format skills copied through.
 
 - **Reference roots:** `.reference/skills.sh/.agents/skills/` (24 skills) and `.reference/local/.agents/skills/` (empty).
@@ -257,64 +257,87 @@ Security fixes:
 - 2026-12-22: the Open Knowledge Format skills now carry the same `sources` block as every other active skill. They
   are otherwise verbatim, and `scripts/skill-drift.py` checks that.
 
+### Review (2026-12-22)
+
+- **Standards:** targets verified 2026-12-21 (the six rows added on 2026-12-22 that day) against endoflife.date and
+  the PyPI JSON API. Context7 was unavailable throughout, and no advisory source was checked. The user moved no
+  target during the run; prek, import-linter, pytest-socket, typeguard, Hypothesis, and pytest-cov gained targets
+  after the write phase.
+- **Results:** 25 targets, 23 written and 2 copied through. Every check in the rules passes: integrity, budgets
+  (nothing over a ceiling; no description over 350 characters), security and staleness (every hit is a named stale
+  tool or a "don't" line), and `scripts/skill-drift.py`. No routing collision remains.
+- **Sizes**, reference root to `.claude/skills`, in characters with the rules' "Measure" commands, and estimated
+  tokens at characters / 4:
+
+  | Level | Reference root | Active skills | Tokens before -> after |
+  | ----- | -------------- | ------------- | ---------------------- |
+  | Always-on (descriptions) | 10,682 | 10,033 | 2,670 -> 2,508 |
+  | Activation (`SKILL.md`) | 174,109 | 190,095 | 43,530 -> 47,524 |
+  | On demand (`references/`) | 633,631 | 115,979 | 158,410 -> 28,995 |
+
+  Activation grew because many skills folded their reference files into the body. 19 of 23 written skills are over
+  the 6,000 target, as are four reference files; the largest are `python-langchain` (9,972), `documentation-and-adrs`
+  (9,882), `python-fastapi` (9,549), and `python-opentelemetry` (9,124, with `sdk-setup.md` at 10,786).
+- **Corrections:** 89, of which 18 are the security fixes listed above. Review added two:
+
+  | Skill | Change | Reason | Source |
+  | ----- | ------ | ------ | ------ |
+  | `python-fastapi` | A mounted sub-application's lifespan does not run unless the parent's lifespan enters it | The skill said it "runs its own lifespan" | Executed on FastAPI 0.168.4 |
+  | `python-testing` | States pytest-cov 7 and Hypothesis 6 as targets | Both gained a target on 2026-12-22 | `knowledge/standards/version-targets.md` |
+
+- **Settled by decisions adopted after the write phase:** the Ruff rule families and line length 120 in
+  `python-code-style`, the `KWATZ_` settings prefix, `typing.Protocol` ports with role names, and the four layers
+  under `src/<package>/`. See the 2026-12-22 records in `knowledge/decisions/`.
+- **Markdown rule:** Python inside code fences keeps PEP 8's two blank lines between definitions. No file has
+  consecutive blank lines outside a fence.
+
+### Standards delta for the next run
+
+Decisions adopted on 2026-12-22, after every skill was written. Each row is a skill that now disagrees with an
+adopted record or lacks what it requires. A re-sync starts here: `/skill-sync-plan`.
+
+| Decision | Skills | What is stale or missing |
+| -------- | ------ | ------------------------ |
+| `2026-12-22-timestamps.md` | `python-architecture-patterns`, `python-background-jobs`, `python-fastapi`, `python-testing` | Examples use `datetime.now(UTC)`; the record makes Whenever `ZonedDateTime` and RFC 9557 strings the standard. Whenever has no version target |
+| `2026-12-22-python-code-style-and-checks.md` | `python-code-style` | `ASYNC` is not selected; prek is not mentioned; the `DTZ` row needs the timestamp record's framing |
+| `2026-12-22-dependencies-and-pinning.md` | `python-uv`, `python-code-style`, `python-type-safety`, `python-packaging` | Ranges are written `>=0.17,<0.18` where the record says `~=`; `python-uv` lacks `exclude-newer = "3 days"` and names the pre-commit `uv-lock` hook where prek is the standard |
+| `2026-12-22-python-testing.md` | `python-testing`, `python-architecture-patterns` | No `tests/functional/`, `tests/data/`, or `tests/support/`; no pytest-socket, typeguard, env isolation, doctests, or Hypothesis profiles; `AsyncMock` is offered for collaborators where the record requires hand-written fakes; `filterwarnings` and the `fail_under = 80` placeholder against "no threshold"; pytest-asyncio strict mode is taught while the async plugin is undecided |
+| `2026-12-22-hexagonal-architecture.md` | `python-architecture-patterns` | import-linter contracts are not shown; the skill checks imports with `rg` |
+| `2026-12-22-application-lifecycle-and-dependency-injection.md` | `python-fastapi` | No typed state, connector factories on an exit stack, or use cases built per request |
+| `2026-12-22-domain-models-and-errors.md` | `python-error-handling`, `python-architecture-patterns` | Frozen slotted dataclasses, `from_raw`, and the ordered error-to-response table are not taught |
+| `2026-12-21-container-platforms.md` | `python-uv` | Nothing on publishing the image to the GitHub container registry |
+
+Still a draft, so it changes no skill: `2026-12-22-persistence-and-unit-of-work.md`. `python-fastapi` commits in the
+session dependency, and the draft has the use case commit through a unit of work.
+
 ### Open items
 
-- 2026-12-22: seven of the eight draft decisions were adopted, and six tools got version targets (prek 0.6,
-  import-linter 2, pytest-socket 0.8, typeguard 4, Hypothesis 6, pytest-cov 7). Only
-  `2026-12-22-persistence-and-unit-of-work.md` is still a draft; nothing in it may drive a skill until it is adopted.
-  A re-sync against the adopted records is now due.
-- 2026-12-22: `python-fastapi` says a mounted sub-application "runs its own lifespan, not the parent's". A run on
-  FastAPI 0.168.4 showed the sub-application's lifespan does not run at all unless the outer lifespan enters it.
-  Correct at the next sync. The same skill commits in the session dependency; the draft
-  `2026-12-22-persistence-and-unit-of-work.md` has the use case commit through a unit of work.
-- 2026-12-22: decisions were recorded under `knowledge/decisions/2026-12-22-*` (service runtime, hexagonal
-  architecture, domain models, application lifecycle, persistence, code style and checks, testing, dependencies). The user then settled that layers, settings, and the Ruff baseline follow the skills as
-  written. What the skills still lack, in scope for the next sync: `python-code-style` (add `ASYNC`),
-  `python-architecture-patterns` (the import-linter contracts, once agreed), and, once their drafts are settled,
-  `python-testing`, `python-error-handling`, `python-uv` (the release cooldown), and `python-fastapi`.
-- 2026-12-22: `knowledge/decisions/2026-12-22-timestamps.md` makes Whenever `ZonedDateTime` and
-  RFC 9557 strings the timestamp standard. Skills that teach `datetime.now(UTC)` or Ruff's `DTZ` rules are stale on
-  that point and in scope for the next sync: `python-architecture-patterns`, `python-background-jobs`,
-  `python-code-style`, `python-fastapi`, and `python-testing`.
 - `opentelemetry-collector` uses the contrib image in examples (core or a custom build are the alternatives) and adds a one-shot init container to own the queue volume. Unconfirmed.
 - `python-opentelemetry` bridges standard-library logging with `opentelemetry-instrumentation-logging`, defaults to OTLP gRPC through a Collector, and keeps GenAI and Claude Code content capture off. Unconfirmed.
 - Left out of batch 7 as unconfirmed: the source's rationale for pprof and zpages risks, and its `file_storage` claims about network filesystems and a bbolt CVE.
 - The Collector reference files total 31,982 characters against a 32,000 ceiling, so any addition needs a matching cut.
 - The Kubernetes, ECS, VM, serverless, and JavaScript material is dropped until a spec or steering supports it (user, 2026-12-22).
-- `python-code-style` adds Ruff rule families `N`, `D` (Google), `TID`, `DTZ`, `ANN`, and `RUF` to the source's selection, with line length 120. A project decision nobody has confirmed.
 - `python-type-safety` sets five default-off ty rules to `error`. Unconfirmed.
 - `python-uv` uses `python:3.14-slim`, a system user `app`, and a `VERSION` build argument for the runtime image. The Docker-first decision leaves the base image open.
 - `python-packaging` describes a release flow: a `vX.Y.Z` tag triggers trusted publishing to PyPI. Unconfirmed, and docs-confirmed only (not executed).
 - Left out of batch 3 as unverified: the license-classifier deprecation, editor settings, and pre-commit hook revisions.
-- `python-configuration` uses `KWATZ_` as the settings prefix with `__` as the nested delimiter. Unconfirmed.
-- `python-testing` recommends pytest-asyncio strict mode, `filterwarnings = ["error"]`, and shows `fail_under = 80` as a placeholder. Unconfirmed.
 - `python-resilience` hand-rolls a circuit breaker because no library is chosen, retries 429, 502, 503, and 504, and adds that a non-idempotent `POST` needs an idempotency key or no retry.
 - The CI example in `python-testing` has no Docker job for the two platforms; the skill says that job is not defined yet.
 - Confirmed by execution only in batch 4, not by documentation: Hypothesis APIs, coverage.py keys, and three tenacity attributes.
 - `python-performance` keeps a short, driver-neutral database section although the plan listed that topic under Drops; kept so no topic area is dropped.
-- Batch 5 chose `typing.Protocol` ports with role names (no `I` prefix, no ABC) and domain exceptions instead of a result object for business-rule failures. The two sources disagreed; nobody has confirmed the choice.
-- `python-architecture-patterns` proposes `domain/`, `use_cases/`, `adapters/`, `infrastructure/` under `src/<package>/` and a `tests/unit/` and `tests/integration/` split. Unconfirmed.
 - Not executed in batch 5 (documentation only): `py-spy top` and `dump`, `memray attach` and `--live`.
 - Starlette's sync `TestClient` now warns that httpx is deprecated there in favor of httpx2. `python-fastapi` uses `httpx.AsyncClient` with `ASGITransport`, which does not warn. The httpx choice may need revisiting.
-- `python-fastapi` presents an app factory, the engine on `app.state`, and commit in the session dependency as the pattern. These are architecture choices nobody has confirmed.
 - `python-langchain` says not to enable LangSmith without a decision, because it sends prompts and outputs to an external service.
 - Not verified in batch 6: the `uvicorn[standard]` extra, `Depends(scope="lifespan")` (docs only), and database-backed checkpointers (could not import here).
 - arc42 has no row in the version targets; the skill names no version and uses the latest release.
 - `arc42-documentation` derives eleven chapter file names from the template titles; `CLAUDE.md` gives only one.
-- Next: `/skill-sync-review`. Every batch is written (2026-12-22) and `scripts/skill-drift.py` passes: all 24
-  reference skills have a current active skill.
-- After writing, in characters with the rules' "Measure" commands over `.claude/skills`: descriptions 10,033
-  (reference root 10,682), `SKILL.md` 190,069 (174,109), references 115,979 (633,631). The `SKILL.md` level grew
-  because many skills folded their reference files into the body; 19 of 23 written skills are over the 6,000 target
-  and none is over the 12,000 ceiling.
-- The two draft decision records above need the user's confirmation.
 - Confirm the library rule with the user.
 - Context7 is not configured. Verification uses canonical docs by URL.
-- Check each named package against https://osv.dev in the write phase; no advisory source was checked while planning.
 - Undecided, so no skill states one: a database and driver, a logging library, a vector store, an LLM provider, a
   task queue.
 - No reference skill covers the MCP Python SDK.
 - The local reference root is still empty.
+- No advisory source (https://osv.dev) was checked in any phase of this run.
 
 ## 2026-12-21 (setup, no sync run yet)
 
