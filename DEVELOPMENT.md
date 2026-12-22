@@ -16,6 +16,16 @@ claude plugin install context7@claude-plugins-official --scope project
 
 Until then the plugin does not load, and `/plugin` lists it under Errors as not installed here.
 
+If you already have Context7 from Anthropic's directory, the install is refused, because one plugin cannot come
+from two sources. Add `--replace` to switch the source:
+
+```bash
+claude plugin install context7@claude-plugins-official --replace --scope project
+```
+
+With `--scope project` this removes your global copy, so Context7 then loads only in repositories that enable it.
+Use `--scope user` to keep it everywhere.
+
 ## Agent skills
 
 ### Why skills are refined instead of installed
