@@ -42,6 +42,7 @@ The `okf-generate` skill has the full format rules. Load it for anything beyond 
    title: Use SQLite for the local index
    description: One sentence that makes sense in a list.
    status: draft
+   x-adr-status: draft
    tags: [storage]
    generated: { by: "claude-code/<model-id>", at: "2026-01-31T14:00:00Z" }
    ---
@@ -54,24 +55,26 @@ The `okf-generate` skill has the full format rules. Load it for anything beyond 
    ## Consequences
    ```
 
-   Every decision file states its `status` in the frontmatter. Never leave it out. The project uses five values
-   for a decision, after the usual ADR statuses:
+   Every decision file states its ADR status in the frontmatter as `x-adr-status`. Never leave it out. It takes five
+   values, after the usual ADR statuses:
 
-   | `status` | Meaning |
-   |---|---|
-   | `draft` | Proposed, not yet agreed by the user |
-   | `provisional` | Agreed, but not yet validated in working code |
-   | `adopted` | Agreed and in force |
-   | `divesting` | Still in force, but the project intends to move away; build nothing new on it |
-   | `deprecated` | No longer in force |
+   | `x-adr-status` | Meaning | OKF `status` |
+   |---|---|---|
+   | `draft` | Proposed, not yet agreed by the user | `draft` |
+   | `provisional` | Agreed, but not yet validated in working code | left out |
+   | `adopted` | Agreed and in force | left out |
+   | `divesting` | Still in force, but the project intends to move away; build nothing new on it | left out |
+   | `deprecated` | No longer in force | `deprecated` |
 
-   OKF itself defines only `draft`, `stable`, and `deprecated`. The other values are the project's, and a decision
-   does not use `stable`. Keep a decision at `draft` until the user has agreed to it. Only the user moves a
-   decision to another status; ask which one when it is not clear. Use the real UTC time. Add `verified` only when
+   `status` is OKF's own field and keeps OKF's values: `draft`, `stable`, and `deprecated`, where a missing line
+   means `stable`. Set it from the ADR status as the last column shows, and never give it another value. Keep a decision
+   at `draft` until the user has agreed to it. Only the user moves a decision to another ADR status; ask which one when
+   it is not clear. Use the real UTC time. Add `verified` only when
    the user confirms the written record and tells you which `human:<id>` to use.
 2. Add it to `knowledge/decisions/index.md`, and add an entry under today's date at the top of `knowledge/log.md`.
-   End the index line with the status in bold, such as `**Status: adopted.**`, the same word as the file's `status`.
-   Update it whenever the status changes. `scripts/check-decision-status.py` checks that they agree.
+   End the index line with the ADR status in bold, such as `**ADR status: adopted.**`, the same word as the file's
+   `x-adr-status`. Update it whenever that changes. `scripts/check-knowledge-attributes.py` checks that the ADR status,
+   the `status`, and the index line agree.
 3. Validate, and fix every error and warning:
 
    ```bash
@@ -85,14 +88,15 @@ In the body, link to other concepts with paths relative to the file. In frontmat
 Name the file for the area of work (`python-testing`, `timestamps`), not for the answer or its finality. The title can
 state the answer.
 
-A draft may be rewritten. Once a decision leaves `draft`, its file is not edited again, apart from a change of
-`status`. To adjust or extend it, write a new dated record that links to the earlier
-one under a "Builds on" heading and says what changed, so the trajectory can be followed from record to record. An
-adopted record does not link to a draft and does not describe passing state; that belongs in `knowledge/log.md`.
+A draft may be rewritten. Once a decision leaves `draft`, its file is not edited again, apart from a change of ADR
+status and the `status` line that follows from it. To adjust or extend it, write a new dated record that links to
+the earlier one under a "Builds on" heading and says what changed, so the trajectory can be followed from record to
+record. An adopted record does not link to a draft and does not describe passing state; that belongs in
+`knowledge/log.md`.
 
 To replace a decision outright, write a new one that links to the old one. Then set the old one to
-`status: deprecated` with `superseded_by: /decisions/<new-file>.md`, and keep its reasoning
-as written.
+`x-adr-status: deprecated` and `status: deprecated` with `superseded_by: /decisions/<new-file>.md`, and keep its
+reasoning as written.
 
 Do not run mdformat on `knowledge/`. It breaks footnote citations.
 
@@ -123,10 +127,14 @@ The `documentation-and-adrs` and `arc42-documentation` skills supply the method.
 their output and how they number it.
 
 - ADRs are the decision files above, not `docs/decisions/` or `docs/adr/`. Extra sections, such as a Pugh matrix, are
-  welcome. Record the "Accepted (inferred)" status from the arc42 skill as `status: draft`, and say it is inferred.
+  welcome. Record the "Accepted (inferred)" status from the arc42 skill as `x-adr-status: draft`, and say it is
+  inferred.
 - arc42 chapters go in `knowledge/architecture/`, not `src/docs/`, one Markdown file per chapter such as
   `05-building-block-view.md`, with `type: Architecture Chapter`. Put PlantUML in fenced `plantuml` blocks.
 - Chapter 9 links to the decision files instead of repeating them. Decisions refer to Chapter 11 risks by ID (`R-001`).
+- The project's own frontmatter attributes are `x-adr-*` on decisions and `x-arc42-*` on architecture chapters.
+  Use only those registered in `knowledge/standards/frontmatter-attributes.md`. To add one, follow the steps in
+  that file; never change an OKF field's values or meaning instead.
 - Chapter 3 (context and scope) lists the registrations in `knowledge/integrations/` as the external interfaces.
 
 ### Integration control registrations (ICRs)
@@ -199,6 +207,6 @@ skills in `.claude/skills/` only through `/skill-sync-plan`, `/skill-sync-write`
 - Do not edit `.reference/skills.sh/`. Rerun `scripts/sync-reference-skills.sh` to change it.
 - Do not copy a reference skill into `.claude/skills/` by hand, and change a consolidated skill only through a sync
   run. The rules are in `.claude/skill-sync/consolidation-rules.md`; read them only when running a sync.
-- `okf-generate` and `okf-consume` are copied through from the reference and adapted to the project's local
-  requirements by one recorded patch (`.claude/skill-sync/patches/okf-local.patch`), with a `sources` block added
-  to their frontmatter. Do not edit them outside a sync run.
+- `okf-generate` and `okf-consume` are copied through from the reference and match it today, with a `sources` block
+  added to their frontmatter. A local requirement, if one arises, goes into a recorded patch under
+  `.claude/skill-sync/patches/`. Do not edit them outside a sync run.

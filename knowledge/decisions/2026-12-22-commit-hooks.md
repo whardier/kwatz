@@ -3,6 +3,7 @@ type: Decision
 title: Commit hooks. prek built-ins and sorted JSON
 description: prek.toml runs prek's built-in file checks on every commit and rewrites project-owned JSON with sorted keys, so a diff shows only what changed.
 status: draft
+x-adr-status: draft
 tags: [hooks, json, formatting]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T18:06:16Z" }
 ---
@@ -41,8 +42,8 @@ not yet confirmed them, which is why this record is a draft.
   file-modifying hook excludes the files this repository does not own: `.reference/`, `.claude/skills/`, and the
   paths GSD installs under `.claude/`. The whitespace hooks also skip `.gitignore`, where a trailing space can be
   significant.
-- One local hook, `decision-status`, runs `scripts/check-decision-status.py`; see the
-  [decision status](2026-12-22-decision-status.md) record.
+- One local hook, `knowledge-attributes`, runs `scripts/check-knowledge-attributes.py`; see the
+  [ADR status](2026-12-22-adr-status.md) record.
 - Each clone installs the hook once with `prek install`.
 
 ## Alternatives considered

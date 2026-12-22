@@ -2,7 +2,7 @@
 type: Decision
 title: Python service runtime. Async first on FastAPI, no AWS Lambda
 description: The project is written async first, relies on FastAPI and async I/O, and does not run on AWS Lambda or use Powertools for AWS Lambda.
-status: adopted
+x-adr-status: adopted
 tags: [python, runtime, fastapi, async]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---

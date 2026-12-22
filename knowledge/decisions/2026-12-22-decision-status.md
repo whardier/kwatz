@@ -2,7 +2,9 @@
 type: Decision
 title: Decision status. One status with five values
 description: Every decision record states its status in the frontmatter as draft, provisional, adopted, divesting, or deprecated, which is more values than OKF defines.
-status: adopted
+status: deprecated
+superseded_by: /decisions/2026-12-22-adr-status.md
+x-adr-status: deprecated
 tags: [knowledge, okf, decisions]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T19:07:11Z" }
 ---

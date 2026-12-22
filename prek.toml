@@ -39,6 +39,6 @@ hooks = [
 [[repos]]
 repo = "local"
 hooks = [
-  # Every decision record states one of the five statuses, and its index line agrees.
-  { id = "decision-status", name = "check decision statuses", language = "system", entry = "python3 scripts/check-decision-status.py", files = '^knowledge/decisions/', pass_filenames = false },
+  # Registered x-adr-* and x-arc42-* attributes only; a decision's x-adr-status, OKF status, and index line agree.
+  { id = "knowledge-attributes", name = "check knowledge attributes", language = "system", entry = "python3 scripts/check-knowledge-attributes.py", files = '^(knowledge/|scripts/check-knowledge-attributes\.py$)', pass_filenames = false },
 ]

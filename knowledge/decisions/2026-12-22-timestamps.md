@@ -2,7 +2,7 @@
 type: Decision
 title: Timestamps. Zoned values in RFC 9557 format, using Whenever
 description: Timestamps are Whenever ZonedDateTime values, written as RFC 9557 strings with a bracketed time zone, and every parser in the project must read that format.
-status: adopted
+x-adr-status: adopted
 tags: [python, timestamps, data-format]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T00:55:21Z" }
 ---

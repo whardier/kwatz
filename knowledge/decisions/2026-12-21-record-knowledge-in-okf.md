@@ -2,7 +2,7 @@
 type: Decision
 title: Record durable knowledge in an OKF bundle
 description: Decisions, ADRs, and arc42 documentation live in knowledge/ as Open Knowledge Format concepts.
-status: adopted
+x-adr-status: adopted
 tags: [documentation, process]
 sources:
   - id: okf-spec

@@ -2,7 +2,7 @@
 type: Decision
 title: Integration control registrations. A registry of interfaces others depend on
 description: Every interface that something outside its owner depends on is registered in knowledge/integrations/, with its custodian, subscribers, usage class, and status.
-status: adopted
+x-adr-status: adopted
 tags: [architecture, integrations, process]
 sources:
   - id: vista-icr

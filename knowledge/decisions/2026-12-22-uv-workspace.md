@@ -3,6 +3,7 @@ type: Decision
 title: Workspace. One uv workspace holding several packages
 description: Kwatz is developed as several Python packages in one repository, managed as a single uv workspace with one lockfile.
 status: draft
+x-adr-status: draft
 tags: [python, uv, packaging, layout]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T18:29:30Z" }
 ---

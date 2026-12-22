@@ -3,6 +3,7 @@ type: Decision
 title: Project layout. kwatz-core and one package per capability
 description: Kwatz is kwatz-core plus separate packages named kwatz-ingest, kwatz-retrieval, and kwatz-synthesis followed by the implementation, in one repository. The schema is a starting point and is not yet validated.
 status: draft
+x-adr-status: draft
 tags: [architecture, layout, packaging, naming]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T18:41:42Z" }
 ---

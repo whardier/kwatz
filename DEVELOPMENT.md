@@ -63,8 +63,7 @@ scripts/sync-reference-skills.sh      upstream skills  ->  .reference/skills.sh/
   each other. A skill that is not wanted is removed from the ingest script, not left behind.
 - **The knowledge base wins.** Adopted decisions and version targets override whatever a reference recommends.
 - **The Open Knowledge Format skills** are the exception. They are copied through with the source block added and
-  adapted to local requirements by one recorded patch. Today it makes their validator accept the project's five
-  decision statuses.
+  can be adapted to local requirements by one recorded patch. No patch is on file today: they match upstream.
 
 The rules are in `.claude/skill-sync/consolidation-rules.md`. Each run is logged in `.claude/skill-sync/sync-log.md`:
 a summary of what was factored out, updated, refreshed, and filled in, then every decision, correction, and open item.
@@ -129,7 +128,7 @@ with YAML frontmatter, tracked in Git, read and written directly with no server.
 
 ### Decisions
 
-- **Check before deciding.** Start at `knowledge/decisions/index.md`. Every line ends with the record's status.
+- **Check before deciding.** Start at `knowledge/decisions/index.md`. Every line ends with the record's ADR status.
 - **A decision file is named by date and area of work,** such as `2026-12-22-python-testing.md`. The name does not
   state the answer, so it still fits when the answer grows.
 - **A record is a draft until the project owner agrees to it.** A draft may be rewritten freely.

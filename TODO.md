@@ -13,12 +13,6 @@ lasting account. An item that is a tool choice gets a decision record when it is
 - **Confirm the commit hooks record.** [It](knowledge/decisions/2026-12-22-commit-hooks.md) is a draft: the hook
   list, the exclusions, and the choice of formatter have not been confirmed.
 
-## At the next skill sync
-
-- Make the skills that write decision records (`documentation-and-adrs`, `arc42-documentation`) use the five
-  decision statuses, and adjust the OKF validator and scan script to accept them. See the open items in
-  `.claude/skill-sync/sync-log.md`.
-
 ## Once the Python project exists
 
 These wait for a `pyproject.toml` and a lockfile.
