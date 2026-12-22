@@ -5,6 +5,10 @@ license: Apache-2.0
 metadata:
   version: "0.1.0"
   publisher: google
+sources:
+  - path: .reference/skills.sh/.agents/skills/okf-consume
+    date: 2026-12-21
+    hash: edbeb42f6a6e80a0b460bcb2708ef2d0b43d6ce5e551776a12ef653a058c97e5
 ---
 
 # Answer from an OKF bundle

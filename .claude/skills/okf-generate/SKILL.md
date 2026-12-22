@@ -5,6 +5,10 @@ license: Apache-2.0
 metadata:
   version: "0.1.0"
   publisher: google
+sources:
+  - path: .reference/skills.sh/.agents/skills/okf-generate
+    date: 2026-12-21
+    hash: 39eb54b2b431930cbd6e110487f31878934957609367f3b32462b47c0a653c9f
 ---
 
 # Generate an OKF bundle
