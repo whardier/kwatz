@@ -13,6 +13,7 @@
     "quick_branch_template": null,
     "repo_tagging": "single"
   },
+  "granularity": "fine",
   "graphify": {
     "auto_update": true,
     "enabled": true
@@ -24,6 +25,7 @@
     "enabled": true
   },
   "jina": false,
+  "mode": "yolo",
   "model_overrides": {
     "gsd-code-reviewer": "opus",
     "gsd-security-auditor": "fable",
