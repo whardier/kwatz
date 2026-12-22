@@ -74,7 +74,8 @@ state the answer.
 
 A draft may be rewritten. Once a decision is adopted (the `status: draft` line is removed), its file is not edited
 again, apart from the status change below. To adjust or extend it, write a new dated record that links to the earlier
-one under a "Builds on" heading and says what changed, so the trajectory can be followed from record to record.
+one under a "Builds on" heading and says what changed, so the trajectory can be followed from record to record. An
+adopted record does not link to a draft and does not describe passing state; that belongs in `knowledge/log.md`.
 
 To replace a decision outright, write a new one that links to the old one. Then set the old one to
 `status: deprecated` with `superseded_by: /decisions/<new-file>.md`, and keep its reasoning as written.

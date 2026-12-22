@@ -2,7 +2,6 @@
 type: Decision
 title: Python testing. Layout, fakes, guards, and doctests
 description: Tests mirror the layers, use in-memory fakes for use cases and real adapters against emulated services, run doctests, and can never reach the network.
-status: draft
 tags: [python, testing, conventions]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:00:59Z" }
 ---
@@ -11,12 +10,13 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:00:59Z" }
 
 ## Context
 
-pytest 9 is the [test runner](2026-12-21-python-toolchain-targets.md), and the draft
+pytest 9 is the [test runner](2026-12-21-python-toolchain-targets.md), and the
 [code style record](2026-12-22-python-code-style-and-checks.md) puts tests in `tests/` beside `src/`. Nothing yet says
 how tests are organized, what they may fake, or what keeps them hermetic.
 
-**This record is a draft.** The assistant wrote it on 2026-12-22 from the development style the user asked the project
-to adhere to. The user has not yet agreed to it item by item.
+The assistant proposed this record on 2026-12-22 from the development style the project owner asked the project to
+adhere to. The project owner approved all of it, including the test plugins it names, and adopted the record the same
+day.
 
 ## Decision
 
@@ -71,8 +71,8 @@ to adhere to. The user has not yet agreed to it item by item.
 
 ## Consequences
 
-- None of pytest-socket, typeguard, Hypothesis, pytest-cov, or an async test plugin has a row in the
-  [version targets](../standards/version-targets.md). No pytest plugin has one yet.
+- pytest-socket, typeguard, Hypothesis, and pytest-cov are in the [version targets](../standards/version-targets.md).
+  An async test plugin is not: which one, and in which mode, is not decided.
 - [Async first](2026-12-22-python-service-runtime.md) means most tests are coroutines. The plugin and its mode are not
   decided; the `python-testing` skill teaches pytest-asyncio in strict mode.
 - Which emulators to use depends on stores and services that are not chosen yet.

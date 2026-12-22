@@ -2,7 +2,6 @@
 type: Decision
 title: Dependencies and pinning. Ranges, lockfile, cooldown, images, and actions
 description: Python dependencies use compatible-release ranges, a locked install, and a three-day release cooldown, and container images and CI actions are pinned by digest and commit.
-status: draft
 tags: [python, dependencies, docker, ci, security]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---
@@ -17,7 +16,7 @@ How a dependency is declared, how soon a new release may be taken, and how image
 not recorded. A tag such as `python:3.14-slim` or `actions/checkout@v5` can be moved by its publisher, so the same
 file can build different things on different days.
 
-**This record is a draft.** The assistant proposed it on 2026-12-21 and 2026-12-22. The user has not yet agreed to it.
+The assistant proposed this record on 2026-12-21 and 2026-12-22. The project owner adopted this record on 2026-12-22.
 
 ## Decision
 
@@ -41,7 +40,7 @@ file can build different things on different days.
 ## Alternatives considered
 
 - **Exact pins in `pyproject.toml`.** Not weighed. The lockfile already fixes exact versions.
-- **No cooldown.** Not weighed with the user. The cooldown's purpose, as the assistant understands it, is to keep a
+- **No cooldown.** Not weighed. The cooldown's purpose is to keep a
   release that is pulled or found to be malicious soon after publication out of the lockfile.
 - **Moving tags for images and actions.** Simpler to read and update, but not reproducible, and a compromised tag
   reaches the build unnoticed.

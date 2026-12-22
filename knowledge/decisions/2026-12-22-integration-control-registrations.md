@@ -2,7 +2,6 @@
 type: Decision
 title: Integration control registrations. A registry of interfaces others depend on
 description: Every interface that something outside its owner depends on is registered in knowledge/integrations/, with its custodian, subscribers, usage class, and status.
-status: draft
 tags: [architecture, integrations, process]
 sources:
   - id: vista-icr
@@ -23,8 +22,7 @@ they were promised.
 The project owner asked on 2026-12-22 where an Integration Control Registry in the manner of the VA's VistA and CPRS
 ICR process would go, and agreed to `knowledge/integrations/`.
 
-**This record is a draft.** The directory is the project owner's decision. The fields and rules below are the
-assistant's proposal and have not been agreed item by item.
+The directory is the project owner's decision. The fields and rules below were proposed by the assistant. The project owner adopted this record on 2026-12-22.
 
 ## Decision
 
@@ -66,7 +64,7 @@ assistant's proposal and have not been agreed item by item.
 
 - The VistA field list above was read on 2026-12-22 from three records on a community mirror, not from VA
   documentation. The usage value `supported` and the statuses `pending`, `retired`, and `withdrawn` did not appear
-  in those three records; they are the assistant's recollection of the VistA process and were not confirmed.
+  in those three records; they are recalled from the VistA process and were not confirmed against it.
 - OKF's own `status` field means draft, stable, or deprecated, so the registration's lifecycle uses a separate
   `x-registration` field. The format asks for an `x-` prefix on keys it does not define, so all six fields carry one.
 - Nothing is registered yet. The first candidates are the [timestamp format](2026-12-22-timestamps.md) and the MCP

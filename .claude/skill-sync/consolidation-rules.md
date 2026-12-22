@@ -147,7 +147,8 @@ batch, and keep Open Knowledge Format in a batch of its own. The write phase wor
 
 The standards are the authority for what every skill targets. They are:
 
-- the decisions in `knowledge/decisions/`, and
+- the adopted decisions in `knowledge/decisions/` (a record with `status: draft` is listed in the plan as pending and
+  changes no skill), and
 - the version targets in `knowledge/standards/version-targets.md`: which major, minor, or patch floor applies to each
   runtime, library, and tool, and the date each was last checked.
 

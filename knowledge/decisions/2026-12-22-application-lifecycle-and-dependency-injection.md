@@ -2,7 +2,6 @@
 type: Decision
 title: Application lifecycle. Settings, connectors, scopes, and dependency injection
 description: Settings load at startup, each entry point opens its connectors as async context managers on one exit stack, objects live for the process or one request, and controllers get them by injection.
-status: draft
 tags: [python, fastapi, architecture, async, configuration]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---
@@ -16,12 +15,12 @@ The project [follows hexagonal architecture](2026-12-22-hexagonal-architecture.m
 hexagonal architecture while also enabling dependency injection, and that every connector brought forward in the
 application lifespan is properly torn down.
 
-**This record is a draft.** The requirements above and the settings rule are the user's. The other rules are the
-assistant's, written from lifespan handling the user pointed to as a reference, and have not been agreed item by item.
+The requirements above and the settings rule are the project owner's. The other rules were proposed by the
+assistant, from lifespan handling the project owner pointed to as a reference. The project owner adopted this record on 2026-12-22.
 
 ## Decision
 
-### Settings (settled by the user, 2026-12-22)
+### Settings
 
 Settings follow the `python-configuration` skill.
 
@@ -100,11 +99,11 @@ Run on 2026-12-22 with FastAPI 0.168.4 on Python 3.14:
 - **A dependency injection container library.** Not weighed. The rules above need none.
 - **`Depends(..., scope="lifespan")` in place of typed state.** The `python-fastapi` skill names it as an alternative
   for clients and pools. Not weighed with the user.
-- **Building the object graph lazily on first use, with a `shutdown` function.** The assistant's first draft. A
+- **Building the object graph lazily on first use, with a `shutdown` function.** An earlier proposal. A
   lifespan makes startup and teardown explicit.
 - **Process-scoped use cases** that are handed a unit-of-work factory, or that take the unit of work as an argument
-  to `execute`. Either works. Per-request construction was proposed as the simplest; the user has not chosen.
-- **A plain frozen dataclass with a `from_env` constructor for settings.** The assistant's first draft. The user chose
+  to `execute`. Either works. Per-request construction was adopted as the simplest.
+- **A plain frozen dataclass with a `from_env` constructor for settings.** An earlier proposal. The project owner chose
   the skill's form.
 
 ## Consequences
@@ -119,5 +118,4 @@ Run on 2026-12-22 with FastAPI 0.168.4 on Python 3.14:
 
 ## Related records
 
-- [Persistence and the unit of work](2026-12-22-persistence-and-unit-of-work.md)
 - [Testing](2026-12-22-python-testing.md)

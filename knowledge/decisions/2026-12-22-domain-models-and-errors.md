@@ -2,7 +2,6 @@
 type: Decision
 title: Domain models and errors
 description: Domain values are frozen dataclasses that validate when built, every deliberate error descends from one base class, and each driving adapter maps errors to responses in one place.
-status: draft
 tags: [python, conventions, architecture]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---
@@ -14,8 +13,8 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 The project [follows hexagonal architecture](2026-12-22-hexagonal-architecture.md). The core needs a consistent way to
 hold data and to say what went wrong, one that does not depend on a validation or web library.
 
-**This record is a draft.** The assistant wrote it on 2026-12-22 from the development style the user asked the project
-to adhere to. The user has not yet agreed to it item by item.
+The assistant proposed this record on 2026-12-22 from the development style the project owner asked the project to
+adhere to. The project owner adopted this record on 2026-12-22.
 
 ## Decision
 
@@ -54,10 +53,9 @@ to adhere to. The user has not yet agreed to it item by item.
 
 - `PurePosixPath` normalizes what it is given (`a//b` becomes `a/b`). A constructor that takes a stored key must
   reject one that does not survive the round trip, or it will point at a different object.
-- Errors that only an adapter raises (a failed publish, a missing stored file) sit in `domain` under this draft, mixed
+- Errors that only an adapter raises (a failed publish, a missing stored file) sit in `domain` under this record, mixed
   with business rules. Moving them beside their port is an option that has not been decided.
 
 ## Related records
 
-- [Persistence and the unit of work](2026-12-22-persistence-and-unit-of-work.md), for storage models and mappers.
 - [Application lifecycle](2026-12-22-application-lifecycle-and-dependency-injection.md), for settings.

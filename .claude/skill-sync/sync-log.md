@@ -259,6 +259,10 @@ Security fixes:
 
 ### Open items
 
+- 2026-12-22: seven of the eight draft decisions were adopted, and six tools got version targets (prek 0.6,
+  import-linter 2, pytest-socket 0.8, typeguard 4, Hypothesis 6, pytest-cov 7). Only
+  `2026-12-22-persistence-and-unit-of-work.md` is still a draft; nothing in it may drive a skill until it is adopted.
+  A re-sync against the adopted records is now due.
 - 2026-12-22: `python-fastapi` says a mounted sub-application "runs its own lifespan, not the parent's". A run on
   FastAPI 0.168.4 showed the sub-application's lifespan does not run at all unless the outer lifespan enters it.
   Correct at the next sync. The same skill commits in the session dependency; the draft

@@ -2,7 +2,6 @@
 type: Decision
 title: Python code style and checks. Ruff, hooks, and CI
 description: How Python code is written and checked. Ruff builds on the python-code-style skill with an adjustable rule set, prek runs the hooks from the locked environment, and CI runs those same hooks.
-status: draft
 tags: [python, tooling, ci, conventions]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---
@@ -15,9 +14,9 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 is written, what the tools are set to, when they run, and whether CI and a developer's machine run the same checks
 were not recorded.
 
-**This record is a draft.** The assistant proposed it on 2026-12-21 and 2026-12-22. On 2026-12-22 the user settled the
-Ruff part: it builds on the `python-code-style` skill, and the rule set is adjusted as the project goes on. The rest
-has not been agreed item by item.
+The assistant proposed this record on 2026-12-21 and 2026-12-22. On 2026-12-22 the project owner settled the Ruff
+part (it builds on the `python-code-style` skill, and the rule set is adjusted as the project goes on), approved
+`prek` as the standard hook runner, and adopted the record.
 
 ## Decision
 
@@ -31,7 +30,7 @@ has not been agreed item by item.
 
 ### Async code
 
-The assistant's reading of [async first](2026-12-22-python-service-runtime.md). Not yet agreed.
+How [async first](2026-12-22-python-service-runtime.md) is applied in code.
 
 - Anything that does I/O, or calls something that does, is `async def`: ports, use cases, adapters, and controllers.
 - Pure code stays synchronous: domain models, validation, parsing, formatting. A function is not made `async` unless
@@ -67,7 +66,7 @@ The assistant's reading of [async first](2026-12-22-python-service-runtime.md). 
 
 ### Hooks
 
-- `prek` runs the hooks, configured in `prek.toml`.
+- `prek` is the standard hook runner, configured in `prek.toml`.
 - Ruff, the import contracts, and other project tools run as local hooks through `uv run --no-sync`, so the version
   comes from `uv.lock` alone. A hook pinned to its own revision would be a second version that nothing keeps in step.
 - The hooks: `uv-lock`, `ruff check --fix`, `ruff format`, the
@@ -86,19 +85,19 @@ The assistant's reading of [async first](2026-12-22-python-service-runtime.md). 
 ## Alternatives considered
 
 - **A narrower rule set, written out in this record** (no `ANN`, `DTZ`, `C4`, or `TID`, and docstrings required on
-  public functions only). The assistant's first draft. The user chose to build on the skill and adjust as the project
-  goes on. Two candidates from that draft stay open: `W505` with `max-doc-length = 120`, which limits comment and
+  public functions only). An earlier proposal. The project owner chose to build on the skill and adjust as the project
+  goes on. Two candidates from that proposal stay open: `W505` with `max-doc-length = 120`, which limits comment and
   docstring width that the formatter never rewraps, and a narrower docstring requirement.
 - **`select = ["ALL"]` with documented ignores.** Raised as a question and not adopted.
 - **Published pre-commit hooks for Ruff.** Not chosen, for the version reason above.
-- **`pre-commit` instead of `prek`.** Not weighed.
+- **`pre-commit` instead of `prek`.** Not chosen. The project owner approved `prek` as the standard.
 - **The `typing` module forms, relative imports, colocated tests.** The first is unnecessary at a 3.14 floor. The
-  other two were not weighed with the user.
+  other two were not weighed.
 
 ## Consequences
 
 - Where `ty check` runs, as a hook or only in CI, is not decided.
-- `prek` has no row in the version targets. On 2026-12-22 the latest release was 0.6.2.
+- `prek` 0.6 is in the version targets.
 - A commit-message hook is not part of this record. GSD's hook already enforces Conventional Commits here.
 - `DTZ` guards standard-library datetimes. Under the [timestamp decision](2026-12-22-timestamps.md) it catches code
   that should have used Whenever, so it stays useful.

@@ -9,11 +9,16 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-21T23:53:04Z" }
 # Version targets
 
 These are the versions the project builds against. The
-[toolchain decision](../decisions/2026-12-21-python-toolchain-targets.md) set them.
+[toolchain decision](../decisions/2026-12-21-python-toolchain-targets.md) set the first six tools. The project owner
+approved prek, import-linter, and the four test plugins on 2026-12-22, in the
+[code style](../decisions/2026-12-22-python-code-style-and-checks.md),
+[architecture](../decisions/2026-12-22-hexagonal-architecture.md), and
+[testing](../decisions/2026-12-22-python-testing.md) records.
 
 A major is the target. For a package below 1.0 the minor is the target, because breaking changes land in minors.
 
-Last verified 2026-12-21 against endoflife.date (Python) and the PyPI JSON API (everything else). No security advisory
+Last verified 2026-12-21 against endoflife.date (Python) and the PyPI JSON API (everything else); the rows added on
+2026-12-22 were verified against the PyPI JSON API that day. No security advisory
 source was checked on that date.
 
 ## Runtime
@@ -32,11 +37,18 @@ source was checked on that date.
 | Hatchling | 1 | 1.33.0 | Build backend, always with hatch-vcs. |
 | hatch-vcs | 0.5 (pre-1.0) | 0.5.0 | The version comes from the Git tag. |
 | pytest | 9 | 9.2.0 | Test runner. |
+| prek | 0.6 (pre-1.0) | 0.6.2 | The standard hook runner. |
+| import-linter | 2 | 2.18 | Checks the layer contracts. Approved, and may be replaced later. |
+| pytest-socket | 0.8 (pre-1.0) | 0.8.1 | Blocks network access in tests. |
+| typeguard | 4 | 4.7.0 | Runtime type checks during test runs. |
+| Hypothesis | 6 | 6.177.1 | Property tests. |
+| pytest-cov | 7 | 7.1.0 | Coverage reporting. |
 
 ## Not set
 
 No library has a target. That covers application libraries (for example Pydantic, httpx, FastAPI, SQLAlchemy,
-LangChain, OpenTelemetry, a task queue, a database driver, a logging library) and pytest plugins. The user's reason,
+LangChain, OpenTelemetry, pydantic-settings, Whenever, a task queue, a database driver, a logging library) and any
+pytest plugin without a row above, including an async test plugin. The user's reason,
 given on 2026-12-21: "we don't know what will be needed later."
 
 Until a library has a row here, a skill may teach it but states no version for it, and says to check the documentation
