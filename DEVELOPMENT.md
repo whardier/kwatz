@@ -2,7 +2,7 @@
 
 This page explains two things that shape how work is done in this repository: how agent skills are brought in and
 refined, and how the project's knowledge base is kept. `CLAUDE.md` holds the rules agents follow. This page is the
-explanation for people.
+explanation for people. Work that is planned and not yet done is in [TODO.md](TODO.md).
 
 ## Agent skills
 
