@@ -2,6 +2,7 @@
 type: Decision
 title: Dependencies and pinning. Ranges, lockfile, cooldown, images, and actions
 description: Python dependencies use compatible-release ranges, a locked install, and a three-day release cooldown, and container images and CI actions are pinned by digest and commit.
+status: adopted
 tags: [python, dependencies, docker, ci, security]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---

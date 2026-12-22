@@ -2,6 +2,7 @@
 type: Decision
 title: Async tests. pytest-asyncio in strict mode
 description: Async tests run under pytest-asyncio in strict mode, which settles the plugin the testing record left open.
+status: adopted
 tags: [python, testing, async]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T06:25:24Z" }
 ---

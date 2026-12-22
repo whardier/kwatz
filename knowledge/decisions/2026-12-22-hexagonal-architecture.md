@@ -2,6 +2,7 @@
 type: Decision
 title: Hexagonal architecture. Layers, ports, and import contracts
 description: The code follows ports and adapters in four layers with one allowed import direction, ports are Protocols in the domain, and import-linter enforces the rule.
+status: adopted
 tags: [architecture, python]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---

@@ -2,6 +2,7 @@
 type: Decision
 title: Container platforms. Docker as the primary target, on amd64 and arm64, from the GitHub registry
 description: Docker is the primary supported way to run and distribute Kwatz, images target amd64 and arm64, and they are published to the GitHub container registry.
+status: adopted
 tags: [docker, platforms, testing, distribution]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:37:47Z" }
 ---

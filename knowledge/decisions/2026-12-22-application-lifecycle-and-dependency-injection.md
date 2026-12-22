@@ -2,6 +2,7 @@
 type: Decision
 title: Application lifecycle. Settings, connectors, scopes, and dependency injection
 description: Settings load at startup, each entry point opens its connectors as async context managers on one exit stack, objects live for the process or one request, and controllers get them by injection.
+status: adopted
 tags: [python, fastapi, architecture, async, configuration]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---

@@ -2,6 +2,7 @@
 type: Decision
 title: Target Python 3.14 with uv, Ruff, ty, Hatchling, and pytest
 description: Python 3.14 is the runtime and floor, the toolchain is uv, Ruff, ty, Hatchling with hatch-vcs, and pytest, and no library has a version target yet.
+status: adopted
 tags: [python, tooling, standards]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-21T23:53:04Z" }
 ---

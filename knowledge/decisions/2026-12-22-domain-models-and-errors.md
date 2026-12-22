@@ -2,6 +2,7 @@
 type: Decision
 title: Domain models and errors
 description: Domain values are frozen dataclasses that validate when built, every deliberate error descends from one base class, and each driving adapter maps errors to responses in one place.
+status: adopted
 tags: [python, conventions, architecture]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---

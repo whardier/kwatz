@@ -2,12 +2,13 @@
 type: Decision
 title: Record durable knowledge in an OKF bundle
 description: Decisions, ADRs, and arc42 documentation live in knowledge/ as Open Knowledge Format concepts.
+status: adopted
 tags: [documentation, process]
 sources:
   - id: okf-spec
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
     title: Open Knowledge Format v0.3 specification
-generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-21T22:55:38Z" }
+generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-22T19:17:43Z" }
 ---
 
 # Record durable knowledge in an OKF bundle
@@ -24,14 +25,17 @@ Keep durable knowledge in `knowledge/`, an OKF v0.3 bundle tracked in Git. ADRs 
 chapters in `knowledge/architecture/`. GSD keeps its working files in `.planning/`, and decisions that outlive a phase
 are copied into the bundle.
 
-Agents read and write the files directly, using the official `okf-consume` and `okf-generate` skills. The rules are in
+Agents read and write the files directly, using the `okf-consume` and `okf-generate` skills. Those start from the
+official skills in the OKF repository and are adapted to the project's local requirements: they are not kept
+byte for byte. Where a local requirement and the official skill disagree, the project's copy changes, through the
+skill sync process, and the difference from upstream is recorded so it can be reapplied. The rules are in
 `CLAUDE.md`.
 
 How records are kept:
 
 - A decision file is named by date and area of work, not by number and not by the answer.
 - A record is `status: draft` until the project owner agrees to it. A draft may be rewritten.
-- An adopted record is not edited again. An adjustment is a new dated record that links back to the one it builds
+- A record that has left `draft` is not edited again, apart from its status. An adjustment is a new dated record that links back to the one it builds
   on, so the trajectory can be followed.
 - The decisions index shows each record's status at the end of its line.
 

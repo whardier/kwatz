@@ -2,8 +2,8 @@
 #
 # Install the Git hook once per clone: `prek install`. Check everything: `prek run --all-files`.
 #
-# Every hook is prek's own built-in, so nothing is fetched and no hook carries a revision of its
-# own. The Python hooks (uv-lock, Ruff, the import contracts) join as local hooks when the Python
+# Every hook is prek's own built-in or a script in this repository, so nothing is fetched and no
+# hook carries a revision of its own. The Python hooks (uv-lock, Ruff, the import contracts) join as local hooks when the Python
 # project exists; see knowledge/decisions/2026-12-22-python-code-style-and-checks.md.
 
 default_stages = ["pre-commit"]
@@ -33,4 +33,11 @@ hooks = [
   { id = "trailing-whitespace", args = ["--markdown-linebreak-ext=md"], exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/(agents|commands)/gsd-|\.claude/gsd-[^/]+\.json$)|(^|/)\.gitignore$' },
   # Sorted keys, two-space indent, one trailing newline, so a JSON diff shows only what changed.
   { id = "pretty-format-json", args = ["--autofix", "--no-ensure-ascii"], exclude = '^(\.reference/|\.claude/(gsd-core|hooks|scripts|skills)/|\.claude/gsd-[^/]+\.json$)' },
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  # Every decision record states one of the five statuses, and its index line agrees.
+  { id = "decision-status", name = "check decision statuses", language = "system", entry = "python3 scripts/check-decision-status.py", files = '^knowledge/decisions/', pass_filenames = false },
 ]

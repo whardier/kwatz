@@ -29,8 +29,8 @@ not yet confirmed them, which is why this record is a draft.
 
 ## Decision
 
-- `prek.toml` at the repository root uses only `repo = "builtin"` hooks. Nothing is fetched and no hook carries a
-  revision of its own.
+- `prek.toml` at the repository root uses `repo = "builtin"` hooks and scripts in this repository. Nothing is
+  fetched and no hook carries a revision of its own.
 - Read-only checks run on every tracked file: `check-added-large-files`, `check-merge-conflict`,
   `detect-private-key`, `check-json`, `check-toml`, `check-yaml`.
 - File-modifying hooks: `end-of-file-fixer`, `trailing-whitespace` (keeping Markdown's two-space line break),
@@ -41,6 +41,8 @@ not yet confirmed them, which is why this record is a draft.
   file-modifying hook excludes the files this repository does not own: `.reference/`, `.claude/skills/`, and the
   paths GSD installs under `.claude/`. The whitespace hooks also skip `.gitignore`, where a trailing space can be
   significant.
+- One local hook, `decision-status`, runs `scripts/check-decision-status.py`; see the
+  [decision status](2026-12-22-decision-status.md) record.
 - Each clone installs the hook once with `prek install`.
 
 ## Alternatives considered

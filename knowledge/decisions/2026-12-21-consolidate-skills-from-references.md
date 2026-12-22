@@ -2,8 +2,9 @@
 type: Decision
 title: Vendor skills as references and consolidate them
 description: Upstream skills are vendored under .reference/ and reach agents only after a planned, verified consolidation into .claude/skills/.
+status: adopted
 tags: [skills, process]
-generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-21T23:11:53Z" }
+generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T19:17:43Z" }
 ---
 
 # Vendor skills as references and consolidate them
@@ -28,8 +29,9 @@ and asked for it to be carried over.
   `.claude/skill-sync/sync-log.md`.
 - The standards and decisions in this bundle override what a reference recommends. Version and security claims are
   verified against current documentation before they are written.
-- The official Open Knowledge Format skills are the exception: they are copied through verbatim, with only the
-  provenance block added.
+- The official Open Knowledge Format skills are the exception: they are copied through whole, not consolidated.
+  They are still adapted to the project's local requirements, by one recorded patch that the drift check verifies,
+  and they carry the provenance block.
 - Every active skill names its source and that source's content hash in its frontmatter. `scripts/skill-drift.py`
   compares those hashes with the vendored lock file, so a reference that changed upstream is reported until the skill
   is synced again.

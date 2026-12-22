@@ -54,11 +54,24 @@ The `okf-generate` skill has the full format rules. Load it for anything beyond 
    ## Consequences
    ```
 
-   Keep `status: draft` until the user has agreed to the decision, then remove the line. Use the real UTC time. Add
-   `verified` only when the user confirms the written record and tells you which `human:<id>` to use.
+   Every decision file states its `status` in the frontmatter. Never leave it out. The project uses five values
+   for a decision, after the usual ADR statuses:
+
+   | `status` | Meaning |
+   |---|---|
+   | `draft` | Proposed, not yet agreed by the user |
+   | `provisional` | Agreed, but not yet validated in working code |
+   | `adopted` | Agreed and in force |
+   | `divesting` | Still in force, but the project intends to move away; build nothing new on it |
+   | `deprecated` | No longer in force |
+
+   OKF itself defines only `draft`, `stable`, and `deprecated`. The other values are the project's, and a decision
+   does not use `stable`. Keep a decision at `draft` until the user has agreed to it. Only the user moves a
+   decision to another status; ask which one when it is not clear. Use the real UTC time. Add `verified` only when
+   the user confirms the written record and tells you which `human:<id>` to use.
 2. Add it to `knowledge/decisions/index.md`, and add an entry under today's date at the top of `knowledge/log.md`.
-   End the index line with the status in bold: `**Status: draft.**`, `**Status: adopted.**` (no `status` line in the
-   file), or `**Status: deprecated.**`. Update it whenever the file's status changes.
+   End the index line with the status in bold, such as `**Status: adopted.**`, the same word as the file's `status`.
+   Update it whenever the status changes. `scripts/check-decision-status.py` checks that they agree.
 3. Validate, and fix every error and warning:
 
    ```bash
@@ -72,13 +85,14 @@ In the body, link to other concepts with paths relative to the file. In frontmat
 Name the file for the area of work (`python-testing`, `timestamps`), not for the answer or its finality. The title can
 state the answer.
 
-A draft may be rewritten. Once a decision is adopted (the `status: draft` line is removed), its file is not edited
-again, apart from the status change below. To adjust or extend it, write a new dated record that links to the earlier
+A draft may be rewritten. Once a decision leaves `draft`, its file is not edited again, apart from a change of
+`status`. To adjust or extend it, write a new dated record that links to the earlier
 one under a "Builds on" heading and says what changed, so the trajectory can be followed from record to record. An
 adopted record does not link to a draft and does not describe passing state; that belongs in `knowledge/log.md`.
 
 To replace a decision outright, write a new one that links to the old one. Then set the old one to
-`status: deprecated` with `superseded_by: /decisions/<new-file>.md`, and keep its reasoning as written.
+`status: deprecated` with `superseded_by: /decisions/<new-file>.md`, and keep its reasoning
+as written.
 
 Do not run mdformat on `knowledge/`. It breaks footnote citations.
 
@@ -164,5 +178,6 @@ skills in `.claude/skills/` only through `/skill-sync-plan`, `/skill-sync-write`
 - Do not edit `.reference/skills.sh/`. Rerun `scripts/sync-reference-skills.sh` to change it.
 - Do not copy a reference skill into `.claude/skills/` by hand, and change a consolidated skill only through a sync
   run. The rules are in `.claude/skill-sync/consolidation-rules.md`; read them only when running a sync.
-- `okf-generate` and `okf-consume` are copied through verbatim, with only a `sources` block added to their
-  frontmatter. Do not edit them.
+- `okf-generate` and `okf-consume` are copied through from the reference and adapted to the project's local
+  requirements by one recorded patch (`.claude/skill-sync/patches/okf-local.patch`), with a `sources` block added
+  to their frontmatter. Do not edit them outside a sync run.
