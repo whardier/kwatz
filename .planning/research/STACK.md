@@ -10,15 +10,17 @@ come from Atlassian's OpenAPI files and the GitHub and Atlassian documentation b
 
 ## Short answer
 
-> **Decided after this research, 2026-12-22. These override the text below where they differ.**
->
-> - **MCP:** the MCP door is a thin implementation written in the project. No official `mcp` SDK, no FastAPI-MCP, no
->   other MCP framework (`knowledge/decisions/2026-12-22-mcp-server.md`). Ignore the `mcp` rows and the "MCP" section
->   below, and no `httpx2` enters the lockfile through it.
-> - **GitHub:** REST only, no GraphQL. Both a personal access token and a GitHub App are supported.
-> - **Git:** a working copy of every branch is kept, and commit records are written per branch with the code change.
-> - **Timestamps:** stored in UTC, with no original offset kept in normalized records.
-> - **Scope:** attachment bytes are ingested for Jira and Confluence.
+Decided after this research, on 2026-12-22. These override the text below where they differ:
+
+- **MCP:** the MCP door is a thin implementation written in the project. No official `mcp` SDK, no FastAPI-MCP, no
+  other MCP framework (`knowledge/decisions/2026-12-22-mcp-server.md`). Ignore the `mcp` rows and the "MCP" section
+  below, and no `httpx2` enters the lockfile through it.
+- **GitHub:** REST only, no GraphQL. Both a personal access token and a GitHub App are supported.
+- **Git:** a working copy of every branch is kept, and commit records are written per branch with the code change.
+- **Timestamps:** stored in UTC, with no original offset kept in normalized records.
+- **Scope:** attachment bytes are ingested for Jira and Confluence.
+
+The research's own short answer:
 
 - HTTP: `aiohttp`. Thin hand-written clients for all three upstreams. No upstream SDK.
 - JSON: `msgspec` only. Do not add `orjson`.

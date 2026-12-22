@@ -47,7 +47,11 @@ by permission, so a completeness claim names the identity, the scope, and the ti
 ## Technology Stack
 
 ## Short answer
-
+- **MCP:** the MCP door is a thin implementation written in the project. No official `mcp` SDK, no FastAPI-MCP, no
+- **GitHub:** REST only, no GraphQL. Both a personal access token and a GitHub App are supported.
+- **Git:** a working copy of every branch is kept, and commit records are written per branch with the code change.
+- **Timestamps:** stored in UTC, with no original offset kept in normalized records.
+- **Scope:** attachment bytes are ingested for Jira and Confluence.
 - HTTP: `aiohttp`. Thin hand-written clients for all three upstreams. No upstream SDK.
 - JSON: `msgspec` only. Do not add `orjson`.
 - Files: blocking I/O in a plain function, called once per batch with `asyncio.to_thread`. No file library.
