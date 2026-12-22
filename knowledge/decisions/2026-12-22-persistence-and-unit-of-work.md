@@ -2,7 +2,6 @@
 type: Decision
 title: Persistence. Separate models, repositories, and a unit of work
 description: Domain objects carry no storage annotations, storage models and mappers live in the persistence adapter, and a unit of work owns the transaction and exposes the repositories.
-status: draft
 tags: [python, architecture, persistence]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 ---
@@ -16,8 +15,8 @@ The project [follows hexagonal architecture](2026-12-22-hexagonal-architecture.m
 
 No store has been chosen. This record says how persistence is shaped whatever the store turns out to be.
 
-**This record is a draft.** The assistant wrote it from that reference. The user has not yet agreed to it item by
-item, and said the overall layout of the reference is not one to copy.
+The assistant wrote this record from that reference. The project owner said the overall layout of the reference is
+not one to copy, and adopted this record as written on 2026-12-22. The points it lists as open stay open.
 
 ## Decision
 
@@ -72,7 +71,7 @@ The subpackage names are not decided.
   open.
 - **One class as both domain object and table.** Not chosen: it puts storage annotations on entities.
 - **Committing in the request dependency.** The `python-fastapi` skill's session dependency commits when the request
-  ends. Under this record the use case commits. The two have not been reconciled with the user.
+  ends. Under this record the use case commits, and the skill has to change to match.
 - **Writing outputs as they are produced.** Not chosen: a failure half-way leaves a partial result published.
 
 ## Consequences

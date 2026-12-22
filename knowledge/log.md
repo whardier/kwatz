@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+* **Update**: The project owner adopted [persistence and the unit of work](decisions/2026-12-22-persistence-and-unit-of-work.md) as written. Every decision record is now adopted.
+* **Creation**: Recorded the [async testing](decisions/2026-12-22-python-async-testing.md) decision (pytest-asyncio in strict mode), which builds on the testing record, and added pytest-asyncio to the [version targets](standards/version-targets.md).
 * **Update**: The project owner adopted seven records: [hexagonal architecture](decisions/2026-12-22-hexagonal-architecture.md), [domain models and errors](decisions/2026-12-22-domain-models-and-errors.md), [application lifecycle and dependency injection](decisions/2026-12-22-application-lifecycle-and-dependency-injection.md), [dependencies and pinning](decisions/2026-12-22-dependencies-and-pinning.md), [code style and checks](decisions/2026-12-22-python-code-style-and-checks.md), [testing](decisions/2026-12-22-python-testing.md), and [integration control registrations](decisions/2026-12-22-integration-control-registrations.md). [Persistence and the unit of work](decisions/2026-12-22-persistence-and-unit-of-work.md) stays a draft.
 * **Update**: Added prek, import-linter, pytest-socket, typeguard, Hypothesis, and pytest-cov to the [version targets](standards/version-targets.md).
 * **Creation**: Started [integrations](integrations/index.md) for integration control registrations, and recorded the draft [decision](decisions/2026-12-22-integration-control-registrations.md) that defines them.

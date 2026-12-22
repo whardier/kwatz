@@ -13,7 +13,8 @@ These are the versions the project builds against. The
 approved prek, import-linter, and the four test plugins on 2026-12-22, in the
 [code style](../decisions/2026-12-22-python-code-style-and-checks.md),
 [architecture](../decisions/2026-12-22-hexagonal-architecture.md), and
-[testing](../decisions/2026-12-22-python-testing.md) records.
+[testing](../decisions/2026-12-22-python-testing.md) records, and pytest-asyncio the same day in the
+[async testing](../decisions/2026-12-22-python-async-testing.md) record.
 
 A major is the target. For a package below 1.0 the minor is the target, because breaking changes land in minors.
 
@@ -43,12 +44,13 @@ source was checked on that date.
 | typeguard | 4 | 4.7.0 | Runtime type checks during test runs. |
 | Hypothesis | 6 | 6.177.1 | Property tests. |
 | pytest-cov | 7 | 7.1.0 | Coverage reporting. |
+| pytest-asyncio | 1 | 1.5.0 | Runs async tests, in strict mode. |
 
 ## Not set
 
 No library has a target. That covers application libraries (for example Pydantic, httpx, FastAPI, SQLAlchemy,
 LangChain, OpenTelemetry, pydantic-settings, Whenever, a task queue, a database driver, a logging library) and any
-pytest plugin without a row above, including an async test plugin. The user's reason,
+pytest plugin without a row above. The user's reason,
 given on 2026-12-21: "we don't know what will be needed later."
 
 Until a library has a row here, a skill may teach it but states no version for it, and says to check the documentation
