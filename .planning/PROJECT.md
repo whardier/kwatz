@@ -18,6 +18,9 @@ harness that consumes what Kwatz holds. Ummon is not part of this project.
 Everything from the configured Jira projects, Confluence spaces, and GitHub repositories is held locally, complete
 and current, organized by time, so that a query's completeness can be proved instead of trusted.
 
+Completeness is relative to what the ingest credential can see and to when Kwatz last looked. Every source filters
+by permission, so a completeness claim names the identity, the scope, and the time of the sweep.
+
 ## Requirements
 
 ### Validated
@@ -105,8 +108,12 @@ since its last visit.
 
 **Best effort history.** Some history cannot be backfilled, only observed from the first ingest onward:
 
-- Git does not record when a commit arrived on a branch. Pull request metadata and the commit log of a pull request
-  branch recover some of it.
+- Git does not record when a commit arrived on a branch. GitHub does, in part: its repository activity endpoint
+  reports pushes, force pushes, and branch creation and deletion with times. Research on 2026-12-22 saw records
+  reaching back to March 2023 on old public repositories; how long they are kept is not documented. Pull request
+  metadata and the commit log of a pull request branch recover more.
+- Jira comment bodies have no history at the source, only the current text.
+- No source reports deletions completely. They are found by comparing a fresh inventory with what Kwatz holds.
 - A default branch can be recreated entirely. Kwatz may keep separate logs by base commit, or another strategy;
   replay has to account for it.
 - Jira is best effort: Kwatz tries to retain original times, and winds an element back when a later ingest shows an
@@ -116,8 +123,11 @@ Source times are not trusted for ordering on their own.
 
 **Time zones.** Values that need to be UTC are UTC. The project owner leans toward normalizing everything to UTC
 and dropping the named-time-zone requirement, with a configured time zone (for example America/Los_Angeles) used
-to interpret a source value that has an offset and no zone, and time zone handling treated as a value the system
-adds. This changes the recorded timestamp decision and needs its own record.
+where a source value does not say enough, and time zone handling treated as a value the system adds. Research on
+2026-12-22 found that a value stored in UTC already meets the recorded timestamp decision as written
+(`+00:00[UTC]`), that a value with an offset converts to an instant without any inference, and that the configured
+zone is needed only for a value with no offset at all. Whether the named-zone type is dropped as well is the
+project owner's call and is not settled.
 
 **Ingest path.** Whether an upstream library writes directly to persistence and the journal or hands its output to
 the server was open. Two writers on a flat-file store is a real problem, which points to the server handling that
@@ -166,7 +176,7 @@ here.
 | Ingest coordination in the core; one library per upstream | Stated by the project owner | — Pending |
 | The MCP door has its own controllers and limits, not derived from the HTTP routes | Not being DRY here is accepted; the doors share concepts, not code | — Pending |
 | aiohttp, not httpx | A more standardized interface; the politics around httpx | — Pending |
-| Normalize timestamps to UTC and drop the named-zone requirement | Sources give instants and bare offsets; a configured zone covers inference | — Pending |
+| Normalize stored timestamps to UTC; whether to drop the named-zone type is open | Sources give instants and bare offsets; a configured zone covers values with no offset | — Pending |
 | Storage packages and an HTTP server package join the layout | The layout draft names neither | — Pending |
 | Summaries and trajectory analysis are out, with no spike | Left to consumers until the store holds real data | — Pending |
 | Cloud only; Data Center adapters exist untested | Only Cloud can be supported | — Pending |
@@ -193,4 +203,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-22 after initialization*
+*Last updated: 2026-12-22 after project research*
