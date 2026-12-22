@@ -7,6 +7,108 @@ Newest run first. Each run records the reference roots it read, routing collisio
 each was resolved. On a re-run of the same date, refresh that date's section in place. New resolution rows take the
 next free R (routing) or C (contradiction) ID.
 
+## 2026-12-22 (third run: written and reviewed, done 2026-12-22)
+
+Plan: `tmp/2026-12-22b-skill-sync/plan.md`, status DONE (2026-12-22). A re-sync scoped by the user to the skills
+that document decisions: 4 skills in 2 batches. No reference changed upstream.
+
+### Summary
+
+- **Factored out:**
+  - The reference's ADR status values (Proposed, Accepted, Deprecated, Superseded, "Accepted (inferred)") as
+    anything an agent writes, from `documentation-and-adrs` and `arc42-documentation`.
+  - "Byte-for-byte" as the rule for the copied-through skills. It becomes "the reference plus one recorded patch".
+- **Updated:**
+  - `documentation-and-adrs`: the five decision statuses, the mapping from the usual ADR words, who moves a status,
+    what each status means for someone building on the decision, and Keep a Changelog 2.0.0.
+  - `arc42-documentation`: the Chapter 9 Status column carries the five values; a `provisional` or `divesting`
+    decision that carries a risk is named in Chapter 11.
+  - `okf-generate`: the validator accepts `provisional`, `adopted`, and `divesting`.
+  - `okf-consume`: the scan script and the status rules treat those three as current.
+  - The rules file and `scripts/skill-drift.py`: a copied-through skill is its reference plus the patch in
+    `.claude/skill-sync/patches/okf-local.patch`.
+- **Refreshed:** None.
+- **Gaps filled:** the five-status rule, which no reference supplies.
+- **Planned and not done:** nothing.
+
+### Run record
+
+- **Reference roots:** `.reference/skills.sh/.agents/skills/` (24 skills, unchanged) and
+  `.reference/local/.agents/skills/` (1 skill, unchanged).
+- **Standards:** the only version in scope, Keep a Changelog, was verified 2026-12-22 against keepachangelog.com:
+  the skill named 1.1.0 and 2.0.0 is published (`behind`). No other target was rechecked. No advisory source was
+  checked.
+- **Context7:** available as a plugin in the user's session; not needed, nothing in scope is a library.
+- **User decisions:**
+  - A decision's `status` takes five values, in one attribute, and the validator is adjusted through this run. See
+    `knowledge/decisions/2026-12-22-decision-status.md`.
+  - `provisional`, `adopted`, and `divesting` decisions drive skills. Same record.
+  - Keep a Changelog moves to 2.0.0. See `knowledge/standards/version-targets.md`.
+
+### Contradiction resolutions
+
+| ID  | Conflict | Resolution | Decided by |
+| --- | -------- | ---------- | ---------- |
+| C39 | The decision-writing skills know three statuses and the reference's ADR words; the decision status record sets five | The skills use the five and give the mapping from the ADR words | Project decision over reference |
+| C40 | `documentation-and-adrs` says an adopted record is not edited; `CLAUDE.md` says a record is not edited once it leaves `draft`, apart from its status | Follow `CLAUDE.md` | Project decision |
+| C41 | The rules say the OKF skills are copied through without a byte of difference; the user directed that the validator accept the five values | The rules allow one recorded patch, checked by `scripts/skill-drift.py` | User decision, 2026-12-22 |
+| C42 | `okf-consume` treats any status but `stable` and `draft` as not current; three of the project's values are in force | The patch makes them current | User decision, 2026-12-22 |
+
+### Batches written
+
+| Batch | Targets | Before -> after (characters) |
+| ----- | ------- | ---------------------------- |
+| 1 | `okf-generate`, `okf-consume`, `.claude/skill-sync/patches/okf-local.patch` (10 hunks in 5 files), the rules file, `scripts/skill-drift.py` | exempt from budgets |
+| 2 | `documentation-and-adrs`, `arc42-documentation` | 10,542 -> 11,989; 7,855 -> 8,108 |
+
+
+Checks after writing: `scripts/skill-drift.py` exits 0 and reports `EDITED` when a line is added to `validate.py`
+outside the patch; the validator on `knowledge/` reports 0 warnings under `--strict`, still warns W105 on an unknown
+status and W123 on `superseded_by` beside `status: adopted`; `scan.py` lists all 19 decisions as current.
+
+### Corrections
+
+| Skill | Change | Reason | Source |
+| ----- | ------ | ------ | ------ |
+| `okf-generate` | `validate.py` accepts `provisional`, `adopted`, `divesting`; status text names them | Decision status record | User decision 2026-12-22 |
+| `okf-consume` | `scan.py` and the status rules treat the three as current | Decision status record | User decision 2026-12-22 |
+| `documentation-and-adrs` | Five statuses, ADR word mapping, who moves a status; a record is not edited once it leaves `draft` | Decision status record, `CLAUDE.md` | C39, C40 |
+| `documentation-and-adrs` | Keep a Changelog 1.1.0 -> 2.0.0: preamble, `**Breaking:**` marker, comparison links, Fixed or Changed, CVE first, deprecate before removing | Target moved by the user | keepachangelog.com/en/2.0.0/, read 2026-12-22 |
+| `arc42-documentation` | Chapter 9 Status shows the five values; `provisional` and `divesting` risks go to Chapter 11 | Decision status record | C39 |
+
+No security fix. 5 corrections.
+
+### Review (2026-12-22)
+
+- **Integrity:** no name mismatch, dangling link, orphan reference, or unknown skill name. `scripts/skill-drift.py`
+  exits 0.
+- **Budgets:** nothing over the 12,000 ceiling. `documentation-and-adrs` is at 11,989, the largest `SKILL.md` under
+  a budget. 32 files are over the 6,000 target by the screen command, which counts bytes.
+- **Security and staleness:** no hit in the two rewritten skills. The Open Knowledge Format skills are exempt.
+- **Routing:** no description changed, so no new collision. Four targets were planned and four were written;
+  `skill-sync-write` gained one clause about the patch, as the rules change requires.
+- **Standards:** Keep a Changelog is 2.0.0 in the skill and in `knowledge/standards/version-targets.md`. The
+  skill's example preamble links Semantic Versioning 2.0.0, which is part of the format's own preamble and has no
+  row in the targets.
+- **Measure (characters):** descriptions 10,432 -> 10,432; `SKILL.md` 221,714 -> 223,960; references
+  152,204 -> 152,380. Estimated tokens: always-on 2,608 -> 2,608, activation 55,429 -> 55,990, on demand
+  38,051 -> 38,095. Activation grew because `documentation-and-adrs` gained the status rules and the 2.0.0 changelog
+  guidance (10,542 -> 11,989), `arc42-documentation` gained three lines, and the two Open Knowledge Format skills
+  gained the status text.
+- **Knowledge:** the validator reports 0 errors and 0 warnings under `--strict`.
+
+### Open items
+
+- `documentation-and-adrs` is at 11,989 characters, just under the 12,000 ceiling. The next addition needs a
+  `references/` file or a cut.
+- The user asked on 2026-12-22 that the OKF skills "adapt to our local requirements" and not be kept byte for byte.
+  `knowledge/decisions/2026-12-21-record-knowledge-in-okf.md` and
+  `knowledge/decisions/2026-12-21-consolidate-skills-from-references.md` were reworked to say so.
+- `python-code-style` owns the hook list and does not name the `decision-status` hook or `pretty-format-json`. It
+  waits for the commit hooks record to leave `draft`.
+- Three draft records are pending and change no skill: commit hooks, one uv workspace, project layout.
+- The open items of the second run, below, still stand.
+
 ## 2026-12-22 (second run: written and reviewed, done 2026-12-22)
 
 Plan: `tmp/2026-12-22-skill-sync/plan.md`, status DONE (2026-12-22). A re-sync: 16 existing skills changed and 1
