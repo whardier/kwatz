@@ -12,9 +12,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-#
-# Modified by the Kwatz project: this copy also accepts the decision statuses
-# provisional, adopted, and divesting. See knowledge/decisions/2026-12-22-decision-status.md.
 
 """Check an OKF v0.3 bundle for conformance and field shape.
 
@@ -51,7 +48,7 @@ except ImportError:
     print("validate.py needs PyYAML. Install it with: pip install pyyaml", file=sys.stderr)
     sys.exit(2)
 
-STATUSES = ("draft", "stable", "deprecated", "provisional", "adopted", "divesting")
+STATUSES = ("draft", "stable", "deprecated")
 DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ACTOR_RE = re.compile(r"^([^\s/:]+/\S+|[A-Za-z][A-Za-z0-9+.-]*:\S+)$")
@@ -382,7 +379,7 @@ class Checker:
     def check_lifecycle(self, path: Path, meta: dict) -> None:
         status = meta.get("status")
         if not blank(status) and status not in STATUSES:
-            self.warn(path, 1, "W105", f"status is draft, stable, deprecated, or a project decision status (provisional, adopted, divesting); consumers treat {status!r} as not current (section 5.4)")
+            self.warn(path, 1, "W105", f"status is draft, stable, or deprecated; consumers treat {status!r} as not current (section 5.4)")
         superseded_by = meta.get("superseded_by")
         if blank(superseded_by):
             return

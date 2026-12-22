@@ -65,7 +65,6 @@ Do these checks for each concept that you use.
 2. **Status.** A missing `status` means `stable`.
    - If the status is `draft`, say that the concept is a draft.
    - If the status is `deprecated`, do not present the concept as current. Follow `superseded_by` to the replacement. If `superseded_by` is absent, look for the replacement in the links and the body. Say that you did this.
-   - Project addition (Kwatz, not OKF v0.3): a Decision's status may be `provisional`, `adopted`, or `divesting`. All three are current. Say that a `provisional` decision is agreed but not yet validated in working code, and that a `divesting` decision is in force but the project is moving away from it.
    - If the status is any other value, the concept is not current. Show the raw value.
 3. **Freshness.** The concept is stale when the current time is at or after `stale_after`. A date without a time means the start of that day in UTC. Say when the concept became stale. If `stale_after` does not parse, treat the concept as stale and say that the value is malformed. Stale means "check again", not "false".
 4. **Sources.** Use the credibility signals of the sources to weigh claims that disagree. They are facts, not scores:
@@ -77,7 +76,7 @@ Do these checks for each concept that you use.
 
 If two concepts disagree, prefer them in this order. The first difference decides.
 
-1. A current concept: its status is `stable` or `draft`, or for a Decision `provisional`, `adopted`, or `divesting`.
+1. A current concept: its status is `stable` or `draft`.
 2. A higher trust tier: human-reviewed, then machine-confirmed, then unverified.
 3. A concept that is not stale.
 4. The later `generated.at`.

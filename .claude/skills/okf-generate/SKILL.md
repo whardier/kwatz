@@ -73,7 +73,7 @@ To answer questions from a bundle, use the `okf-consume` skill.
 4. Cite a specific claim with a footnote, for example `Revenue excludes tax.[^rev-policy]`. Define it as `[^rev-policy]: Revenue recognition policy`. The label must equal a `sources[].id`. Do not use numbered labels such as `[^1]`.
 5. Set `generated: { by: "<your actor>", at: "<current UTC time>" }` on each concept that you create or change in meaning. If your change only fixes format, whitespace, or links, keep the existing `generated` value.
 6. Write actors as `<producer>/<version>` or `<scheme>:<id>`, with the schemes `human:`, `team:`, and `process:`. Only `human:` gives the human-reviewed trust tier.
-7. For normal content, omit `status`. A missing `status` means `stable`. Project addition (Kwatz, not OKF v0.3): a Decision always states `status`, as `draft`, `provisional`, `adopted`, `divesting`, or `deprecated`; `CLAUDE.md` gives the meaning of each.
+7. For normal content, omit `status`. A missing `status` means `stable`.
 8. If the content is incomplete or needs review by its owner, set `status: draft`.
 9. If a concept is retired, keep the file with its definition and `verified` history, and set `status: deprecated`. If a replacement exists, set `superseded_by` to its path, and state the reason in the body.
 10. To move or rename a concept, keep its `generated` and `verified` values, because a move does not change its meaning. Keep a short deprecated concept at the old path with `superseded_by` set to the new path.

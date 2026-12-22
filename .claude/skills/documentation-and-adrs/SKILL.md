@@ -45,15 +45,16 @@ Content rules:
   advantages, its drawbacks, and the reason it was rejected.
 - Consequences list what the decision costs as well as what it gains. Refer to architecture risks by ID (`R-001`).
 - Never invent rationale, alternatives, or approval. Write "unknown" when the reason is unknown.
-- Every record states `status`, never omitted and never `stable`: `draft` (ADR "Proposed"), `provisional` (agreed,
-  not yet validated in code), `adopted`, `divesting` (in force, moving away), or `deprecated` (also "Superseded",
-  with `superseded_by`). The middle three are ADR "Accepted". The index line ends `**Status: <status>.**`.
-- Only the user moves a status. A record starts at `draft`; on agreement, ask: `provisional` or `adopted`?
+- Every record states `x-adr-status`: `draft` (ADR "Proposed"), `provisional` (agreed, not validated in code),
+  `adopted`, `divesting` (in force, moving away), or `deprecated` ("Superseded", with `superseded_by`). The middle
+  three are ADR "Accepted" and omit OKF `status`; the other two repeat it. Any other `x-adr-*` key must
+  be in `knowledge/standards/frontmatter-attributes.md`.
+- Only the user moves it. A record starts at `draft`; on agreement, ask: `provisional` or `adopted`?
 - Before building on a decision: a `draft` is not authority, a `divesting` one takes nothing new, and a
-  `deprecated` one is followed to its replacement.
-- A record is not edited once it leaves `draft`, apart from its status. To adjust or extend it, write a new dated
-  record that links back under a "Builds on" heading. To replace it, write a new one and set the old one to
-  `deprecated`. `CLAUDE.md` has both procedures.
+  `deprecated` one leads to its replacement.
+- A record is not edited once it leaves `draft`, apart from its ADR status. To adjust or extend it, write a new
+  dated record with a "Builds on" link. To replace it, write a new one and set the old one to `deprecated`.
+  See `CLAUDE.md`.
 - Name the file for the area of work (`python-testing`), not for the answer.
 
 An interface that something outside its owner depends on also needs an integration control registration in

@@ -55,7 +55,7 @@ A consumer derives the trust tier from the current events only. An event is curr
 
 | Field | Status | Value |
 |---|---|---|
-| `status` | Optional | `draft`, `stable`, or `deprecated`. A missing value means `stable`. Any other value means that the concept is not current. Project addition (Kwatz, not OKF v0.3): a Decision uses `draft`, `provisional`, `adopted`, `divesting`, or `deprecated`; `provisional`, `adopted`, and `divesting` are current. |
+| `status` | Optional | `draft`, `stable`, or `deprecated`. A missing value means `stable`. Any other value means that the concept is not current. |
 | `superseded_by` | Optional | The path of the concept that replaces this one. It has a meaning only with `status: deprecated`. |
 | `stale_after` | Optional | A timestamp. The concept is stale when the current time is at or after it. A value that does not parse counts as stale. |
 
