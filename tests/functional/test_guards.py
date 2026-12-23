@@ -86,6 +86,20 @@ def test_a_planted_setting_is_removed(reader: str, variable: str) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+# A variable that appears after pytest_configure is for the autouse fixture to remove. A scope wider than a test's makes
+# pytest set this one first.
+@pytest.fixture(scope="class")
+def planted_during_the_run() -> Iterator[None]:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("KWATZ_PLANTED_LATE", "1")
+        yield
+
+
+@pytest.mark.usefixtures("planted_during_the_run")
+def test_a_setting_made_during_the_run_is_removed() -> None:
+    assert ambient_settings() == []
+
+
 # pytest-socket warns before it raises, and `filterwarnings = ["error"]` turns the warning into the exception seen here.
 # 192.0.2.1 is reserved for documentation, and the timeout keeps this from hanging when the guard is gone.
 def test_network_is_blocked() -> None:
