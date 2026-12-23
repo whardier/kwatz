@@ -13,8 +13,8 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T19:39:18Z" }
 
 ## Replaces
 
-[Decision status. One status with five values](2026-12-22-decision-status.md), agreed earlier the same day. That
-record put the five values into OKF's own `status` field. This one keeps the five values and their meanings and
+An earlier record of the same day, "Decision status. One status with five values", which has since been removed.
+That record put the five values into OKF's own `status` field. This one keeps the five values and their meanings and
 moves them to an attribute of the project's own.
 
 [Record knowledge in OKF](2026-12-21-record-knowledge-in-okf.md) still says a record is a draft until the project

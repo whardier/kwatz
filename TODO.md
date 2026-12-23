@@ -1,7 +1,8 @@
 # TODO
 
-Work that is planned and not yet done. Remove an item when it is finished; the decision record or the commit is the
-lasting account. An item that is a tool choice gets a decision record when it is done.
+Work that is planned and not yet done, open questions, and risks nobody has accepted yet. Remove an item when it is
+finished or settled; `DEVELOPMENT.md` or the commit is the lasting account. A decision record is written only for an
+architectural decision, as `CLAUDE.md` describes.
 
 ## Soon
 
@@ -10,8 +11,20 @@ lasting account. An item that is a tool choice gets a decision record when it is
   [lifecycle record](knowledge/decisions/2026-12-22-application-lifecycle-and-dependency-injection.md) says the
   lifespan builds them. Settle which is right: either a new record that builds on the lifecycle one, or a change to
   the skill in a sync run.
+- **Review the decision records that restate a refined skill.** Ten adopted records cover ground that a skill in
+  `.claude/skills/` also teaches: hexagonal architecture, domain models and errors, application lifecycle,
+  persistence and unit of work, code style and checks, testing, async testing, timestamps, dependencies and pinning,
+  and the toolchain targets. The project owner decides which stay as enforced decisions and which are left to the
+  skill alone. Six of them were adopted in one message.
+- **Risks nobody has accepted.** A commit checks Python files that Git does not track yet, and Ruff can rewrite such a
+  file. An aborted merge leaves the environment as the merge set it, so later checks can pass wrongly. The limits of
+  the test network guard are the pending fifth test of the Phase 1 UAT.
 
 ## At the next skill sync
+
+- **Bring the sync rules in line with `CLAUDE.md`.** `.claude/skill-sync/consolidation-rules.md` still sends a
+  convention that a sync settles into a decision record, and treats the decision records as the source of every
+  convention. Conventions now live in the skills, and a decision record is written only when the project owner asks.
 
 - **Use aiohttp in the Python skills.** Kwatz's own code uses aiohttp for outbound HTTP. Nine skills assume httpx in
   their text or examples, among them `python-resilience`,

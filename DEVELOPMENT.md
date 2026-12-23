@@ -16,6 +16,17 @@ claude plugin install context7@claude-plugins-official --scope project
 
 Until then the plugin does not load, and `/plugin` lists it under Errors as not installed here.
 
+GSD agents can call only the tools their `tools` lists name, so `agent_tools."*"` in `.planning/config.json` grants the
+Context7 tools to all of them. The GSD installer writes the grant into the agent files, and a change to `agent_tools`
+takes effect only when it runs again:
+
+```bash
+npx -y @opengsd/gsd-core@1.25.0 --claude --local --relative-includes
+```
+
+Keep `--relative-includes`. Without it the installer writes absolute paths from your home directory into the installed
+files. Do not edit the agent files by hand: GSD owns them.
+
 If you already have Context7 from Anthropic's directory, the install is refused, because one plugin cannot come
 from two sources. Add `--replace` to switch the source:
 
@@ -44,6 +55,12 @@ Set up a clone as the [README](README.md#contributing) describes.
 
 To let Ruff fix what it can, run `uv run ruff check --fix .` and `uv run ruff format .`.
 
+Tests keep the checks complete. `tests/functional/test_hooks.py` compares the checks of `uv run poe check` with the
+commit hooks, both ways, so a check dropped from either side fails. A hook counts only when it holds no setting but
+those the test lists, so a harmless new setting, such as a `description`, has to be added to that list.
+`tests/functional/test_workspace.py` requires every package in the root settings' lists. Neither test can see `SKIP`
+or `PYTEST_ADDOPTS` set in the shell, `--no-verify`, a clone without hooks, or a check taken out of both lists.
+
 ### Line length
 
 Lines break at 120 columns in every file the project works on directly: code, comments, docstrings, configuration, and
@@ -64,6 +81,12 @@ Markdown prose.
 
 `git commit` runs the same checks, with Ruff fixing and reformatting as it goes. When Ruff changes a tracked file, the
 commit stops: add the change and commit again.
+
+It also runs prek's built-in file checks: large files, merge conflict markers, private keys, JSON, TOML, and YAML
+syntax, the executable bit, the final newline, and trailing whitespace. Project-owned JSON is rewritten with sorted
+keys and two-space indentation, so a diff shows only what changed. Every hook is a built-in, a script in this
+repository, or a tool from `uv.lock`, so nothing is fetched. The hooks that rewrite files skip what the repository does
+not own; `prek.toml` lists those paths and says why.
 
 The checks read the whole tree, not only the files in the commit, because a change to `pyproject.toml` alone can break
 a rule in a file the commit does not touch. So a commit also checks Python files that Git does not track yet, and Ruff
@@ -184,6 +207,10 @@ SHA-256 commit IDs.
 A package with no tag yet is versioned `0.1.devN`, which is outside `~=0.1`. The workspace does not mind, but a built
 package installs outside it only when the Kwatz packages it needs have version tags.
 
+Each package's `pyproject.toml` sets `tag-pattern` and a `git describe` command that match only its own tags, and needs
+`setuptools-scm~=10.0` to build. `tag-pattern` gives a deprecation warning and may go in a later setuptools-scm major.
+There is no `fallback-version`, because it would hide a broken checkout.
+
 ### A failing test first
 
 A commit that holds only a failing test is made with:
@@ -297,6 +324,13 @@ with YAML frontmatter, tracked in Git, read and written directly with no server.
 
 ### Decisions
 
+- **Records are few.** A decision record is for an architectural decision the project owner made or confirmed:
+  structure, a public interface, a storage or data format, scope, or an accepted risk to security or data. Tool
+  settings, workflow rules, and how a check is built belong in this guide and in comments beside the settings. Planned
+  work and open risks belong in [TODO.md](TODO.md). What a refined skill teaches stays in the skill.
+- **Context is refined in place.** This guide, `CLAUDE.md`, and `TODO.md` are edited where they already cover a
+  subject. Nothing is appended as a dated note.
+- **Agents ask before recording.** An agent proposes a decision record and writes it when the project owner agrees.
 - **Check before deciding.** Start at `knowledge/decisions/index.md`. Every line ends with the record's ADR status.
 - **A decision file is named by date and area of work,** such as `2026-12-22-python-testing.md`. The name does not
   state the answer, so it still fits when the answer grows. A decision not to use, build, or do something is the
@@ -333,6 +367,9 @@ Do not run mdformat on `knowledge/`. It breaks footnote citations.
 
 ### How the two fit together
 
-The knowledge base is the input to skill refinement, not the other way round. A decision is adopted, and the next
-sync run rewrites the skills that touch it. A skill never states a version or a convention that the knowledge base
-does not hold. A draft decision changes no skill.
+A refined skill is the project's guidance for its area, and it does not need a decision record behind it. A skill
+never states a version that the version targets do not hold.
+
+A decision record on a subject a skill covers exists only where the project owner wanted that rule fixed and enforced.
+Such a record is an input to skill refinement: once it is adopted, the next sync run rewrites the skills that touch it.
+A draft decision changes no skill.

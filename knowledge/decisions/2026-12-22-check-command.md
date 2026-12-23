@@ -15,7 +15,7 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 
 - [Code style and checks](2026-12-22-python-code-style-and-checks.md) makes prek the hook runner. It left open
   where `ty check` runs and called for a setup script.
-- [Commit hooks](2026-12-22-commit-hooks.md) holds the file checks already in `prek.toml`.
+- `prek.toml` already holds the file checks; the guide describes them under Commit hooks in `DEVELOPMENT.md`.
 
 ## Context
 

@@ -13,7 +13,7 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T07:29:40Z" }
 
 ## Builds on
 
-- [Commit hooks](2026-12-22-commit-hooks.md) puts `prek.toml` in place and installs the hook once per clone.
+- `prek.toml` is in place and each clone installs the hook once; see Commit hooks in `DEVELOPMENT.md`.
 - [Check command](2026-12-22-check-command.md) puts the type check and the tests on every commit.
 
 ## Context
@@ -37,7 +37,7 @@ nothing reported. Work reaches `main` through merges in this repository. The pha
 - A merge that changes a `pyproject.toml` or `uv.lock` first runs `uv sync --locked --offline`, in the `uv-sync` hook
   before the checks. The checks use `uv run --no-sync`, so without it a branch that adds a dependency could not be
   merged. `--locked` takes what the merged `uv.lock` names, and `--offline` takes it from uv's cache, so the
-  [commit hooks](2026-12-22-commit-hooks.md) rule that nothing is fetched holds.
+  rule in `prek.toml` that nothing is fetched holds.
 - A test requires both: each check needs a hook that is eligible at both stages and runs the task's whole command, and
   both hook types have to be installed.
 

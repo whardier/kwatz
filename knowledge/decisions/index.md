@@ -37,11 +37,6 @@
   network. **ADR status: adopted.**
 * [Async tests. pytest-asyncio in strict mode](2026-12-22-python-async-testing.md) - Async tests run under
   pytest-asyncio in strict mode, which settles the plugin the testing record left open. **ADR status: adopted.**
-* [Commit hooks. prek built-ins and sorted JSON](2026-12-22-commit-hooks.md) - prek.toml runs prek's built-in file
-  checks on every commit and rewrites project-owned JSON with sorted keys, so a diff shows only what changed. **ADR
-  status: adopted.**
-* [Decision status. One status with five values](2026-12-22-decision-status.md) - Replaced by the ADR status record.
-  Every decision record stated one of five values in the OKF status field. **ADR status: deprecated.**
 * [ADR status. An x-adr-status attribute beside the OKF status](2026-12-22-adr-status.md) - Every decision record states
   its ADR status in x-adr-status as draft, provisional, adopted, divesting, or deprecated, and its status keeps to the
   values OKF defines. **ADR status: adopted.**
@@ -88,27 +83,9 @@
 * [Check command. poethepoet tasks, with types and tests on every commit](2026-12-22-check-command.md) - poethepoet
   provides `uv run poe check` and `uv run poe setup`, and every commit runs lint, format, import contracts, the type
   check, and the tests. **ADR status: adopted.**
-* [Undeclared imports. deptry runs once per package](2026-12-23-undeclared-imports.md) - deptry, run from a test once
-  for each package, catches a package importing a Kwatz package it does not declare. **ADR status: provisional.**
-* [CLI dependencies. kwatz-cli may depend on kwatz-core](2026-12-23-cli-dependencies.md) - kwatz-cli may depend on
-  kwatz-core, and declares it when it imports it. **ADR status: provisional.**
-* [Dependencies between Kwatz packages use ~= ranges](2026-12-23-workspace-dependency-ranges.md) - A dependency of one
-  Kwatz package on another is written with a compatible-release range, although uv does not check it in the workspace.
-  **ADR status: provisional.**
-* [Failing-test commits skip the test and type hooks](2026-12-23-failing-test-commits.md) - A commit that adds a failing
-  test uses SKIP=pytest,ty, and every other hook still runs. **ADR status: provisional.**
-* [Package rules as import-linter layers and narrow contracts](2026-12-23-import-contracts.md) - One layers contract
-  across the packages, plus contracts for the CLI, the core layers, and the core's libraries. **ADR status: draft.**
-* [Package versions from per-package Git tags](2026-12-23-package-versions.md) - Each package reads its version from
-  <package>/v tags through tag-pattern and a matching git describe command. **ADR status: draft.**
 * [Commit hooks on merges. Every check runs before a merge commit](2026-12-23-commit-hooks.md) - prek installs a
   pre-merge-commit hook beside the pre-commit hook, so a merge without conflicts runs every check of `uv run poe check`
   before the merge commit is made. **ADR status: adopted.**
-* [Keeping the checks complete](2026-12-23-guardrail-self-checks.md) - Tests require every check to have a commit hook
-  and every package to be listed, and the commit hooks check the whole tree. **ADR status: draft.**
 * [Python testing in the workspace. Test paths and the reach of the network guard](2026-12-23-python-testing.md) -
   pytest collects packages/ and tests/, and guards for the whole run remove KWATZ_ variables and refuse outside hosts,
   which is still less than the testing record says. **ADR status: draft.**
-* [Context7 for every GSD agent, granted through agent_tools](2026-12-23-agent-documentation-access.md) - The GSD config
-  grants the Context7 tools to every GSD agent, so the installer writes them into the agent files and no file is edited
-  by hand. **ADR status: adopted.**

@@ -18,17 +18,44 @@ uv run --no-project --with pyyaml .claude/skills/okf-consume/scripts/scan.py kno
 
 Follow what is recorded. If you think a decision is wrong, say so instead of quietly working around it.
 
-### When to record
+### Where context goes
 
-Record a decision when someone later would ask "why is it like this?":
+Decision records are few. Most of what is learned or settled while working goes into context that is refined in place:
 
-- choosing a dependency, framework, protocol, storage or data format
-- setting or changing architecture, a public interface, or a project-wide convention
-- rejecting a reasonable alternative, or accepting a known risk or limitation
-- changing or reversing something already recorded
+| What it is | Where it goes |
+|---|---|
+| A rule every agent follows in every session | `CLAUDE.md` |
+| How to work on the code: tools, settings, commands, workflow, known limits | `DEVELOPMENT.md`, and a comment beside the setting |
+| Planned work, an open question, a risk nobody has accepted yet | `TODO.md` |
+| How to write code in an area that a skill covers | the skill, changed only through a skill sync |
+| The working record of a phase | `.planning/` |
+| An architectural decision of the project owner | `knowledge/decisions/` |
 
-Skip routine implementation details, task status, and anything the code already makes obvious. Never invent rationale,
-alternatives, or approval. If the reason is unknown, write that it is unknown.
+Refine these files instead of adding to them. Edit the section that already covers the subject, replace what is no
+longer true, and remove a `TODO.md` item when it is done. Do not append dated notes. Change `CLAUDE.md` only when the
+project owner asks; otherwise propose the change.
+
+### When a decision record is warranted
+
+Only for an architectural decision that the project owner made or confirmed:
+
+- the structure of the system, and the boundaries between its packages
+- a public interface, a storage or data format, or a protocol
+- the scope of the project, including what it will not use, build, or do
+- an accepted risk to security or data
+
+These are not decision records:
+
+- a tool setting, a lint or test rule, a hook, or how a check is built
+- a workflow rule, such as how a commit or a merge is made
+- a deviation from a plan, or a limit found while building
+- anything a refined skill already teaches (see [Skills](#skills))
+
+Do not write a decision record on your own initiative. When you think one is warranted, say so and ask. Write it when
+the project owner agrees, or when they state the decision themselves. Before proposing a new record, check whether the
+subject belongs in one of the files above instead.
+
+Never invent rationale, alternatives, or approval. If the reason is unknown, write that it is unknown.
 
 ### How to record
 
@@ -117,24 +144,27 @@ Do not run mdformat on `knowledge/`. It breaks footnote citations.
 
 ### Subagents
 
-- If you can write files, create the decision file. If other agents may be running in parallel, leave `index.md` and
-  `log.md` to the orchestrator to avoid merge conflicts, and list the new file in your final report.
-- If you cannot write files, or your instructions restrict what you may write, put the decision under a
-  "Decisions to record" heading in your final report.
-- The orchestrator records reported decisions and updates `index.md` and `log.md` before finishing the step.
+- A subagent does not create a decision record. It puts what it thinks is an architectural decision under a
+  "Decisions to consider" heading in its final report, with who made it and where.
+- It updates `DEVELOPMENT.md`, `TODO.md`, or a comment beside a setting when that is within what it may write.
+  Otherwise it lists the change under "Context to update" in its final report.
+- The orchestrator applies the reported context updates, and raises the decisions to consider with the project owner
+  before the step ends.
 
 ### GSD
 
-`.planning/` stays GSD's working record, in GSD's own formats. Copy decisions that outlive the phase into the bundle,
-and name the `.planning/` file they came from in the Context section:
+`.planning/` stays GSD's working record, in GSD's own formats. What outlives a phase goes to the place the table in
+[Where context goes](#where-context-goes) names, which is rarely a decision record:
 
-| Step | Decisions to look for |
-|---|---|
-| new project, new milestone | Key Decisions in `PROJECT.md` |
-| discuss phase | the `<decisions>` section of the phase `CONTEXT.md` |
-| research, plan phase | technology choices and rejected options |
-| execute phase | deviations from the plan, and decisions listed in `SUMMARY.md` |
-| verify, complete milestone | accepted gaps and risks, and decisions that turned out wrong |
+| Step | What outlives it | Where it goes |
+|---|---|---|
+| new project, new milestone | Key Decisions in `PROJECT.md` that the owner stated about architecture or scope | ask, then a decision record |
+| discuss phase | the owner's answers in the phase `CONTEXT.md` | `DEVELOPMENT.md`; a decision record only for architecture, after asking |
+| research, plan phase | tool choices, settings, and rejected options | `DEVELOPMENT.md` and comments beside the settings |
+| execute phase | deviations from the plan, and how things were built | `DEVELOPMENT.md` |
+| verify, complete milestone | open gaps and risks | `TODO.md` until the owner accepts or closes them |
+
+A decision record that comes from GSD names the `.planning/` file it came from in its Derivation paragraph.
 
 ### ADRs and arc42
 
@@ -238,6 +268,10 @@ skills in `.claude/skills/` only through `/skill-sync-plan`, `/skill-sync-write`
 - Do not edit `.reference/skills.sh/`. Rerun `scripts/sync-reference-skills.sh` to change it.
 - Do not copy a reference skill into `.claude/skills/` by hand, and change a consolidated skill only through a sync
   run. The rules are in `.claude/skill-sync/consolidation-rules.md`; read them only when running a sync.
+- A refined skill in `.claude/skills/` is the project's guidance for its area. Do not restate it in a decision record,
+  in `DEVELOPMENT.md`, or here. Point to the skill instead.
+- A decision record on a subject a skill covers is written only when the project owner asks for that rule to be fixed
+  and enforced. The skill then follows the record at the next sync.
 - `okf-generate` and `okf-consume` are copied through from the reference and match it today, with a `sources` block
   added to their frontmatter. A local requirement, if one arises, goes into a recorded patch under
   `.claude/skill-sync/patches/`. Do not edit them outside a sync run.

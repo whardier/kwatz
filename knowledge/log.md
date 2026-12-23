@@ -2,6 +2,11 @@
 
 ## 2026-12-23
 
+* **Update**: At the project owner's direction, removed ten records that held tool settings and workflow rules, not
+  decisions about the system: failing-test commits, ranges between Kwatz packages, CLI dependencies, undeclared
+  imports, package versions, import contracts, guardrail self-checks, Context7 for GSD agents, the first commit hooks
+  record, and the deprecated five-valued status record. What they said is in `DEVELOPMENT.md` and in comments beside
+  the settings. Three adopted records that linked to them had those links reworded.
 * **Update**: At the project owner's direction, every decision record now opens its Context with a Derivation paragraph:
   where the decision came from, how it was reached, and its sources. The paragraphs were written from the Claude Code
   session transcripts and the planning files. The decisions themselves are unchanged.
@@ -21,7 +26,7 @@
   [container testing](decisions/2026-12-22-no-arm64-testing.md), [check command](decisions/2026-12-22-check-command.md),
   [project layout](decisions/2026-12-22-project-layout.md),
   [timestamps in storage](decisions/2026-12-22-timestamps-utc.md), [workspace](decisions/2026-12-22-uv-workspace.md),
-  [Context7 for every GSD agent](decisions/2026-12-23-agent-documentation-access.md),
+  Context7 for every GSD agent (since removed),
   [commit hooks on merges](decisions/2026-12-23-commit-hooks.md). Provisional:
   [security posture](decisions/2026-12-22-no-authentication.md). The other drafts stay drafts for now.
 * **Update**: The project owner accepted the risk in the draft
@@ -30,24 +35,24 @@
 * **Update**: Extended the draft [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): what Ruff rewrites
   outside a refused merge stays after the abort, as a residual risk, and a Ruff that only reports on merges as an
   alternative. The project owner has not been asked and has not accepted the risk.
-* **Update**: Extended the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): the
+* **Update**: Extended the draft keeping the checks complete (since removed): the
   parity test now compares the checks of `uv run poe check` and the commit hooks both ways, so a check dropped from the
   command fails a test, and a check taken out of both lists still goes unnoticed. The project owner has not been asked.
 * **Update**: Extended the draft [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): how to abort a merge
   after Ruff rewrote a file, the packages that an aborted merge leaves installed, as a residual risk, and `git am` among
   the commands that run no check. The project owner has not been asked and has not accepted the risk.
-* **Update**: Extended the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): a commit
+* **Update**: Extended the draft keeping the checks complete (since removed): a commit
   hook now counts only when it holds no setting but those the parity test lists, and setup has to run `prek install`.
   The project owner has not been asked.
-* **Creation**: Drafted [Context7 for every GSD agent](decisions/2026-12-23-agent-documentation-access.md): the GSD
+* **Creation**: Drafted Context7 for every GSD agent (since removed): the GSD
   config now grants the Context7 tools to all agents. The project owner agreed to the change and has not reviewed the
   record.
 * **Update**: Rewrote two drafts after the gap fixes of roadmap Phase 1:
   [Python testing in the workspace](decisions/2026-12-23-python-testing.md) now describes guards for the whole run and
-  what they still do not stop, and [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md) follows.
+  what they still do not stop, and keeping the checks complete (since removed) follows.
   The project owner has not been asked and has accepted none of the limits.
 * **Update**: Rewrote one sentence of the draft
-  [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): the parity test requires each check on
+  keeping the checks complete (since removed): the parity test requires each check on
   commits and on merges, and compares whole commands.
 * **Creation**: Drafted [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): every check of
   `uv run poe check` now runs before a merge commit as well. The project owner has not been asked.
@@ -55,9 +60,9 @@
   network guard that stops `socket.connect` only, which is less than the
   [testing](decisions/2026-12-22-python-testing.md) record says. The project owner has not been asked.
 * **Update**: At the end of roadmap Phase 1, rewrote three drafts to match the finished code:
-  [package rules](decisions/2026-12-23-import-contracts.md),
-  [package versions](decisions/2026-12-23-package-versions.md), and
-  [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md).
+  package rules (since removed),
+  package versions (since removed), and
+  keeping the checks complete (since removed).
 * **Update**: Added poethepoet, setuptools-scm, and deptry to the [version targets](standards/version-targets.md). The
   project owner approved them among the fifteen direct packages at the Phase 1 dependency checkpoint.
 * **Open**: Not yet accepted by the project owner: the commit hooks check, and Ruff can rewrite, Python files that Git
@@ -68,21 +73,21 @@
 * **Update**: A plain `uv sync` reaches every member of the virtual root with uv 0.14.0, which the
   [workspace](decisions/2026-12-22-uv-workspace.md) record left open.
 * **Creation**: While roadmap Phase 1 was planned, recorded the project owner's answers as provisional:
-  [Undeclared imports. deptry runs once per package](decisions/2026-12-23-undeclared-imports.md),
-  [CLI dependencies. kwatz-cli may depend on kwatz-core](decisions/2026-12-23-cli-dependencies.md),
-  [Dependencies between Kwatz packages use ~= ranges](decisions/2026-12-23-workspace-dependency-ranges.md),
-  [Failing-test commits skip the test and type hooks](decisions/2026-12-23-failing-test-commits.md).
+  Undeclared imports. deptry runs once per package (since removed),
+  CLI dependencies. kwatz-cli may depend on kwatz-core (since removed),
+  Dependencies between Kwatz packages use ~= ranges (since removed),
+  Failing-test commits skip the test and type hooks (since removed).
 * **Creation**: Drafted the choices the owner has not been asked about: Enforcing the httpx ban with Ruff and an import
   contract (since deleted),
-  [Package rules as import-linter layers and narrow contracts](decisions/2026-12-23-import-contracts.md),
-  [Package versions from per-package Git tags](decisions/2026-12-23-package-versions.md), Ruff does not format Markdown
-  (since deleted), [Tests that keep the checks complete](decisions/2026-12-23-guardrail-self-checks.md).
+  Package rules as import-linter layers and narrow contracts (since removed),
+  Package versions from per-package Git tags (since removed), Ruff does not format Markdown
+  (since deleted), Tests that keep the checks complete (since removed).
 
 ## 2026-12-22
 
 * **Update**: While discussing roadmap Phase 1, the project owner settled the open points and moved
   [workspace](decisions/2026-12-22-uv-workspace.md) and [project layout](decisions/2026-12-22-project-layout.md) to
-  provisional, both rewritten first, and [commit hooks](decisions/2026-12-22-commit-hooks.md),
+  provisional, both rewritten first, and commit hooks (since removed),
   [HTTP client](decisions/2026-12-22-preferred-http-client.md), and
   [binary assets](decisions/2026-12-22-binary-assets.md) to adopted. Nine Python skills still assume httpx (`TODO.md`),
   and the Python hooks are not yet in `prek.toml`.
@@ -104,7 +109,7 @@
   needs.
 * **Update**: Replaced the five-valued `status` with an `x-adr-status` attribute, at the project owner's direction: the
   [ADR status](decisions/2026-12-22-adr-status.md) record supersedes the
-  [five-valued status](decisions/2026-12-22-decision-status.md) record. Every decision now states `x-adr-status`,
+  five-valued status (since removed) record. Every decision now states `x-adr-status`,
   `status` keeps to OKF's own values, and the OKF skill copies match their reference again with the patch removed. The
   new [frontmatter attributes](standards/frontmatter-attributes.md) standard reserves the `x-adr-*` and `x-arc42-*`
   namespaces and lists what is registered.
@@ -116,7 +121,7 @@
   `CHANGELOG.md`, moved from 1.1.0 by the project owner during the third skill sync plan.
 * **Update**: Every decision record now states its `status` in the frontmatter as one of five values (draft,
   provisional, adopted, divesting, deprecated), at the project owner's direction. The fifteen agreed records were marked
-  adopted, and the [decision status](decisions/2026-12-22-decision-status.md) record explains the rule. The OKF
+  adopted, and the decision status (since removed) record explains the rule. The OKF
   validator warns about the added values until it is adjusted through a skill sync.
 * **Creation**: Drafted two decisions stated by the project owner: Kwatz is
   [one uv workspace](decisions/2026-12-22-uv-workspace.md) of several packages, and the
@@ -124,7 +129,7 @@
   ingest, retrieval, and synthesis. The project owner chose the schema after a survey of twenty multi-package
   repositories, decided against an API and SDK split, and noted the schema is not yet validated. The details each record
   marks as proposed are not confirmed.
-* **Creation**: Drafted the [commit hooks](decisions/2026-12-22-commit-hooks.md) decision at the project owner's request
+* **Creation**: Drafted the commit hooks (since removed) decision at the project owner's request
   and added `prek.toml`: prek's built-in file checks, and sorted keys in project-owned JSON.
 * **Open**: The `python-fastapi` skill and the
   [application lifecycle](decisions/2026-12-22-application-lifecycle-and-dependency-injection.md) record disagree on
