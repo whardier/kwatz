@@ -47,6 +47,7 @@ Task IDs are those of the phase's PLAN.md files.
 | WORK-01 | seven packages build and import | smoke | `uv run pytest packages -q --no-cov` | ✅ | ✅ green |
 | WORK-01 | a clean clone syncs | smoke | `git clone . "$d/c" && uv sync --locked --directory "$d/c"` | gate step | ✅ green |
 | WORK-02 | violations rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ✅ | ✅ green |
+| WORK-02 | every package directory is registered; none is hidden from uv | functional | `uv run pytest tests/functional/test_workspace.py tests/functional/test_dependencies.py --no-cov` | ✅ | ✅ green |
 | WORK-03 | one command, same checks on commit | smoke | `uv run poe check && uv run --no-sync prek run --all-files` | ✅ | ✅ green |
 | WORK-03 | every check runs before a merge commit | functional + smoke | `uv run pytest tests/functional/test_hooks.py --no-cov && git hook run pre-merge-commit` | ✅ | ✅ green |
 | WORK-03 | ambient settings and outside hosts are blocked | functional | `uv run pytest tests/functional/test_guards.py --no-cov` | ✅ | ✅ green |
