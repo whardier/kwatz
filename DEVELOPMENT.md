@@ -59,6 +59,16 @@ hook. It leaves out five of the file checks, which name their own stages: file s
 trailing space, and JSON format. When a check fails, Git stops with the merge in progress. Fix the problem, add the
 change, and run `git commit`, or run `git merge --abort`.
 
+When Ruff has rewritten a file of the merge, the abort fails with `not uptodate`. `git status --short` marks every such
+file in both columns: `MM` for a changed file, `AM` for an added one, `RM` for a renamed one. Run `git restore <file>`
+for each of them by name, then abort again. Git does not start a merge that would touch a file with unstaged changes, so
+these files hold no work of yours from before the merge. `git restore` does discard what you edited in them since the
+merge stopped. Do not run `git restore .`, which also discards your own unstaged changes in every other file.
+
+After you abort a merge that changed a `pyproject.toml` or `uv.lock`, run `uv sync --locked`. The abort restores the
+files and not the environment, which stays as the merge set it. Until you sync, the commit checks can pass where they
+should fail, and neither a commit nor `uv run poe check` removes a package that the refused branch added.
+
 The checks use the environment as it is. Run `uv sync` in a new worktree, and after a change to dependencies. Without it
 a hook fails, or runs a tool of the same name from your `PATH`. The one exception is a merge without conflicts that
 changes a `pyproject.toml` or `uv.lock`: it first runs `uv sync --locked --offline`, which installs what the merged
@@ -71,6 +81,7 @@ These add commits and run no check, and there is no CI yet:
 - `git cherry-pick`, `git revert`, and `git rebase`, for the commits that they make without stopping. After a conflict,
   `git cherry-pick --continue` and `git revert --continue` do run the commit hooks, and `git rebase --continue` does
   not.
+- `git am`, also with `--continue`. It runs hooks of its own, not `pre-commit`.
 - A merge made on GitHub.
 - Anything with `--no-verify`.
 
