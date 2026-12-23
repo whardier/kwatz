@@ -69,9 +69,9 @@
 * [Server and ingest. An always-on server is the single writer](2026-12-22-server-and-ingest.md) - One server process
   runs at all times in Docker and is the only writer to the store. Ingest is coordinated in the core with one library
   per upstream, by scheduled polling, and the CLI works through the server. **ADR status: draft.**
-* [HTTP client. aiohttp is preferred for Kwatz's own code](2026-12-22-http-client.md) - Kwatz's own outbound HTTP uses
-  aiohttp. A direct dependency that needs httpx or httpx2 is weighed before it is taken, and no tool enforces any of
-  this. **ADR status: adopted.**
+* [HTTP client. aiohttp is preferred for Kwatz's own code](2026-12-22-preferred-http-client.md) - Kwatz's own outbound
+  HTTP uses aiohttp. A direct dependency that needs httpx or httpx2 is weighed before it is taken, and no tool enforces
+  any of this. **ADR status: adopted.**
 * [Timestamps in storage. UTC, with no original offset kept](2026-12-22-timestamps-utc.md) - Stored timestamps are in
   UTC and normalized records do not keep the original offset. A configured zone is used only for a value with no offset,
   and an API may convert to a named zone on output. **ADR status: adopted.**

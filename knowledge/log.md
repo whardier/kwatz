@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+* **Update**: At the project owner's direction, renamed the HTTP client record to
+  [preferred HTTP client](decisions/2026-12-22-preferred-http-client.md). Its text is unchanged.
 * **Update**: At the project owner's direction, deleted the draft record on Ruff not formatting Markdown. The setting
   and its reason are a comment in the root `pyproject.toml`.
 * **Update**: At the project owner's direction, a decision not to use, build, or do something is now named `no-<thing>`.
@@ -10,8 +12,8 @@
   Their text is unchanged.
 * **Update**: At the project owner's direction, the `httpx` ban is no longer enforced by tools. The Ruff rule, the
   import contract, and their tests were removed, the draft record on enforcing the ban was deleted, and the adopted
-  [HTTP client](decisions/2026-12-22-http-client.md) record was rewritten in place as a preference: aiohttp for Kwatz's
-  own code, and a direct dependency that needs httpx or httpx2 is weighed before it is taken.
+  [HTTP client](decisions/2026-12-22-preferred-http-client.md) record was rewritten in place as a preference: aiohttp
+  for Kwatz's own code, and a direct dependency that needs httpx or httpx2 is weighed before it is taken.
 * **Update**: The project owner gave ADR statuses. Adopted:
   [container testing](decisions/2026-12-22-no-arm64-testing.md), [check command](decisions/2026-12-22-check-command.md),
   [project layout](decisions/2026-12-22-project-layout.md),
@@ -78,14 +80,16 @@
 * **Update**: While discussing roadmap Phase 1, the project owner settled the open points and moved
   [workspace](decisions/2026-12-22-uv-workspace.md) and [project layout](decisions/2026-12-22-project-layout.md) to
   provisional, both rewritten first, and [commit hooks](decisions/2026-12-22-commit-hooks.md),
-  [HTTP client](decisions/2026-12-22-http-client.md), and [binary assets](decisions/2026-12-22-binary-assets.md) to
-  adopted. Nine Python skills still assume httpx (`TODO.md`), and the Python hooks are not yet in `prek.toml`.
+  [HTTP client](decisions/2026-12-22-preferred-http-client.md), and
+  [binary assets](decisions/2026-12-22-binary-assets.md) to adopted. Nine Python skills still assume httpx (`TODO.md`),
+  and the Python hooks are not yet in `prek.toml`.
 * **Creation**: Recorded the provisional [check command](decisions/2026-12-22-check-command.md) decision: poethepoet,
   with the type check and tests on every commit.
 * **Creation**: Drafted nine decisions from the Key Decisions in `.planning/PROJECT.md` and the scoping of
   `.planning/REQUIREMENTS.md`, each stated by the project owner while the project was defined:
   [project scope](decisions/2026-12-22-project-scope-and-milestones.md), [journal](decisions/2026-12-22-journal.md),
-  [server and ingest](decisions/2026-12-22-server-and-ingest.md), [http client](decisions/2026-12-22-http-client.md),
+  [server and ingest](decisions/2026-12-22-server-and-ingest.md),
+  [http client](decisions/2026-12-22-preferred-http-client.md),
   [timestamps in storage](decisions/2026-12-22-timestamps-utc.md),
   [security posture](decisions/2026-12-22-no-authentication.md),
   [container testing](decisions/2026-12-22-no-arm64-testing.md),

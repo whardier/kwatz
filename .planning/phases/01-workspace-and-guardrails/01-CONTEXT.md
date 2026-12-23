@@ -82,7 +82,7 @@ None was delegated. Unasked implementation detail (file contents, contract wordi
 - `knowledge/decisions/2026-12-22-commit-hooks.md` — the file checks already in place
 - `knowledge/decisions/2026-12-22-python-testing.md` — layout, guards, doctests
 - `knowledge/decisions/2026-12-22-python-async-testing.md` — pytest-asyncio strict
-- `knowledge/decisions/2026-12-22-http-client.md` — aiohttp, the httpx ban
+- `knowledge/decisions/2026-12-22-preferred-http-client.md` — aiohttp, the httpx ban
 - `knowledge/decisions/2026-12-22-binary-assets.md` — Git LFS
 
 ### Research (decisions above win where they differ)

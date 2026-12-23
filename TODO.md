@@ -16,7 +16,7 @@ lasting account. An item that is a tool choice gets a decision record when it is
 - **Use aiohttp in the Python skills.** Kwatz's own code uses aiohttp for outbound HTTP. Nine skills assume httpx in
   their text or examples, among them `python-resilience`,
   `python-testing`, `python-async`, and `python-fastapi`. The
-  [HTTP client record](knowledge/decisions/2026-12-22-http-client.md) is adopted, so this needs a sync run.
+  [HTTP client record](knowledge/decisions/2026-12-22-preferred-http-client.md) is adopted, so this needs a sync run.
 
 ## Tooling
 

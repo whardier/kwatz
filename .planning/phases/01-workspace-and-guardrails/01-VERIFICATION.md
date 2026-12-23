@@ -39,7 +39,7 @@ covered_files:
   - knowledge/decisions/2026-12-22-binary-assets.md
   - knowledge/decisions/2026-12-22-check-command.md
   - knowledge/decisions/2026-12-22-commit-hooks.md
-  - knowledge/decisions/2026-12-22-http-client.md
+  - knowledge/decisions/2026-12-22-preferred-http-client.md
   - knowledge/decisions/2026-12-22-project-layout.md
   - knowledge/decisions/2026-12-22-uv-workspace.md
   - knowledge/decisions/2026-12-23-cli-dependencies.md

@@ -136,7 +136,8 @@ An import inside a function or under `TYPE_CHECKING` counts. The contracts do no
 `importlib.import_module("kwatz_server")`.
 
 Outbound HTTP in Kwatz's own code uses aiohttp. This is a preference and no tool checks it. The
-[HTTP client record](knowledge/decisions/2026-12-22-http-client.md) says how it applies when a dependency is chosen.
+[HTTP client record](knowledge/decisions/2026-12-22-preferred-http-client.md) says how it applies when a dependency is
+chosen.
 
 ### Dependencies between packages
 
