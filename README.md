@@ -88,7 +88,7 @@ cd kwatz
 uv run poe setup
 ```
 
-Setup installs the packages, turns on Git LFS and fetches the image, and installs the commit hook.
+Setup installs the packages, turns on Git LFS and fetches the image, and installs the commit and merge hooks.
 
 To check everything:
 
@@ -97,7 +97,8 @@ uv run poe check
 ```
 
 This runs the lint and format checks, the type check, the import contracts, and the tests. A commit runs the same
-checks.
+checks, and so does a merge. Some Git commands add commits with no check;
+[DEVELOPMENT.md](DEVELOPMENT.md#commit-hooks) lists them.
 
 A new Git worktree needs `uv sync` before its first commit, because the hooks use that worktree's own environment.
 

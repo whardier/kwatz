@@ -5,7 +5,7 @@ description: Tests require every check to have a commit hook and every package t
 status: draft
 x-adr-status: draft
 tags: [testing, tooling, hooks]
-generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T01:23:44Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T04:04:09Z" }
 ---
 
 # Keeping the checks complete
@@ -25,7 +25,8 @@ them (`.planning/phases/01-workspace-and-guardrails/01-07-PLAN.md`). The project
 ## Decision
 
 - The root `conftest.py` removes `KWATZ_` variables before every test.
-- One test requires a commit hook for every check in `uv run poe check`. Another requires every package in the root
+- One test requires, for every check in `uv run poe check`, a hook that runs on commits and on merges, and compares
+  its whole command with the task's, apart from `--fix` and `--check`. Another requires every package in the root
   settings' lists. Canary tests fail when the variable removal, the network block, or the runtime type checks stop
   working.
 - The Ruff, import contract, type check, and test hooks take no file names and check the whole tree on every commit,

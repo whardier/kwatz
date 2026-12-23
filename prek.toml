@@ -1,6 +1,7 @@
 # Root prek project: repository-wide hygiene. https://prek.j178.dev
 #
-# Install the Git hook once per clone: `prek install`. Check everything: `prek run --all-files`.
+# Install the Git hooks once per clone: `prek install` installs both, pre-commit and pre-merge-commit.
+# Check everything: `prek run --all-files`.
 #
 # Every hook is prek's own built-in, a script in this repository, or a tool that uv.lock holds, so nothing is fetched and
 # no hook carries a revision of its own. The Python hooks run from the locked environment, and a clone or worktree
@@ -8,7 +9,8 @@
 #
 # A commit that holds only a failing test uses `SKIP=pytest,ty git commit`. No other commit does.
 
-default_stages = ["pre-commit"]
+default_install_hook_types = ["pre-commit", "pre-merge-commit"]
+default_stages = ["pre-commit", "pre-merge-commit"]
 
 # No repository-wide `exclude` on purpose: it would also disable the read-only checks.
 # Only the file-modifying hooks carry exclusions, for files this repository does not own:
@@ -46,12 +48,15 @@ hooks = [
 ]
 
 # The checks of `uv run poe check`; tests/functional/test_hooks.py fails when one is missing here. They check the whole
-# tree and run on every commit, because a change to pyproject.toml alone can break a rule in a file it does not touch.
-# The ids `pytest` and `ty` are the ones SKIP names.
+# tree and run on every commit and every merge, because a change to pyproject.toml alone can break a rule in a file it
+# does not touch. The ids `pytest` and `ty` are the ones SKIP names.
 [[repos]]
 repo = "local"
 hooks = [
   { id = "uv-lock", name = "uv lock --check", language = "system", entry = "uv lock --check", files = '(^|/)pyproject\.toml$|^uv\.lock$', pass_filenames = false },
+  # A merge can bring a dependency that this checkout has not installed, and the checks below run with --no-sync. So a
+  # merge that changes the dependencies first updates the environment from the merged lockfile and uv's cache.
+  { id = "uv-sync", name = "uv sync --locked --offline", language = "system", entry = "uv sync --locked --offline", stages = ["pre-merge-commit"], files = '(^|/)pyproject\.toml$|^uv\.lock$', pass_filenames = false },
   { id = "ruff-check", name = "ruff check", language = "system", entry = "uv run --no-sync ruff check --fix .", always_run = true, pass_filenames = false },
   { id = "ruff-format", name = "ruff format", language = "system", entry = "uv run --no-sync ruff format .", always_run = true, pass_filenames = false },
   { id = "import-contracts", name = "import contracts", language = "system", entry = "uv run --no-sync lint-imports", always_run = true, pass_filenames = false },
