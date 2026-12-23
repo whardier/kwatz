@@ -14,7 +14,7 @@ between two (see [Traceability](#traceability)).
 - [x] **WORK-01**: The repository is a uv workspace with `kwatz-core` and one package per ingest source, storage
       backend, server, and CLI, and `uv sync` builds it from a clean clone
 - [x] **WORK-02**: Import contracts fail the build when a layer or package imports one it must not
-- [ ] **WORK-03**: Lint, format, type check, and tests run from one documented command and from the commit hooks
+- [x] **WORK-03**: Lint, format, type check, and tests run from one documented command and from the commit hooks
 - [ ] **WORK-04**: Git LFS is installed in the repository, the project image is stored through it under
       `docs/assets/`, and the LFS hooks and the prek hooks both run
 - [x] **WORK-05**: No project code imports `httpx` or a fork of it; outbound HTTP uses aiohttp
@@ -200,7 +200,7 @@ Filled in during roadmap creation.
 |-------------|-------|--------|
 | WORK-01 | Phase 1 | Complete |
 | WORK-02 | Phase 1 | Complete |
-| WORK-03 | Phase 1 | Pending |
+| WORK-03 | Phase 1 | Complete |
 | WORK-04 | Phase 1 | Pending |
 | WORK-05 | Phase 1 (import ban), Phase 4 (aiohttp) | Complete |
 | CONF-01 | Phase 4 | Pending |
