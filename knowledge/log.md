@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Update**: The project owner gave ADR statuses. Adopted: [container testing](decisions/2026-12-22-arm64-testing.md), [check command](decisions/2026-12-22-check-command.md), [project layout](decisions/2026-12-22-project-layout.md), [timestamps in storage](decisions/2026-12-22-timestamps-utc.md), [workspace](decisions/2026-12-22-uv-workspace.md), [Context7 for every GSD agent](decisions/2026-12-23-agent-documentation-access.md), [commit hooks on merges](decisions/2026-12-23-commit-hooks.md). Provisional: [security posture](decisions/2026-12-22-security-posture.md). The other drafts stay drafts for now.
 * **Update**: The project owner accepted the risk in the draft [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md) that Ruff's leftovers from an aborted merge go into a later commit. The record stays a draft, and its other risks are unchanged.
 * **Update**: Extended the draft [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): what Ruff rewrites outside a refused merge stays after the abort, as a residual risk, and a Ruff that only reports on merges as an alternative. The project owner has not been asked and has not accepted the risk.
 * **Update**: Extended the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): the parity test now compares the checks of `uv run poe check` and the commit hooks both ways, so a check dropped from the command fails a test, and a check taken out of both lists still goes unnoticed. The project owner has not been asked.

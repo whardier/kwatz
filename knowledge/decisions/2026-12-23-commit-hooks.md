@@ -2,8 +2,7 @@
 type: Decision
 title: Commit hooks on merges. Every check runs before a merge commit
 description: prek installs a pre-merge-commit hook beside the pre-commit hook, so a merge without conflicts runs every check of `uv run poe check` before the merge commit is made.
-status: draft
-x-adr-status: draft
+x-adr-status: adopted
 tags: [hooks, git, tooling]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T07:29:40Z" }
 ---
@@ -20,8 +19,7 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T07:29:40Z" }
 Merges ran no check. For a merge without conflicts Git runs `pre-merge-commit`, not `pre-commit`, and `prek.toml`
 named only the second. Two branches that each passed could merge into a tree that broke an import contract, with
 nothing reported. Work reaches `main` through merges in this repository. The phase verification found this
-(`.planning/phases/01-workspace-and-guardrails/01-VERIFICATION.md`). The agent proposed the change; the project owner
-has not been asked.
+(`.planning/phases/01-workspace-and-guardrails/01-VERIFICATION.md`). The agent proposed the change.
 
 ## Decision
 
@@ -49,7 +47,7 @@ has not been asked.
   environment stays as the merge set it, as it does today. The fourth verify command of the last task in
   `.planning/phases/01-workspace-and-guardrails/01-13-PLAN.md` repeats the trial. It is not done here: it needs separate
   hooks for commits and merges, which the parity test does not count today, and the phase verification asked for the
-  documentation only. The project owner has not been asked.
+  documentation only.
 
 ## Consequences
 
@@ -64,8 +62,8 @@ has not been asked.
   one file with the developer's own changes. `DEVELOPMENT.md` says how to find and restore them, and nothing enforces
   it. The project owner accepts this risk.
 - Residual risk: an aborted merge leaves the environment as the `uv-sync` hook set it, and later checks can pass because
-  of it. `uv sync --locked` corrects it, but no hook or check runs it after an abort. The project owner has
-  not accepted this risk.
+  of it. `uv sync --locked` corrects it, but no hook or check runs it after an abort. The project owner adopted this record with the
+  risk listed and did not answer about it separately.
 - The built-in file hooks `check-added-large-files`, `check-shebang-scripts-are-executable`, `end-of-file-fixer`,
   `trailing-whitespace`, and `pretty-format-json` name their own stages, so they still run on ordinary commits only.
 - An existing clone needs `uv run poe setup` once more, in its main checkout and not in a linked worktree.

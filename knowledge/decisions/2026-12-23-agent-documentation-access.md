@@ -2,8 +2,7 @@
 type: Decision
 title: Context7 for every GSD agent, granted through agent_tools
 description: The GSD config grants the Context7 tools to every GSD agent, so the installer writes them into the agent files and no file is edited by hand.
-status: draft
-x-adr-status: draft
+x-adr-status: adopted
 tags: [tooling, agents]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T05:20:04Z" }
 ---
@@ -16,7 +15,7 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T05:20:04Z" }
 the tools its `tools` list names. Most lists had no Context7 entry, so those agents, among them the code reviewer,
 the verifier, and the security auditor, could not follow the rule.
 
-The project owner agreed to make this change. They have not reviewed this record.
+The project owner agreed to make this change.
 
 ## Decision
 

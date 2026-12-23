@@ -2,8 +2,7 @@
 type: Decision
 title: Security posture. No authentication, local use only
 description: Kwatz has no authentication and is meant to run locally in Docker for specific individuals. This is an accepted risk.
-status: draft
-x-adr-status: draft
+x-adr-status: provisional
 tags: [security, risk]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 ---
