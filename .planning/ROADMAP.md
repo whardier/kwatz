@@ -63,13 +63,26 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 8 plans
 
 Plans:
+**Wave 1**
 - [ ] 01-01-PLAN.md — Owner approval of the package list, then the workspace root, `kwatz-core`, the `httpx` ban, and `uv run poe check` (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — Core layers and library rules, and `kwatz-ingest-github` with the inward-only package rule (wave 2)
 - [ ] 01-03-PLAN.md — Test guards: no ambient settings, no network, runtime type checks, each with a canary (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-04-PLAN.md — `kwatz-ingest-jira-cloud` and `kwatz-ingest-confluence-cloud`, with sources kept independent (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 01-05-PLAN.md — `kwatz-storage-filesystem` and `kwatz-server`, with the server on top (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 01-06-PLAN.md — `kwatz-cli`, the client-only rule, and tests that no package is unregistered or undeclared (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 01-07-PLAN.md — The same checks on every commit, and `uv run poe setup` (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 01-08-PLAN.md — README and developer docs, and a record for every decision of the phase (wave 7)
 
 **Settle with the project owner first:**
