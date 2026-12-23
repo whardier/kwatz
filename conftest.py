@@ -13,10 +13,22 @@ import pytest
 AMBIENT_PREFIXES = ("KWATZ_",)
 
 
-@pytest.fixture(autouse=True)
-def no_ambient_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Remove the developer's own settings for the length of one test."""
+def remove_ambient_settings(patch: pytest.MonkeyPatch) -> None:
+    """Remove the developer's own settings, in either case, as pydantic-settings reads them."""
     # A list, because the loop removes entries from the mapping it would otherwise be iterating over.
     for name in list(os.environ):
-        if name.startswith(AMBIENT_PREFIXES):
-            monkeypatch.delenv(name)
+        if name.upper().startswith(AMBIENT_PREFIXES):
+            patch.delenv(name)
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Set the guards for the whole run. pytest calls this before it imports a test module."""
+    patch = pytest.MonkeyPatch()
+    config.add_cleanup(patch.undo)
+    remove_ambient_settings(patch)
+
+
+@pytest.fixture(autouse=True)
+def no_ambient_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Remove a setting that something set during the run, for the length of one test."""
+    remove_ambient_settings(monkeypatch)
