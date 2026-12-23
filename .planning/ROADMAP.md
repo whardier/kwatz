@@ -60,7 +60,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. A deliberate violation is rejected: `kwatz-core` importing an adapter, one source package importing another, or any import of `httpx` or a fork of it (WORK-02, WORK-05)
   4. The README shows the project image, `git lfs ls-files` lists that image under `docs/assets/`, and both the LFS hooks and the prek hooks run (WORK-04, DOCS-01)
   5. The README explains how to set up a clone, and the workspace, project layout, and commit hooks records carry the status the project owner chose instead of `draft` (DOCS-01, DOCS-02)
-**Plans:** 7/8 plans executed
+**Plans:** 8/8 plans executed
 
 Plans:
 **Wave 1**
@@ -83,7 +83,7 @@ Plans:
 - [x] 01-07-PLAN.md — The same checks on every commit, and `uv run poe setup` (wave 6)
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 01-08-PLAN.md — README and developer docs, and a record for every decision of the phase (wave 7)
+- [x] 01-08-PLAN.md — README and developer docs, and a record for every decision of the phase (wave 7)
 
 **Settle with the project owner first:**
 - The three draft records. The layout draft has no place for storage, the server, or code shared by the two Atlassian
@@ -341,7 +341,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Workspace and Guardrails | 7/8 | In Progress | - |
+| 1. Workspace and Guardrails | 8/8 | In Progress | - |
 | 2. Crash-Safe Journal | 0/TBD | Not started | - |
 | 3. Change Records and On-Disk Search | 0/TBD | Not started | - |
 | 4. Server, CLI, and Docker | 0/TBD | Not started | - |
