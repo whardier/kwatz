@@ -38,12 +38,26 @@ def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subp
         pytest.param("no-httpx", "kwatz_core", "import httpx", id="httpx"),
         pytest.param("no-httpx", "kwatz_core", "from httpx2 import AsyncClient", id="httpx2"),
         pytest.param("no-httpx", "kwatz_core", "import httpxyz", id="httpxyz"),
+        pytest.param("core-layers", "kwatz_core.domain", "import kwatz_core.use_cases", id="domain-imports-use-cases"),
+        pytest.param("core-no-outside-libraries", "kwatz_core", "import pydantic", id="core-imports-pydantic"),
     ],
 )
 def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, code: str) -> None:
     result = run_contracts(tmp_path, module, code, "--contract", contract)
     assert result.returncode == 1, result.stdout + result.stderr
     assert f"{module}.planted" in result.stdout, result.stdout + result.stderr
+
+
+# The other direction: every contract at once lets these through, so a contract drawn too tightly is noticed.
+@pytest.mark.parametrize(
+    ("module", "code"),
+    [
+        pytest.param("kwatz_core.use_cases", "import kwatz_core.domain", id="use-cases-import-domain"),
+    ],
+)
+def test_import_contracts_allow(tmp_path: Path, module: str, code: str) -> None:
+    result = run_contracts(tmp_path, module, code)
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 @pytest.mark.parametrize("name", ["httpx", "httpx2", "httpxyz"])
