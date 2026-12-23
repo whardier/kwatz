@@ -89,7 +89,7 @@ Plans:
 - [ ] 01-09-PLAN.md — The checks run on merge commits too, and the docs say what stays unchecked (wave 8)
 
 **Wave 9** *(gap closure, blocked on Wave 8 completion)*
-- [ ] 01-10-PLAN.md — Shell settings hidden from the whole test run, and the network guard on `connect_ex`, `sendto`, and `sendmsg` (wave 9)
+- [ ] 01-10-PLAN.md — Shell settings hidden from the whole test run, and every connection and datagram to an outside host refused for the whole run (wave 9)
 
 **Wave 10** *(gap closure, blocked on Wave 9 completion)*
 - [ ] 01-11-PLAN.md — Setup again in the main checkout, by the project owner or with their word, so merges there are checked (wave 10)
