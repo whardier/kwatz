@@ -47,6 +47,7 @@ def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subp
             "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    import kwatz_ingest_github",
             id="core-imports-adapter-for-typing",
         ),
+        pytest.param("packages", "kwatz_ingest_github", "import kwatz_ingest_jira_cloud", id="github-imports-jira"),
     ],
 )
 def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, code: str) -> None:
