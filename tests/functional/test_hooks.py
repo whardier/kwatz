@@ -1,7 +1,8 @@
 """A commit, a merge commit included, runs every check that `uv run poe check` runs.
 
 The check tasks and the commit hooks are two lists kept by hand. A check added to the first and left out of the second
-would let a commit or a merge through that the command rejects.
+would let a commit or a merge through that the command rejects. A check dropped from the command would let
+`uv run poe check` pass with less than the hooks check, so the two are compared both ways.
 
 The comparison reads prek.toml and `[tool.poe]`, and cannot see:
 
@@ -9,6 +10,7 @@ The comparison reads prek.toml and `[tool.poe]`, and cannot see:
 - a commit with `--no-verify`
 - a clone where the hooks are not installed
 - a setting of a tool itself, such as pytest's `testpaths`, which narrows the task and the hook alike
+- a check taken out of both lists, which goes unnoticed
 """
 
 import tomllib
@@ -66,9 +68,9 @@ def hooked(config: dict[str, Any]) -> set[str]:
 
 
 def unmatched(config: dict[str, Any], check: list[str]) -> set[str]:
-    """Return the commands of the tasks in `check` that no hook runs."""
+    """Return the commands that the tasks in `check` or the hooks run, and the other side does not."""
     commands = {normalized(TASKS[name]) for name in check}
-    return commands - hooked(config)
+    return commands ^ hooked(config)
 
 
 def test_a_commit_runs_every_check() -> None:
