@@ -12,6 +12,7 @@ members = [
     "kwatz-ingest-confluence-cloud",
     "kwatz-ingest-github",
     "kwatz-ingest-jira-cloud",
+    "kwatz-storage-filesystem",
 ]
 
 [manifest.dependency-groups]
@@ -314,6 +315,16 @@ requires-dist = [{ name = "kwatz-core", editable = "packages/kwatz-core" }]
 [[package]]
 name = "kwatz-ingest-jira-cloud"
 source = { editable = "packages/kwatz-ingest-jira-cloud" }
+dependencies = [
+    { name = "kwatz-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "kwatz-core", editable = "packages/kwatz-core" }]
+
+[[package]]
+name = "kwatz-storage-filesystem"
+source = { editable = "packages/kwatz-storage-filesystem" }
 dependencies = [
     { name = "kwatz-core" },
 ]

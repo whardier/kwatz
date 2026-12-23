@@ -68,6 +68,7 @@ def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subp
             "def load() -> None:\n    import kwatz_storage_filesystem",
             id="source-imports-storage-in-a-function",
         ),
+        pytest.param("packages", "kwatz_storage_filesystem", "import kwatz_ingest_github", id="storage-imports-source"),
     ],
 )
 def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, code: str) -> None:
