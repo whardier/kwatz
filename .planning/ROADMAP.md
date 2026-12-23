@@ -60,7 +60,17 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. A deliberate violation is rejected: `kwatz-core` importing an adapter, one source package importing another, or any import of `httpx` or a fork of it (WORK-02, WORK-05)
   4. The README shows the project image, `git lfs ls-files` lists that image under `docs/assets/`, and both the LFS hooks and the prek hooks run (WORK-04, DOCS-01)
   5. The README explains how to set up a clone, and the workspace, project layout, and commit hooks records carry the status the project owner chose instead of `draft` (DOCS-01, DOCS-02)
-**Plans**: TBD
+**Plans:** 8 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Owner answers on dependencies, then the workspace root, `kwatz-core`, the `httpx` ban, and `uv run poe check` (wave 1)
+- [ ] 01-02-PLAN.md — Core layers and library rules, and `kwatz-ingest-github` with the inward-only package rule (wave 2)
+- [ ] 01-03-PLAN.md — Test guards: no ambient settings, no network, runtime type checks, each with a canary (wave 2)
+- [ ] 01-04-PLAN.md — `kwatz-ingest-jira-cloud` and `kwatz-ingest-confluence-cloud`, with sources kept independent (wave 3)
+- [ ] 01-05-PLAN.md — `kwatz-storage-filesystem` and `kwatz-server`, with the server on top (wave 4)
+- [ ] 01-06-PLAN.md — `kwatz-cli`, the client-only rule, and tests that no package is unregistered or undeclared (wave 5)
+- [ ] 01-07-PLAN.md — The same checks on every commit, and `uv run poe setup` (wave 6)
+- [ ] 01-08-PLAN.md — Owner decision on failing-test commits, README and developer docs, and the records (wave 7)
 
 **Settle with the project owner first:**
 - The three draft records. The layout draft has no place for storage, the server, or code shared by the two Atlassian
