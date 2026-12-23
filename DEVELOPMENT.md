@@ -127,8 +127,12 @@ A test goes into `unit/`, `integration/`, or `functional/` under its package's `
 goes into the root `tests/`. The first test in an empty directory replaces its `.gitkeep`. No directory under `tests/`
 has an `__init__.py`.
 
-Each test runs with the `KWATZ_` variables of your shell removed, and a `socket.connect` to any host but the local one
-fails. That network guard is narrow: it does not stop a DNS lookup, `connect_ex`, `sendto`, or a subprocess.
+The `KWATZ_` variables of your shell, in either case, are removed for the whole test run. A connection or a datagram to
+any host but `127.0.0.1` and `::1` is refused, also while tests are collected and in the teardown of a fixture. The host
+has to be given as an address, not as a name. The guards do not cover a DNS lookup, a subprocess, a library that opens
+connections without Python's `socket` module, a test that passes because a library swallowed the refusal, a
+`conftest.py` that pytest imports before the guards are set (such as `tests/conftest.py`), or every use of a Unix socket;
+see the [draft record](knowledge/decisions/2026-12-23-python-testing.md).
 
 ### Versions
 
