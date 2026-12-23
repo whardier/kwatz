@@ -1,121 +1,104 @@
 ---
 phase: 01-workspace-and-guardrails
-reviewed: 2026-12-23T01:35:00Z
+reviewed: 2026-12-23T04:38:09Z
 depth: deep
-files_reviewed: 36
+files_reviewed: 16
 files_reviewed_list:
-  - .python-version
   - DEVELOPMENT.md
   - README.md
   - conftest.py
-  - packages/kwatz-cli/pyproject.toml
-  - packages/kwatz-cli/src/kwatz_cli/__init__.py
-  - packages/kwatz-cli/tests/unit/test_package.py
-  - packages/kwatz-core/pyproject.toml
-  - packages/kwatz-core/src/kwatz_core/__init__.py
-  - packages/kwatz-core/src/kwatz_core/domain/__init__.py
-  - packages/kwatz-core/src/kwatz_core/use_cases/__init__.py
-  - packages/kwatz-core/tests/unit/test_package.py
-  - packages/kwatz-ingest-confluence-cloud/pyproject.toml
-  - packages/kwatz-ingest-confluence-cloud/src/kwatz_ingest_confluence_cloud/__init__.py
-  - packages/kwatz-ingest-confluence-cloud/tests/unit/test_package.py
-  - packages/kwatz-ingest-github/pyproject.toml
-  - packages/kwatz-ingest-github/src/kwatz_ingest_github/__init__.py
-  - packages/kwatz-ingest-github/tests/unit/test_package.py
-  - packages/kwatz-ingest-jira-cloud/pyproject.toml
-  - packages/kwatz-ingest-jira-cloud/src/kwatz_ingest_jira_cloud/__init__.py
-  - packages/kwatz-ingest-jira-cloud/tests/unit/test_package.py
-  - packages/kwatz-server/pyproject.toml
-  - packages/kwatz-server/src/kwatz_server/__init__.py
-  - packages/kwatz-server/tests/unit/test_package.py
-  - packages/kwatz-storage-filesystem/pyproject.toml
-  - packages/kwatz-storage-filesystem/src/kwatz_storage_filesystem/__init__.py
-  - packages/kwatz-storage-filesystem/tests/unit/test_package.py
+  - knowledge/decisions/2026-12-23-commit-hooks.md
+  - knowledge/decisions/2026-12-23-guardrail-self-checks.md
+  - knowledge/decisions/2026-12-23-python-testing.md
+  - knowledge/decisions/index.md
+  - knowledge/log.md
   - prek.toml
+  - tests/functional/test_guards.py
+  - tests/functional/test_hooks.py
   - pyproject.toml
   - scripts/check-knowledge-attributes.py
   - scripts/skill-drift.py
-  - tests/functional/test_contracts.py
   - tests/functional/test_dependencies.py
-  - tests/functional/test_guards.py
-  - tests/functional/test_hooks.py
   - tests/functional/test_workspace.py
 findings:
   critical: 0
   warning: 9
-  info: 4
-  total: 13
+  info: 7
+  total: 16
   necessity: 0
 status: issues_found
 ---
 
 # Phase 01: Code Review Report
 
-**Reviewed:** 2026-12-23T01:35:00Z
+**Reviewed:** 2026-12-23T04:38:09Z, at commit `4a9b3c3`
 **Depth:** deep
-**Files Reviewed:** 36
+**Files Reviewed:** 16
 **Status:** issues_found
 
 ## Summary
 
-The phase delivers configuration, two scripts, and self-checking tests. The packages hold only docstrings. No finding
-is a BLOCKER: there is no runtime code, no secret, and no injection path.
+This review covers the changes since `b363a20`: the merge hook, the test guards for the whole run, and their documents.
+Those are the first 11 files listed above. The last five did not change; they were read again because earlier findings
+are about them.
 
-Nearly every WARNING is of one kind: a guardrail that reports success while the thing it guards is not covered. That is
-the failure this phase set out to prevent.
+No finding is a BLOCKER. The two gap fixes work. Of the previous 13 findings, 2 are fixed and 11 still hold, two of
+those in a narrower form. There are 5 new findings. The two new warnings are both about what happens after the merge
+hook refuses a merge.
 
-Each finding was reproduced in a scratch clone, unless it says otherwise. The proposed fixes for WR-01, WR-03, WR-04,
-WR-05, and WR-06 were tried there too. For WR-01 that means the configuration validated and the hooks ran at the new
-stage; the hook was not installed.
+**Context7 was not available to this reviewer.** No statement about prek, uv, Git, or pytest-socket was checked against
+current documentation. Each rests on running the installed version: prek 0.6.1, uv 0.14.0, Git 2.56.1, pytest 9.2.0,
+and pytest-socket 0.8.1.
+
+Everything was run in scratch clones. For merges, the hook was passed to a single `git merge` with `git -c`, because
+installing hooks was ruled out for this review. In the main checkout, `git hook list` shows both hooks installed.
 
 What held up under test:
 
-- All 58 tests, `poe check`, and `prek run --all-files` pass in a fresh clone.
-- Typeguard instruments a real function in `kwatz_core`, doctests import the canonical module, and coverage counts it.
-- Tags on two packages set only those two versions. Wheels carry `py.typed` and the declared ranges.
-- The "Adding a package" steps in `DEVELOPMENT.md` work, and the workspace tests catch the lists that are left out.
+- `uv run --no-sync poe check` passes in a fresh clone, with 74 tests.
+- A merge that a check refuses adds no commit. A merge that changes dependencies updates the right environment, also in
+  a linked worktree.
+- With the audit hook switched off, its six canaries fail. The guards also hold when pytest starts inside a package.
+- The strict knowledge validator and the attributes script report nothing.
 
-The four limits the orchestrator listed as known are not repeated. No necessity finding met the evidence rule.
+The limits that the draft records list as open are not repeated as findings. No necessity finding met the evidence rule.
+
+### Status of the previous findings
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| WR-01 Merge commits reach `main` with no check run | **Fixed** | Every check runs at `pre-merge-commit`, and the hook is installed in the main checkout. `DEVELOPMENT.md:69-78` lists what stays unchecked, apart from IN-07 |
+| WR-02 The knowledge hook runs whatever `python3` is on `PATH` | Still holds | Failure without `python3` reproduced |
+| WR-03 A wrong or missing `type` skips every check | Still holds | Reproduced |
+| WR-04 Frontmatter is cut at the first `---` | Still holds | Reproduced both ways |
+| WR-05 The hook parity test passes when a hook is weakened | Partly fixed, kept | Both edits from the last review are now caught. Two other fields are not compared |
+| WR-06 `uv run` updates a stale lockfile first | Still holds | Reproduced |
+| WR-07 The settings guard misses lowercase names and wider fixtures | **Fixed** | Both cases are removed at import, in a module fixture, and in a test. The draft testing record covers the `.env` part |
+| WR-08 A leftover package directory makes every commit fail | Still holds | Four tests fail. It now stops merges too |
+| WR-09 `skill-drift.py` passes a skill that records no source | Still holds | Reproduced |
+| IN-01 The network guard also blocks `localhost` and Unix sockets | Partly fixed, kept | The guide now says addresses only. It does not say that a Unix socket is refused |
+| IN-02 An index line for a missing decision is not reported | Still holds | Reproduced |
+| IN-03 `DEVELOPMENT.md` says `.reference/local/` is empty | Still holds | Now at line 187 |
+| IN-04 `skill-drift.py` depends on the current directory | Still holds | Traceback reproduced |
 
 ## Narrative Findings (AI reviewer)
 
 ## Warnings
 
-### WR-01: Merge commits reach `main` with no check run
-
-**Classification:** WARNING
-**File:** `prek.toml:11`; claims at `README.md:99-100` and `DEVELOPMENT.md:49`
-**Issue:** `default_stages = ["pre-commit"]` limits every hook to Git's `pre-commit` hook. Git does not run that hook
-for a merge that completes without conflict; it runs `pre-merge-commit`. In a scratch repository, a `pre-commit` hook
-ran on `git commit` and did not run on `git merge --no-ff` or `git cherry-pick`.
-
-This is the project's normal path, not a corner case. The history has eight `chore: merge executor worktree` commits,
-work goes straight to `main`, and there is no CI. Two branches that each pass can merge into a tree that fails, and
-nothing reports it until a later commit. The accepted risk T-01-17 covers `--no-verify` only. The README's "A commit
-runs the same checks" is not true of these commits.
-
-**Fix:** Run the hooks for merges too, then run setup again in existing clones so the second hook is installed:
-
-```toml
-default_install_hook_types = ["pre-commit", "pre-merge-commit"]
-default_stages = ["pre-commit", "pre-merge-commit"]
-```
-
-Cherry-picks and rebases stay uncovered until CI exists. Say so in `DEVELOPMENT.md`.
-
 ### WR-02: The knowledge hook runs whatever `python3` is on `PATH`
 
 **Classification:** WARNING
-**File:** `prek.toml:45`; `scripts/check-knowledge-attributes.py:26`; `README.md:77-81`
-**Issue:** The hook entry is `python3 scripts/check-knowledge-attributes.py`. The header at `prek.toml:6` says the
+**File:** `prek.toml:47`; `scripts/check-knowledge-attributes.py:26`; `README.md:77-81`
+**Issue:** The hook entry is `python3 scripts/check-knowledge-attributes.py`. The header at `prek.toml:7` says the
 Python hooks run from the locked environment, and this one does not. Three results:
 
 - The README lists only Git, Git LFS, and uv as prerequisites, and says uv downloads Python. With no `python3` on
-  `PATH`, the hook stops the commit with `No such file or directory`.
-- With Python 3.9, the script stops at line 26: `TypeError: unsupported operand type(s) for |`.
+  `PATH`, the hook stops the commit with `No such file or directory`. The hook now runs on merges as well.
+- With Python 3.9, the script stops at line 26: `TypeError: unsupported operand type(s) for |`. (Run in the previous
+  review, not again.)
 - Ruff formats `scripts/` for `py314`. It rewrites `except (ValueError, TypeError):` to
   `except ValueError, TypeError:`, which is a `SyntaxError` on Python 3.12. The first such handler added to a script
-  breaks the hook on any older system Python, and the hook's own formatter is what breaks it.
+  breaks the hook on any older system Python. (Run in the previous review, not again.)
 
 **Fix:**
 
@@ -131,10 +114,9 @@ or give `scripts/` its own older target with Ruff's `per-file-target-version`.
 **Classification:** WARNING
 **File:** `scripts/check-knowledge-attributes.py:111-119`
 **Issue:** Both checks depend on `type` being exactly `Decision`. A dated file in `knowledge/decisions/` with
-`type: decision`, `type: Decision Record`, or no `type`, and with no `x-adr-status`, gives exit 0. The file is not
-checked against the index either. The strict OKF validator also accepts `type: Decision Record` with no errors or
-warnings, so nothing catches it. This defeats the rule that every decision states its ADR status, which the script
-exists to enforce.
+`type: Decision Record` and no `x-adr-status` gives exit 0. The file is not checked against the index either. The strict
+OKF validator also accepts it with no errors or warnings, so nothing catches it. This defeats the rule that every
+decision states its ADR status, which the script exists to enforce.
 
 **Fix:** Take the expected type from the directory:
 
@@ -149,8 +131,7 @@ if path.parent == DECISIONS and path.name != "index.md" and meta.get("type") != 
 **File:** `scripts/check-knowledge-attributes.py:57-62`
 **Issue:** `text.split("---", 2)` does not require the delimiter to be on its own line. It fails both ways:
 
-- **Valid file refused.** `description: "a --- b"` above `x-adr-status: adopted` reports that `x-adr-status` is
-  required. The OKF validator accepts the same file.
+- **Valid file refused.** `description: "a --- b"` above the status line reports that `x-adr-status` is required.
 - **Invalid file accepted.** With `x-adr-status: adopted`, then `title: Foo --- bar`, then `status: draft` and a
   `superseded_by`, the script exits 0. The two contradictory lines are never read.
 
@@ -170,39 +151,32 @@ return {key: value.strip("\"'") for key, value in KEY_RE.findall(match[1])}
 ### WR-05: The hook parity test passes when a hook is weakened or never runs on a commit
 
 **Classification:** WARNING
-**File:** `tests/functional/test_hooks.py:24-40`
-**Issue:** `tool_of` compares only the tool name, and the test ignores `stages`. The comment at line 32 says a hook
-counts only if it "runs on every commit". With both of these edits to `prek.toml`, the test still passed:
+**File:** `tests/functional/test_hooks.py:38-45`
+**Issue:** Partly fixed. The test now compares whole commands and both stages, and it reports the two edits from the
+previous review. It still ignores two fields that change what a hook runs. With both of these edits it passed:
 
-- `pytest` narrowed to `uv run --no-sync pytest packages/kwatz-core`.
-- `ty` changed to `stages = ["manual"]` with `--exit-zero`. `prek run` then left `ty` out completely.
+- `args = ["--exit-zero"]` on the `ty` hook. prek adds `args` to the entry. The hook found a type error and reported
+  Passed, while `ty check` exited 1.
+- `pass_filenames = false` removed from the `pytest` hook. prek then adds the names of the changed files, so pytest ran
+  one test and passed, while the whole suite had a failing test.
 
-**Fix:** Compare whole commands apart from the one intended difference, and check the stage:
+The second is an easy slip in a new hook: `pass_filenames` has to be turned off by hand each time.
+
+**Fix:** Add both conditions. This was tried: it passes on the current files and reports `types` and `test` for the
+edits above.
 
 ```python
-def normalized(command: str) -> str:
-    """Drop the flags that differ on purpose: the hooks fix, and the tasks only report."""
-    return " ".join(word for word in command.split() if word not in ("--fix", "--check"))
-
-config = read(ROOT / "prek.toml")
-default_stages = config.get("default_stages", ["pre-commit"])
-hooked = {
-    normalized(hook["entry"].removeprefix(LOCKED))
-    for repo in config["repos"]
-    for hook in repo["hooks"]
-    if hook.get("entry", "").startswith(LOCKED)
-    and hook.get("always_run")
-    and "pre-commit" in hook.get("stages", default_stages)
-}
-missing = [name for name in tasks["check"] if normalized(tasks[name]) not in hooked]
+if hook.get("entry", "").startswith(LOCKED)
+and hook.get("always_run")
+and not hook.get("args")
+and hook.get("pass_filenames") is False
+and set(hook.get("stages", default_stages)) >= STAGES
 ```
-
-This passes on the current files and reports `types` and `test` for the edits above.
 
 ### WR-06: `uv run` updates a stale lockfile before `uv sync --locked` can refuse it
 
 **Classification:** WARNING
-**File:** `README.md:88,96`; `pyproject.toml:176-191`
+**File:** `README.md:88,96`; `DEVELOPMENT.md:35,80`; `pyproject.toml:186-191`
 **Issue:** The documented command is `uv run poe setup`, and its first step is `uv sync --locked`. A plain `uv run`
 locks and syncs first. After changing one range in `pyproject.toml`, `uv lock --check` failed as it should. Then
 `uv run poe --version` rewrote `uv.lock` without a message, and `uv sync --locked` passed. So `--locked` in `setup` can
@@ -215,49 +189,14 @@ only when the commit holds a `pyproject.toml` or `uv.lock`.
 **Fix:** Document `uv run --locked poe setup` and `uv run --locked poe check`. With `--locked`, the same stale lock
 stopped the command with exit 1.
 
-### WR-07: The settings guard misses lowercase names and wider fixtures
-
-**Classification:** WARNING
-**File:** `conftest.py:16-22`
-**Issue:** The guard is there so that no test acts with a developer's settings or credentials (T-01-06). Two gaps were
-reproduced:
-
-- **Case.** `startswith("KWATZ_")` leaves `kwatz_token` in place. The project's `python-configuration` skill plans
-  pydantic-settings with `env_prefix="KWATZ_"` and notes that names are matched without regard to case, so that
-  variable would be read.
-- **Timing.** The fixture has function scope. A module-scoped fixture ran first and saw `KWATZ_B`. A session or module
-  fixture that builds the real composition root is the likely shape of the functional tests to come.
-
-No settings class exists yet, so nothing leaks today. The planned class also sets `env_file=".env"`, which removing
-environment variables does not cover. That part comes from reading the skill and was not run.
-
-**Fix:** Also remove the variables once, before any fixture or test module loads, and ignore case:
-
-```python
-def is_ambient(name: str) -> bool:
-    """Say whether a variable is one of the developer's own settings."""
-    return name.upper().startswith(AMBIENT_PREFIXES)
-
-
-def pytest_configure() -> None:
-    """Remove the developer's own settings before any fixture or test module loads."""
-    for name in list(os.environ):
-        if is_ambient(name):
-            del os.environ[name]
-```
-
-Use `is_ambient` in the fixture and in `test_no_ambient_settings`, and plant a lowercase variable in the canary test.
-Turn off `env_file` for tests in the change that adds the settings class.
-
 ### WR-08: A leftover package directory makes every commit fail
 
 **Classification:** WARNING
 **File:** `tests/functional/test_workspace.py:17`; `tests/functional/test_dependencies.py:18`
 **Issue:** `PACKAGES` takes every directory under `packages/`. Git does not remove ignored files, so switching from a
 branch that adds a package, or pulling a rename, leaves `packages/<old>/` holding only `__pycache__`. `git status`
-shows nothing and `uv lock --check` passes. One such directory fails four tests, with errors that do
-not name the cause. The hooks run the tests on every commit, so all commits are refused. This happened by itself during
-the review, after a trial package was removed with `git clean -fd`.
+shows nothing and `uv lock --check` passes. One such directory fails four tests, with errors that do not name the
+cause. The hooks run the tests on every commit, and now on every merge, so all of them are refused.
 
 **Fix:** Count a directory as a package only when it has project metadata, in both files:
 
@@ -270,10 +209,10 @@ PACKAGES = sorted(path.parent.name for path in (ROOT / "packages").glob("*/pypro
 **Classification:** WARNING
 **File:** `scripts/skill-drift.py:113-136`
 **Issue:** When `sources_of` returns an empty list, the loop body does not run and the skill is not mentioned. The
-`unused` check notices only when no other skill uses the same reference. Four references are shared by several skills.
+`unused` check notices only when no other skill uses the same reference. Some references are shared by several skills.
 After removing the `sources` block from `python-opentelemetry`, the script exited 0 and left the skill out of its
 output, because `opentelemetry-collector` uses the same reference. Later upstream changes to that reference would never
-mark the skill as stale. The script's header and `DEVELOPMENT.md:159` both say each active skill records its source.
+mark the skill as stale. The script's header and `DEVELOPMENT.md:188` both say each active skill records its source.
 
 **Fix:**
 
@@ -285,17 +224,67 @@ if not entries:
 for entry in entries:
 ```
 
+### WR-10: `git merge --abort` fails after Ruff rewrites a file in a refused merge
+
+**Classification:** WARNING
+**File:** `DEVELOPMENT.md:59-60`; `knowledge/decisions/2026-12-23-commit-hooks.md:49-50`; `prek.toml:60-61`
+**Issue:** The guide and the draft record both say that a refused merge can be undone with `git merge --abort`. That
+does not work when Ruff is what stopped the merge. The hooks run Ruff with `--fix` and with formatting, so the file in
+the working tree no longer matches the index, and Git refuses to reset it.
+
+Reproduced with two branches that each pass Ruff. Each removed one of the two uses of an import, so the merged file had
+an unused import, and Ruff removed it:
+
+```text
+$ git merge --abort
+error: Entry 'packages/kwatz-core/src/kwatz_core/domain/probe.py' not uptodate. Cannot merge.
+fatal: Could not reset index file to revision 'HEAD'.
+```
+
+It exits 128 and leaves the merge in progress. Work reaches `main` through automated merges here, so an agent that
+follows the guide gets stuck at this point, and may try something more destructive.
+
+**Fix:** Correct both texts. Restoring the rewritten file first made the abort succeed:
+
+```bash
+git restore <the files Ruff changed>
+git merge --abort
+```
+
+Name the files instead of using `git restore .`, which also discards unrelated unstaged work.
+
+### WR-11: An aborted merge leaves its dependencies installed, and later checks use them
+
+**Classification:** WARNING
+**File:** `prek.toml:57-59`; `DEVELOPMENT.md:57-67`; `knowledge/decisions/2026-12-23-commit-hooks.md:44-58`
+**Issue:** The `uv-sync` hook changes `.venv` before the other checks run. If one of them then refuses the merge,
+`git merge --abort` restores the files but not the environment. The later hooks use `--no-sync`, so they check `main`
+with the packages of the refused branch, and nothing says so.
+
+Reproduced: `main` did not have `hypothesis`. A branch that added it, together with a failing test, was refused, and the
+merge was aborted cleanly. A new test on `main` that imports `hypothesis` then passed every hook, although `uv.lock`
+does not name the package. After `uv sync --locked`, the same commit failed `ty check` and `pytest`. The same happens in
+the other direction, or with a different version of Ruff or ty.
+
+Neither the guide nor the draft record mentions this. The guide does say to run `uv sync` "after a change to
+dependencies", but after an abort the dependencies appear unchanged.
+
+**Fix:** Say in both texts that `uv sync --locked` follows `git merge --abort` when the merge changed a
+`pyproject.toml` or `uv.lock`. To have it noticed automatically, a read-only hook could run
+`uv sync --locked --offline --check` before the checks. That command did report the outdated environment here, but it
+was not tried as a hook.
+
 ## Info
 
 ### IN-01: The network guard also blocks `localhost` by name and Unix sockets
 
 **Classification:** WARNING (Info tier)
-**File:** `pyproject.toml:69`; `DEVELOPMENT.md:105-106`
-**Issue:** The guide says a `socket.connect` to any host but the local one fails. `connect(("localhost", port))` and a
-Unix socket connection both fail too, because only the two literal addresses are allowed. `socket.create_connection`
-with an address works. This will surprise whoever writes the first test against a local service.
-**Fix:** Say in `DEVELOPMENT.md` that only `127.0.0.1` and `::1` are allowed, by address. Add `--allow-unix-socket`
-when a test needs it.
+**File:** `DEVELOPMENT.md:130-135`; `pyproject.toml:69`
+**Issue:** Partly fixed. The guide now says that only `127.0.0.1` and `::1` are allowed, and as addresses. For Unix
+sockets it says only that the guards do not cover "every use". A reader takes that to mean they get through, but
+`connect` on a Unix socket inside a test still fails. The draft testing record has it right.
+**Fix:** Say in the guide that `connect` on a Unix socket is refused inside a test, and that `--allow-unix-socket`
+allows it. That option was not tried.
 
 ### IN-02: An index line for a decision that no longer exists is not reported
 
@@ -308,10 +297,11 @@ and the strict OKF validator pass. A renamed record can leave its old line behin
 ### IN-03: `DEVELOPMENT.md` says `.reference/local/` is empty, and it is not
 
 **Classification:** WARNING (Info tier)
-**File:** `DEVELOPMENT.md:158`
+**File:** `DEVELOPMENT.md:187`
 **Issue:** Git tracks `.reference/local/.agents/skills/python-timestamps/SKILL.md`, and the active `python-timestamps`
-skill names it as its source. That entry has no hash, so `skill-drift.py` lists it as `untracked` and never checks it.
-**Fix:** Correct the sentence, and say that skills built from local references are not checked for drift.
+skill names it as its source. `skill-drift.py` lists that entry as `untracked` and never checks it.
+`.reference/local/README.md` also says there are no skills there yet.
+**Fix:** Correct both sentences, and say that skills built from local references are not checked for drift.
 
 ### IN-04: `skill-drift.py` depends on the current directory and leaves cleanup to the garbage collector
 
@@ -323,8 +313,49 @@ is used without `with`, so it is removed only by implicit cleanup.
 **Fix:** Use `root = Path(__file__).resolve().parents[1]`, and wrap the work in
 `with tempfile.TemporaryDirectory() as workdir:`.
 
+### IN-05: No canary covers the IPv6 half of the network guard
+
+**Classification:** WARNING (Info tier)
+**File:** `tests/functional/test_guards.py:113-128`; `conftest.py:41`
+**Issue:** The module says each guard has a test that fails when the guard is gone. Every canary uses an IPv4 address.
+With `socket.AF_INET6` removed from the condition in `conftest.py`, all 19 guard tests still passed. The guard itself is
+correct today.
+**Fix:** Add a case on an `AF_INET6` socket. An IPv4-mapped loopback address stays on the machine when the guard is
+gone. This was tried: it passes now, and fails with `AF_INET6` removed.
+
+```python
+def test_an_outside_ipv6_host_is_blocked() -> None:
+    with socket.socket(socket.AF_INET6) as connection:
+        connection.settimeout(1)
+        with pytest.raises(pytest.fail.Exception, match=r"socket\.connect"):
+            connection.connect_ex(("::ffff:127.0.0.2", 9))
+```
+
+### IN-06: `test_setup_installs_the_hook_for_every_stage` does not look at `setup`
+
+**Classification:** WARNING (Info tier)
+**File:** `tests/functional/test_hooks.py:50-53`
+**Issue:** The test reads `default_install_hook_types` only. With the `prek install` step deleted from the `setup` task
+in `pyproject.toml`, it still passed. A new clone would then have no hooks at all. The security register names this test
+as part of the control for T-01-20.
+**Fix:** Also require the step:
+
+```python
+setup = read(ROOT / "pyproject.toml")["tool"]["poe"]["tasks"]["setup"]
+assert {"cmd": "prek install"} in setup
+```
+
+### IN-07: The list of Git commands that run no check leaves out `git am`
+
+**Classification:** WARNING (Info tier)
+**File:** `DEVELOPMENT.md:69-75`; `README.md:99-101`; `knowledge/decisions/2026-12-23-commit-hooks.md:56-57`
+**Issue:** The README says that `DEVELOPMENT.md` lists the commands that add commits with no check. `git am` is one of
+them and is not listed. In a scratch clone it added a commit without running a `pre-commit` hook that did run for
+`git commit`.
+**Fix:** Add `git am` to the first item of the list and to the draft record.
+
 ---
 
-_Reviewed: 2026-12-23T01:35:00Z_
+_Reviewed: 2026-12-23T04:38:09Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: deep_
