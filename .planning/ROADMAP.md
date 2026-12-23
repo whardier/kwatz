@@ -60,7 +60,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. A deliberate violation is rejected: `kwatz-core` importing an adapter, one source package importing another, or any import of `httpx` or a fork of it (WORK-02, WORK-05)
   4. The README shows the project image, `git lfs ls-files` lists that image under `docs/assets/`, and both the LFS hooks and the prek hooks run (WORK-04, DOCS-01)
   5. The README explains how to set up a clone, and the workspace, project layout, and commit hooks records carry the status the project owner chose instead of `draft` (DOCS-01, DOCS-02)
-**Plans:** 4/8 plans executed
+**Plans:** 5/8 plans executed
 
 Plans:
 **Wave 1**
@@ -74,7 +74,7 @@ Plans:
 - [x] 01-04-PLAN.md — `kwatz-ingest-jira-cloud` and `kwatz-ingest-confluence-cloud`, with sources kept independent (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 01-05-PLAN.md — `kwatz-storage-filesystem` and `kwatz-server`, with the server on top (wave 4)
+- [x] 01-05-PLAN.md — `kwatz-storage-filesystem` and `kwatz-server`, with the server on top (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 01-06-PLAN.md — `kwatz-cli`, the client-only rule, and tests that no package is unregistered or undeclared (wave 5)
@@ -341,7 +341,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Workspace and Guardrails | 4/8 | In Progress | - |
+| 1. Workspace and Guardrails | 5/8 | In Progress | - |
 | 2. Crash-Safe Journal | 0/TBD | Not started | - |
 | 3. Change Records and On-Disk Search | 0/TBD | Not started | - |
 | 4. Server, CLI, and Docker | 0/TBD | Not started | - |
