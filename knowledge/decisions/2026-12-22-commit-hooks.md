@@ -20,6 +20,11 @@ formatter.
 
 ## Context
 
+**Derivation.** Origin: the project owner's request, filled in by an agent proposal. On 2026-12-22 (18:05 and 18:07 UTC)
+they asked for sorted, diff-stable JSON and for prek. The agent proposed the hook list, the exclusions, and the
+formatter. The owner adopted the record the same day (23:29 UTC) by choosing the option the agent recommended. Sources:
+the Claude Code session of 2026-12-22; `prek.toml`.
+
 On 2026-12-22 the project owner asked that JSON files be "diff stable" and sorted, with `jq` "or something else",
 and then asked to set up `prek`, pointing at the `prek.toml` files in their other repositories as examples.
 

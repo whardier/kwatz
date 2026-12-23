@@ -21,6 +21,11 @@ decision's `status` takes, and says the line is always present.
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statement. On 2026-12-22 (18:42 to 18:45 UTC, and 19:04 to 19:05 UTC)
+they asked for the approval status in frontmatter, for more ADR statuses, and for one status field with five values.
+They reversed the last point the same day (19:37 UTC), which is why this record is deprecated. Sources: the Claude Code
+session of 2026-12-22.
+
 Until now, adopting a decision meant removing its `status: draft` line. OKF reads a missing `status` as `stable`, so
 that was valid, but the only place an adopted record's status was written down was its line in the decisions index.
 

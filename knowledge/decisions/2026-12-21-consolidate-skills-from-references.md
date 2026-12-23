@@ -13,6 +13,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T19:17:43Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's request. On 2026-12-21 (23:05 UTC) they asked for a process they had built
+in another project to be carried over, with its steering files and sync skills. On 2026-12-22 (00:00 to 00:06 UTC) they
+corrected the first result: `.reference/` holds only what is synced in, every relevant skill is installed after
+refinement, and a copied skill names its source. The agent wrote the rules from that material. Sources: the Claude Code
+session of 2026-12-21 and 2026-12-22; `.claude/skill-sync/consolidation-rules.md`; `.claude/skill-sync/sync-log.md`.
+
 The project first installed upstream skills straight into `.claude/skills/`. Installed that way, an agent loads them
 as written: with whatever versions, tools, and defaults their authors chose, overlapping each other, and at full size.
 The project owner had already built a process in another project that treats upstream skills as raw material instead,

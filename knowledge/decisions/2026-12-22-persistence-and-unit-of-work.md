@@ -13,6 +13,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's request, filled in by an agent proposal. On 2026-12-22 (01:06 UTC) they
+pointed to another codebase of theirs, which is not named here, for how persistence may need to be separated. The agent
+wrote the record from it. The owner kept it a draft at first (01:56 UTC) and adopted it at 06:25 UTC by choosing "Adopt
+as written", the option the agent recommended. Sources: the Claude Code session of 2026-12-22; the reference code, which
+is not in this repository.
+
 The project [follows hexagonal architecture](2026-12-22-hexagonal-architecture.md) and DDD. The user pointed on
 2026-12-22 to a reference for "how persistence may need to be separated".
 

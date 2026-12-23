@@ -18,6 +18,11 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's answer to a question from the agent. While Phase 1 was planned (2026-12-23,
+00:14 UTC) the agent asked how a dependency between two Kwatz packages is written. The owner chose "~= range". The agent
+had marked no option as recommended. Sources: the Claude Code session of 2026-12-23; D-15 in
+`.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`.
+
 uv does not check a range between workspace members, but publishes it in the built wheel. The project owner answered
 this on 2026-12-23 while roadmap Phase 1 was planned (D-15 in
 `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; findings in

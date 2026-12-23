@@ -17,6 +17,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:53:43Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's question, filled in by an agent proposal. On 2026-12-22 (01:47 UTC) they
+asked where an Integration Control Registry would go, naming the VA's VistA and CPRS ICR process, and (01:52 UTC) agreed
+to `knowledge/integrations/`. The agent proposed the fields and rules from the VistA process. The owner adopted the
+record with six others in one message (01:56 UTC): "ok adopt all that seem good to adopt". Sources: the Claude Code
+session of 2026-12-22; the VistA ICR documentation cited below.
+
 The bundle holds [decisions](index.md), [standards](../standards/index.md), and
 [architecture](../architecture/index.md). None of them is a registry of interfaces. A decision says why; an arc42
 chapter describes the system as a whole. Neither says, for one interface, who owns it, who depends on it, and what

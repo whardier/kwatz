@@ -13,6 +13,11 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's answer to a question from the agent. Asked on 2026-12-22 (20:37 UTC) where
+the project image should go, they gave the answer quoted below. They adopted the record the same day (23:29 UTC) by
+choosing the option the agent recommended. Sources: the Claude Code session of 2026-12-22; `.planning/PROJECT.md`, Key
+Decisions.
+
 `.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
 defined on 2026-12-22. Asked where the project image should go, the project owner answered: "docs/assets as is is fine
 for now.. include requirements for git-lfs if needed.. I don't like blobs like this in source if it can be avoided. will

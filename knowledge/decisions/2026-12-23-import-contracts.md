@@ -18,6 +18,10 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T01:23:44Z" }
 
 ## Context
 
+**Derivation.** Origin: an agent proposal; the project owner has not been asked. The contract shapes were proposed in
+the Phase 1 research and built in that phase. The rules they enforce come from the hexagonal architecture and project
+layout records. Sources: `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`.
+
 Seven packages need rules that stay readable. Proposed while roadmap Phase 1 was planned
 (`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`) and built in that phase. The project owner has not been
 asked.

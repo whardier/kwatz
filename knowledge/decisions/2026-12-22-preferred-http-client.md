@@ -13,6 +13,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-23T17:05:00Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statements. On 2026-12-22 they stated the preference for aiohttp (20:19
+UTC) and asked for httpx to be taken out of consideration (20:35 UTC). In the Phase 1 discussion (23:28 UTC) they chose
+"No imports", the option the agent recommended, which became a ban enforced by tools. On 2026-12-23 they said that went
+too far, and the record was rewritten. Sources: the Claude Code session of 2026-12-22 and 2026-12-23;
+`.planning/PROJECT.md`, Key Decisions; `.planning/research/STACK.md`; aiohttp's documentation.
+
 `.planning/PROJECT.md` lists the choice of aiohttp under Key Decisions. The project owner made it while the project was
 defined on 2026-12-22, asking for well supported async libraries and for a standard interface through aiohttp, as long
 as it supports proxies where needed.

@@ -14,6 +14,11 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's answers to questions from the agent. While requirements were scoped
+(2026-12-22, 20:58 and 21:01 UTC) they gave the answers quoted below, in their own words and not from the options
+offered. Sources: the Claude Code session of 2026-12-22; `.planning/REQUIREMENTS.md` (`GIT-05`, `GIT-06`, `GH-05`,
+`GH-06`).
+
 `.planning/REQUIREMENTS.md` holds these as `GIT-05`, `GIT-06`, `GH-05`, and `GH-06`. The project owner chose them
 on 2026-12-22 while requirements were being scoped.
 

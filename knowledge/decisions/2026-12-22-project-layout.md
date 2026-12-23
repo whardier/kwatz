@@ -21,6 +21,13 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statements, agent research, and answers to questions from the agent. On
+2026-12-22 they described the multi-package setup (18:28 UTC) and chose one core package with no API and SDK split
+(18:39 to 18:41 UTC), after the agent's survey of twenty repositories. In the Phase 1 discussion (23:23 to 23:25 UTC)
+they took the recommended option each time: area and implementation names, `-cloud` for Atlassian, flat imports, and
+wiring in `kwatz-server`. They adopted the record on 2026-12-23. Sources: the Claude Code session of 2026-12-22; the
+repositories named below; `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`.
+
 Kwatz is described as a "Local CLI and MCP for ingest, retrieval, and synthesis".
 
 On 2026-12-22 the project owner said the project will be "a multi-package setup where we will have kwatz-core" and

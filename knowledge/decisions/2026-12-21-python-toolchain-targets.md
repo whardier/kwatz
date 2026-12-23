@@ -13,6 +13,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-21T23:53:04Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's answers to questions from the agent. During the first skill sync plan
+(2026-12-21, 23:52 UTC) the agent proposed a toolchain with library targets. The owner chose Python 3.14, the option the
+agent recommended, and cut the rest down: "tools only and right now no libraries.. uv, ruff, ty (type checker),
+hatchling, hatch-vcs, pytest". The agent checked the version numbers. Sources: the Claude Code session of 2026-12-21;
+`.claude/skill-sync/sync-log.md`; endoflife.date and the PyPI JSON API.
+
 The first skill sync found no version targets for the project. The vendored reference skills state Python floors
 from 3.7 to 3.12 and disagree on tooling: pip and `requirements.txt` or uv, Black or Ruff, mypy or pyright, setuptools
 or Hatchling. A skill cannot be consolidated until it has one target.

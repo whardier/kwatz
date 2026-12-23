@@ -13,6 +13,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statement, filled in by an agent proposal. On 2026-12-22 (00:57 UTC)
+they said the project adheres to hexagonal architecture, and (01:02 UTC) that ports go in the domain, as the
+`python-architecture-patterns` skill has it. The agent proposed the layer rules and the enforcement. On adoption (01:56
+UTC) the owner said: "import-linter is approved but may be replaced by something else later". Sources: the Claude Code
+session of 2026-12-22; the `python-architecture-patterns` skill.
+
 The project is a local command-line tool and MCP server for ingest, retrieval, and synthesis, and it
 [relies on FastAPI and async I/O](2026-12-22-python-service-runtime.md). That is at least three ways in, and no store,
 model provider, or queue has been chosen yet.

@@ -13,6 +13,11 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:37:47Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statement. On 2026-12-21 (23:01 UTC) they asked for a record that
+everything tests well in Docker on Intel and ARM. On 2026-12-22 (01:37 UTC) they narrowed it: Docker is the primary
+target, on amd64 and arm64, from the GitHub registry, to ease early development and distribution. Sources: the Claude
+Code session of those dates.
+
 Kwatz is meant to run on multiple systems. The project owner set Docker as the primary target on 2026-12-21 and
 clarified the decision and its reason on 2026-12-22: Docker eases early development and distribution, because an
 image can be shipped without having to provide GitHub releases.

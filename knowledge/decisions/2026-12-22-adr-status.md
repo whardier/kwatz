@@ -22,6 +22,10 @@ owner agrees to it.
 
 ## Context
 
+**Derivation.** Origin: the project owner's correction of an earlier decision. On 2026-12-22 (19:36 to 19:40 UTC) they
+found that `status` belongs to OKF and asked for a separate attribute, quoted below. The agent proposed how the two
+fields map and the script that checks them. Sources: the Claude Code session of 2026-12-22; the OKF v0.3 specification.
+
 `status` is not an ADR field. OKF defines it for every concept type: it is optional, it takes `draft`, `stable`, or
 `deprecated`, a missing value means `stable`, and any other value means the concept is not current. The earlier
 record gave a decision's `status` three values OKF does not have. To make that pass, the project's copies of the

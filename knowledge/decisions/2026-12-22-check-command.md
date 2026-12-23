@@ -19,6 +19,12 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's answers to questions from the agent. In the Phase 1 discussion (2026-12-22,
+23:27 to 23:29 UTC) they chose a task runner over the script the agent recommended, and then took the recommended
+options: poethepoet, and every check on every commit. They chose a poe task for setup. They moved the record to
+provisional then and to adopted on 2026-12-23. Sources: the Claude Code session of 2026-12-22;
+`.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`.
+
 Roadmap Phase 1 requires one documented command that runs every check, and a commit that runs the same checks. The
 project owner made these choices on 2026-12-22
 (`.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`). Their reasons were not stated.

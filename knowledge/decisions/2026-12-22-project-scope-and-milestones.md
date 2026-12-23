@@ -14,6 +14,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statements and answers to questions from the agent. On 2026-12-22 they
+described the project (20:00 UTC), put summarization and trajectory analysis outside the first milestone (20:14 UTC,
+"Both out, no spike"), agreed to a split in two in answer to point 8 of the architectural review (20:35 UTC), and chose
+"Write side, then read side", the option the agent recommended (20:37 UTC). Sources: the Claude Code session of
+2026-12-22; `.planning/PROJECT.md`, Key Decisions.
+
 `.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
 defined on 2026-12-22. The project owner asked whether the work should be several projects, and described ingest,
 retrieval, and synthesis module families with Jira, Confluence, and GitHub as the first sources.

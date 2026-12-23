@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+* **Update**: At the project owner's direction, every decision record now opens its Context with a Derivation paragraph:
+  where the decision came from, how it was reached, and its sources. The paragraphs were written from the Claude Code
+  session transcripts and the planning files. The decisions themselves are unchanged.
 * **Update**: At the project owner's direction, renamed the HTTP client record to
   [preferred HTTP client](decisions/2026-12-22-preferred-http-client.md). Its text is unchanged.
 * **Update**: At the project owner's direction, deleted the draft record on Ruff not formatting Markdown. The setting

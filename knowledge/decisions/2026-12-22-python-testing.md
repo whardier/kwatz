@@ -13,6 +13,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:00:59Z" }
 
 ## Context
 
+**Derivation.** Origin: an agent proposal that the project owner adopted. The agent wrote the record after the owner
+asked (2026-12-22, 00:57 UTC) for Python conventions to be extracted from a reference codebase, which is not named here.
+Which rules came from that codebase and which from the agent is not recorded. On adoption (01:56 UTC) the owner said:
+"testing is all approved". Sources: the Claude Code session of 2026-12-22; the reference code, which is not in this
+repository.
+
 pytest 9 is the [test runner](2026-12-21-python-toolchain-targets.md), and the
 [code style record](2026-12-22-python-code-style-and-checks.md) puts tests in `tests/` beside `src/`. Nothing yet says
 how tests are organized, what they may fake, or what keeps them hermetic.

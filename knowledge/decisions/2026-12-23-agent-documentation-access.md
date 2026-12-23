@@ -13,6 +13,11 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T05:20:04Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's question, answered by an agent proposal. On 2026-12-23 (05:17 UTC) they
+asked how agents could reach Context7, after an agent reported that it could not. They asked whether the change would
+break the GSD distribution (05:18 UTC) and agreed to the `agent_tools` route (05:19 UTC). They adopted the record the
+same day. Sources: the Claude Code session of 2026-12-23; `.planning/config.json`.
+
 `CLAUDE.md` requires every agent, including subagents, to look libraries up in Context7. A GSD agent can call only
 the tools its `tools` list names. Most lists had no Context7 entry, so those agents, among them the code reviewer,
 the verifier, and the security auditor, could not follow the rule.

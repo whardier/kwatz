@@ -20,6 +20,12 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's request and answers to questions from the agent. On 2026-12-22 (18:28 UTC)
+they asked for a record on uv workspaces. In the Phase 1 discussion (23:25 to 23:26 UTC) they chose a version per
+package over the single version the agent recommended, chose the tag form, and took the recommended options for a
+virtual root and tests in each package. They adopted the record on 2026-12-23. Sources: the Claude Code session of
+2026-12-22; `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; uv's documentation.
+
 On 2026-12-22 the project owner asked to "record a decision to use uv workspaces specifically", because "this will
 be a multi-package setup where we will have kwatz-core" and, in time, "a modular system for ingest capabilities and
 indexing solutions, and the reasoning systems able to help with synthesis." They also said: "I plan on just using a

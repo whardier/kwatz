@@ -13,6 +13,11 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T00:55:21Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statement. On 2026-12-22 (00:54 UTC) they asked for a record with three
+points: use the zoned timestamp from the Python Whenever project, relate it to the RFC for that format, and have every
+parser understand the format. The agent added the alternatives. The record was agreed when it was written. Sources: the
+Claude Code session of 2026-12-22; RFC 9557; Whenever's documentation.
+
 The project ingests, stores, and retrieves material, so timestamps cross many boundaries: files, indexes, tool output,
 and anything an MCP client reads. A timestamp that carries only a UTC offset loses the time zone it was recorded in,
 and a naive one loses even the offset.

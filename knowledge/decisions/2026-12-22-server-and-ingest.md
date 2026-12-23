@@ -14,6 +14,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statements, with the polling rule from research. On 2026-12-22 they were
+undecided at first (20:00 and 20:14 UTC), put ingest coordination in the core (20:19 UTC), and concluded that a server
+has to run at all times in answer to point 3 of the architectural review, which raised two writers on flat files (20:35
+UTC). The wording was tentative: "it's starting to feel like". Polling instead of webhooks comes from research. Sources:
+the Claude Code session of 2026-12-22; `.planning/PROJECT.md`, Key Decisions; `.planning/research/`.
+
 `.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
 defined on 2026-12-22. The project owner had not decided whether ingest should go through a running server or be
 journaled elsewhere and picked up. They said: "ingest coordination needs to be in core somehow.. and ingest modules for

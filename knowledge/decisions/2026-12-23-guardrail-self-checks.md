@@ -20,6 +20,10 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T07:27:10Z" }
 
 ## Context
 
+**Derivation.** Origin: an agent proposal; the project owner has not been asked. The tests were proposed in the Phase 1
+research and extended by the gap-closure plans of that phase. Sources:
+`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`; plans 07, 12, and 13 of that phase.
+
 A check can silently stop covering something. The tests were proposed while roadmap Phase 1 was planned
 (`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). Hooks over the whole tree come from the plan that added
 them (`.planning/phases/01-workspace-and-guardrails/01-07-PLAN.md`). The project owner has not been asked.

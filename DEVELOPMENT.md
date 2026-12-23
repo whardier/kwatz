@@ -301,6 +301,9 @@ with YAML frontmatter, tracked in Git, read and written directly with no server.
 - **A decision file is named by date and area of work,** such as `2026-12-22-python-testing.md`. The name does not
   state the answer, so it still fits when the answer grows. A decision not to use, build, or do something is the
   exception: it is named `no-<thing>`, such as `2026-12-22-no-authentication.md`.
+- **Context opens with a Derivation paragraph.** It says who or what the decision came from, how it was reached,
+  whether the owner took an agent's recommendation, and which sources support it. It separates what the owner decided
+  from what an agent filled in.
 - **A record is a draft until the project owner agrees to it.** A draft may be rewritten freely.
 - **An adopted record is not edited again.** An adjustment is a new dated record that links back to the one it builds
   on and says what changed, so the trajectory can be followed. A replacement marks the old record deprecated and

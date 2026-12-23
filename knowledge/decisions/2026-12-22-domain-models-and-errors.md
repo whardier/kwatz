@@ -13,6 +13,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 
 ## Context
 
+**Derivation.** Origin: an agent proposal that the project owner adopted. The session shows no statement from the owner
+about domain models or errors. The agent wrote the record after the owner asked (2026-12-22, 00:57 UTC) for Python
+conventions to be extracted from a reference codebase, which is not named here. The owner adopted the record with six
+others in one message (01:56 UTC): "ok adopt all that seem good to adopt". Sources: the Claude Code session of
+2026-12-22; the reference code, which is not in this repository.
+
 The project [follows hexagonal architecture](2026-12-22-hexagonal-architecture.md). The core needs a consistent way to
 hold data and to say what went wrong, one that does not depend on a validation or web library.
 

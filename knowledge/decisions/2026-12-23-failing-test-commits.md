@@ -16,6 +16,11 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's answer to a question from the agent. While Phase 1 was planned (2026-12-23,
+00:15 UTC) the agent asked how a commit with a failing test should be made. The owner chose `SKIP=pytest,ty`, the option
+the agent recommended. Sources: the Claude Code session of 2026-12-23; D-17 in
+`.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`.
+
 Test-driven work commits a failing test first, which the hooks would refuse. The project owner answered this on
 2026-12-23 while roadmap Phase 1 was planned (D-17 in `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`;
 findings in `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.

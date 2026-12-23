@@ -19,6 +19,12 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T01:23:44Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's answers for the scheme, and an agent proposal for the settings. In the Phase
+1 discussion (2026-12-22, 23:25 to 23:26 UTC) the owner chose a version per package and the tag form
+`<package>/v<version>`. The hatch-vcs settings that make it work were proposed in the Phase 1 research, and the owner
+has not been asked about them. Sources: the Claude Code session of 2026-12-22;
+`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`.
+
 hatch-vcs needs extra settings for tags with a `/` prefix. Proposed while roadmap Phase 1 was planned
 (`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`) and built in that phase. The project owner has not been
 asked.

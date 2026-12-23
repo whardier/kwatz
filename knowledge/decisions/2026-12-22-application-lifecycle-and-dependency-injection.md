@@ -13,6 +13,12 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's request, filled in by an agent proposal. On 2026-12-22 (01:06 UTC) they
+asked for dependency injection and connector teardown within DDD and hexagonal rules, and pointed to the lifespan
+handling in another codebase of theirs, which is not named here. The agent wrote the rules from that code. The owner
+adopted the record with six others in one message (01:56 UTC): "ok adopt all that seem good to adopt". Sources: the
+Claude Code session of 2026-12-22; the reference code, which is not in this repository.
+
 The project [follows hexagonal architecture](2026-12-22-hexagonal-architecture.md) and is
 [async first on FastAPI](2026-12-22-python-service-runtime.md). The user asked on 2026-12-22 that it adhere to DDD and
 hexagonal architecture while also enabling dependency injection, and that every connector brought forward in the

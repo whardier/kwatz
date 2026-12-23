@@ -50,10 +50,24 @@ The `okf-generate` skill has the full format rules. Load it for anything beyond 
    # Use SQLite for the local index
 
    ## Context
+
+   **Derivation.** Origin: <who or what the decision came from>. <How it was reached.> Sources: <where to check it>.
+
    ## Decision
    ## Alternatives considered
    ## Consequences
    ```
+
+   Context opens with the Derivation paragraph. It says how the content was derived, so the owner can tell what they
+   decided from what an agent filled in:
+
+   - **Origin** is one of: the project owner's own statement; the project owner's answer to a question from the agent;
+     an agent proposal that the project owner adopted; an agent proposal the project owner has not been asked about;
+     research. Combine them when a record has several parts, and say which part is which.
+   - For an answer to a question, say whether the owner took the option the agent recommended or chose otherwise.
+   - **Sources** name what supports it: the session and its date, a `.planning/` file, a skill, outside
+     documentation. Do not name a codebase the owner asked to keep out of the records.
+   - Write only what the session, the files, or the owner shows. When the origin of a part is not known, say so.
 
    Every decision file states its ADR status in the frontmatter as `x-adr-status`. Never leave it out. It takes five
    values, after the usual ADR statuses:

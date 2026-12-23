@@ -16,6 +16,11 @@ which mode, is not decided." This record settles it and changes nothing else in 
 
 ## Context
 
+**Derivation.** Origin: the project owner's answer to a question from the agent. While a skill sync was planned
+(2026-12-22, 06:25 UTC) the agent asked what to do about the undecided async test plugin. The owner answered:
+"pytest-asyncio.. we will be testing more than just fastapi async." Strict mode is what the `python-testing` skill
+already taught. Sources: the Claude Code session of 2026-12-22; the `python-testing` skill.
+
 The project is [async first](2026-12-22-python-service-runtime.md), so most tests are coroutines and need a plugin to
 run them. The `python-testing` skill already taught pytest-asyncio in strict mode, without a decision behind it. The
 question came up while planning the skill sync of 2026-12-22.

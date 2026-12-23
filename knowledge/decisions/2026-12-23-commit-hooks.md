@@ -18,6 +18,12 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T07:29:40Z" }
 
 ## Context
 
+**Derivation.** Origin: an agent proposal that the project owner adopted afterwards. The phase verification found the
+gap, and the agent proposed and built the change in the gap-closure plans of Phase 1 without asking the owner. On
+2026-12-23 the owner accepted one of its risks (15:25 UTC, "this is acceptable and was over focused on") and adopted the
+record. Sources: the Claude Code session of 2026-12-23;
+`.planning/phases/01-workspace-and-guardrails/01-VERIFICATION.md`; plans 09, 12, and 13 of that phase.
+
 Merges ran no check. For a merge without conflicts Git runs `pre-merge-commit`, not `pre-commit`, and `prek.toml`
 named only the second. Two branches that each passed could merge into a tree that broke an import contract, with
 nothing reported. Work reaches `main` through merges in this repository. The phase verification found this

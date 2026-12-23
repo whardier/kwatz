@@ -12,6 +12,10 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statements. They said it in the project description (2026-12-22, 20:00
+UTC) and again in answer to point 10 of the architectural review (20:35 UTC). They moved the record to provisional on
+2026-12-23. Sources: the Claude Code session of 2026-12-22; `.planning/PROJECT.md`, Key Decisions.
+
 `.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
 defined on 2026-12-22. The project owner said at the start: "It is meant to be run locally without any authentication
 for now.. but may one day need to support general authentication." When the review raised an unauthenticated server

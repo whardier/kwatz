@@ -13,6 +13,13 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 
 ## Context
 
+**Derivation.** Origin: an agent proposal that the project owner adopted. The session shows no statement from the owner
+that asks for these rules. The agent wrote the record with the other Python records of 2026-12-22, after the owner asked
+(00:57 UTC) for Python conventions to be extracted from a reference codebase, which is not named here. Which rules came
+from that codebase and which from the agent is not recorded. The owner adopted the record with six others in one message
+(01:56 UTC): "ok adopt all that seem good to adopt". Sources: the Claude Code session of 2026-12-22; the reference code,
+which is not in this repository.
+
 [uv manages dependencies and the lockfile](2026-12-21-python-toolchain-targets.md), and the project
 [runs primarily in Docker](2026-12-21-container-platforms.md) on `linux/amd64` and `linux/arm64`.
 How a dependency is declared, how soon a new release may be taken, and how images and CI actions are referenced were

@@ -20,6 +20,11 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T04:15:30Z" }
 
 ## Context
 
+**Derivation.** Origin: an agent proposal; the project owner has not been asked. The guard settings were proposed in the
+Phase 1 research, and the phase verification and plan 10 changed them. Whether the owner accepts each open limit is the
+pending fifth test of the phase's UAT. Sources: `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`,
+`01-VERIFICATION.md`, `01-10-PLAN.md`, and `01-UAT.md` in the same directory.
+
 The workspace has no `src/` at its root. The guard settings were proposed while roadmap Phase 1 was planned
 (`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The verification of Phase 1 found that the guards
 covered less than the testing record says: other socket calls, test collection, and fixture teardown were open, and code

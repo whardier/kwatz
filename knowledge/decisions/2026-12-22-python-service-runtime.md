@@ -13,6 +13,10 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statement. On 2026-12-22 (00:57 UTC) they said the project "will not run
+in AWS Lambda or use Power Tools, and will instead rely on things like FastAPI, async I/O", and asked for a record of
+async-first development. The record was agreed when it was written. Sources: the Claude Code session of 2026-12-22.
+
 The [toolchain targets](2026-12-21-python-toolchain-targets.md) leave open what the code runs on and whether it is
 synchronous or asynchronous. Both are hard to change later. Conventions for a function runtime (a handler per event,
 a process frozen between invocations, a vendor toolkit for logging, tracing, and routing) differ from those for a

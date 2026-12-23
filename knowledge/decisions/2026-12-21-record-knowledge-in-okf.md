@@ -15,6 +15,11 @@ generated: { by: "claude-code/claude-opus-5-6", at: "2026-12-22T19:17:43Z" }
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statement. On 2026-12-21 (22:48 and 22:53 UTC) they asked for
+documentation, ADR, arc42, and GSD decisions to feed one OKF bundle, steered from `CLAUDE.md`, using "the standard OKF
+from google". The rule on file names is theirs, from 2026-12-22 (01:11 UTC). The agent wrote the remaining rules from
+the OKF specification. Sources: the Claude Code session of those dates; the OKF v0.3 specification.
+
 Decisions get made in several places: GSD phases, ADRs, arc42 documents, and ordinary sessions. The project owner wants
 all of them to feed one knowledge base that agents contribute to as they work, using the standard Open Knowledge Format
 and nothing tied to openknowledge.com.

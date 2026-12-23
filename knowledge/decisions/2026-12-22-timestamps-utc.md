@@ -18,6 +18,11 @@ format still apply; this one fixes the zone of a stored value to UTC.
 
 ## Context
 
+**Derivation.** Origin: the project owner's own statement and answer to a question from the agent. On 2026-12-22 they
+leaned toward UTC in answer to point 5 of the architectural review (20:35 UTC) and gave the answer quoted below when
+requirements were scoped (21:01 UTC). They adopted the record on 2026-12-23. Sources: the Claude Code session of
+2026-12-22; `.planning/PROJECT.md`, Key Decisions.
+
 `.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
 defined on 2026-12-22. The project owner first leaned toward dropping the named-zone requirement, and then decided:
 "persist in UTC without retaining original offsets and always conform indexing to UTC for range queries.. in the API

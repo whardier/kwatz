@@ -13,6 +13,13 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
 
 ## Context
 
+**Derivation.** Origin: an agent proposal that the project owner adjusted and adopted. The agent wrote the record after
+the owner asked (2026-12-22, 00:57 UTC) for Python conventions to be extracted from a reference codebase, which is not
+named here. The owner said (01:02 UTC) that the Ruff rules will be adjusted as the project goes on and that the record
+builds on the `python-code-style` skill, and on adoption (01:56 UTC): "prek is approved and should be standard".
+Sources: the Claude Code session of 2026-12-22; the `python-code-style` skill; the reference code, which is not in this
+repository.
+
 [Ruff and ty are the lint, format, and type tools](2026-12-21-python-toolchain-targets.md), on Python 3.14. How code
 is written, what the tools are set to, when they run, and whether CI and a developer's machine run the same checks
 were not recorded.
