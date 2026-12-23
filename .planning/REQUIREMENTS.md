@@ -6,7 +6,8 @@ locally, complete and current, organized by time, so that a query's completeness
 
 ## v1 Requirements
 
-Requirements for milestone 1, Mirror (the write side). Each maps to one roadmap phase.
+Requirements for milestone 1, Mirror (the write side). Each maps to one roadmap phase, except WORK-05, which is split
+between two (see [Traceability](#traceability)).
 
 ### Workspace
 
@@ -201,7 +202,7 @@ Filled in during roadmap creation.
 | WORK-02 | Phase 1 | Pending |
 | WORK-03 | Phase 1 | Pending |
 | WORK-04 | Phase 1 | Pending |
-| WORK-05 | Phase 1 | Pending |
+| WORK-05 | Phase 1 (import ban), Phase 4 (aiohttp) | Pending |
 | CONF-01 | Phase 4 | Pending |
 | CONF-02 | Phase 4 | Pending |
 | CONF-03 | Phase 4 | Pending |
@@ -277,6 +278,10 @@ Filled in during roadmap creation.
 - Mapped to phases: 74
 - Unmapped: 0
 
+**WORK-05 is split.** Phase 1 delivers "no project code imports `httpx` or a fork of it". Phase 4 makes "outbound HTTP
+uses aiohttp" true, because its CLI makes the project's first HTTP calls. GSD marks the requirement complete at the end
+of each phase that lists it, so the whole of it is met only after Phase 4.
+
 ---
 *Requirements defined: 2026-12-22*
-*Last updated: 2026-12-22 after initial definition*
+*Last updated: 2026-12-23, WORK-05 split between Phase 1 and Phase 4*

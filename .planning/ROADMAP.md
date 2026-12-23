@@ -137,7 +137,7 @@ bodies matters most, because a bad answer changes scope.
 ### Phase 4: Server, CLI, and Docker
 **Goal**: An operator runs Kwatz in Docker and drives an ingest end to end from the command line, with a fake source standing in for the upstreams
 **Depends on**: Phase 3
-**Requirements**: SRV-01, SRV-02, SRV-03, SRV-04, CONF-01, CONF-02, CONF-03, CONF-04, CLI-01, CLI-03, CLI-04, RUN-01
+**Requirements**: SRV-01, SRV-02, SRV-03, SRV-04, CONF-01, CONF-02, CONF-03, CONF-04, CLI-01, CLI-03, CLI-04, RUN-01, WORK-05
 **Success Criteria** (what must be TRUE):
   1. The operator starts the server in Docker and sees it report healthy and ready; it answers on the loopback interface only and rejects a request with an unexpected host or origin (SRV-01, SRV-02, SRV-03)
   2. From the CLI, run directly or through Docker, the operator starts, stops, and resumes ingest for one scope; a backfill whose container was killed continues from its checkpoint without repeating finished work (CLI-01, CLI-04, RUN-01)
@@ -157,7 +157,8 @@ bodies matters most, because a bad answer changes scope.
 named volume and on a bind mount; whether `rg` on the host can read what the container wrote.
 
 **Planning notes**: The CLI makes the project's first HTTP calls, to the server, so the second half of WORK-05,
-"outbound HTTP uses aiohttp", is made true here. Phase 1 delivered only the import ban.
+"outbound HTTP uses aiohttp", is made true here. Phase 1 delivered only the import ban, so WORK-05 may already read
+complete when this phase starts, and it still needs a plan here.
 
 ### Phase 5: Run Control and Coverage
 **Goal**: Kwatz keeps scopes current unattended and within each source's limits, and can state what it looked at, as whom, when, and what is missing

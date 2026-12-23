@@ -318,16 +318,20 @@ packages/
   kwatz-core/
     pyproject.toml
     src/kwatz_core/{__init__.py, py.typed, domain/__init__.py, use_cases/__init__.py}
-    tests/unit/test_package.py
+    tests/unit/{test_package.py, domain/.gitkeep, use_cases/.gitkeep}
+    tests/{integration,functional}/.gitkeep
   kwatz-<other>/
     pyproject.toml
     src/kwatz_<other>/{__init__.py, py.typed}
     tests/unit/test_package.py
+    tests/{integration,functional}/.gitkeep
 tests/functional/{test_contracts.py, test_guards.py, test_dependencies.py, test_workspace.py}
 ```
 
 `domain/` and `use_cases/` exist so the core's own layer contract has something to check. `ports` live in `domain/`
-per the hexagonal record. Create `integration/` and `functional/` directories only when they hold a test.
+per the hexagonal record. Every package gets `tests/unit/`, `tests/integration/`, and `tests/functional/` from the
+start, per D-06. Git does not track an empty directory, so an empty `.gitkeep` holds one until its first test.
+(Corrected on 2026-12-23: this research first advised waiting for the first test, which no record says.)
 
 **Declared member dependencies:** the four capability packages declare `kwatz-core`; `kwatz-server` declares
 `kwatz-core` and the four capability packages; `kwatz-core` and `kwatz-cli` declare none. For the CLI that holds only
