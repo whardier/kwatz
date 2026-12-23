@@ -49,6 +49,9 @@ def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subp
         ),
         pytest.param("packages", "kwatz_ingest_github", "import kwatz_ingest_jira_cloud", id="github-imports-jira"),
         pytest.param("packages", "kwatz_ingest_jira_cloud", "import kwatz_ingest_github", id="jira-imports-github"),
+        pytest.param(
+            "packages", "kwatz_ingest_jira_cloud", "import kwatz_ingest_confluence_cloud", id="jira-imports-confluence"
+        ),
     ],
 )
 def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, code: str) -> None:
