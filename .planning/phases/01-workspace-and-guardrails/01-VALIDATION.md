@@ -3,9 +3,9 @@ phase: "01"
 slug: "workspace-and-guardrails"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-22"
 ---
 
@@ -21,10 +21,10 @@ created: "2026-12-22"
 | Property | Value |
 |----------|-------|
 | **Framework** | pytest 9.2.0, with asyncio, socket, typeguard, and cov plugins |
-| **Config file** | root `pyproject.toml` `[tool.pytest]` (none yet, Wave 0 creates it) |
+| **Config file** | root `pyproject.toml` `[tool.pytest]` |
 | **Quick run command** | `uv run pytest --no-cov -q` |
 | **Full suite command** | `uv run poe check` |
-| **Estimated runtime** | not yet measured |
+| **Estimated runtime** | about 5 s of tests (58) |
 
 ---
 
@@ -34,7 +34,7 @@ created: "2026-12-22"
 - **After every plan wave:** Run `uv run poe check`
 - **Before `/gsd-verify-work`:** `uv run poe check`, `uv run --no-sync prek run --all-files`, and the clean-clone step
   must be green
-- **Max feedback latency:** 60 seconds (target, not yet measured)
+- **Max feedback latency:** 60 seconds (target; tests take about 5 s)
 
 ---
 
@@ -44,14 +44,14 @@ Task IDs are those of the phase's PLAN.md files.
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|
-| WORK-01 | seven packages build and import | smoke | `uv run pytest packages -q --no-cov` | ❌ W0 | ⬜ pending |
-| WORK-01 | a clean clone syncs | smoke | `git clone . "$d/c" && uv sync --locked --directory "$d/c"` | gate step | ⬜ pending |
-| WORK-02 | violations rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ❌ W0 | ⬜ pending |
-| WORK-03 | one command, same checks on commit | smoke | `uv run poe check && uv run --no-sync prek run --all-files` | ❌ W0 | ⬜ pending |
-| WORK-04 | LFS image and both hook kinds | smoke | `git lfs ls-files \| grep docs/assets/kwatz.jpg && git hook list pre-commit && test -x .git/hooks/pre-push` | ✅ | ⬜ pending |
-| WORK-05 | `httpx` and forks rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ❌ W0 | ⬜ pending |
-| DOCS-01 | README shows image and setup | smoke + review | `grep -n 'docs/assets/kwatz.jpg\|poe setup' README.md` | ✅ | ⬜ pending |
-| DOCS-02 | records valid, statuses as chosen | smoke | `uv run --no-project --with pyyaml .claude/skills/okf-generate/scripts/validate.py knowledge --strict` | ✅ | ⬜ pending |
+| WORK-01 | seven packages build and import | smoke | `uv run pytest packages -q --no-cov` | ✅ | ✅ green |
+| WORK-01 | a clean clone syncs | smoke | `git clone . "$d/c" && uv sync --locked --directory "$d/c"` | gate step | ✅ green |
+| WORK-02 | violations rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ✅ | ✅ green |
+| WORK-03 | one command, same checks on commit | smoke | `uv run poe check && uv run --no-sync prek run --all-files` | ✅ | ✅ green |
+| WORK-04 | LFS image and both hook kinds | smoke | `git lfs ls-files \| grep docs/assets/kwatz.jpg && git hook list pre-commit && test -x .git/hooks/pre-push` | ✅ | ✅ green |
+| WORK-05 | `httpx` and forks rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ✅ | ✅ green |
+| DOCS-01 | README shows image and setup | smoke + review | `grep -n 'docs/assets/kwatz.jpg\|poe setup' README.md` | ✅ | ✅ green |
+| DOCS-02 | records valid, statuses as chosen | smoke | `uv run --no-project --with pyyaml .claude/skills/okf-generate/scripts/validate.py knowledge --strict` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -59,11 +59,11 @@ Task IDs are those of the phase's PLAN.md files.
 
 ## Wave 0 Requirements
 
-- [ ] root `pyproject.toml`, the seven members, `uv.lock`, `.python-version`
-- [ ] root `conftest.py`
-- [ ] `packages/*/tests/unit/test_package.py`
-- [ ] `tests/functional/test_contracts.py` (written before the contracts, for a red start)
-- [ ] `tests/functional/test_guards.py`, `test_workspace.py`, `test_dependencies.py`
+- [x] root `pyproject.toml`, the seven members, `uv.lock`, `.python-version`
+- [x] root `conftest.py`
+- [x] `packages/*/tests/unit/test_package.py`
+- [x] `tests/functional/test_contracts.py` (written before the contracts, for a red start)
+- [x] `tests/functional/test_guards.py`, `test_workspace.py`, `test_dependencies.py`
 
 ---
 
@@ -78,11 +78,19 @@ Task IDs are those of the phase's PLAN.md files.
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
+
+## Validation Audit 2026-12-23
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
