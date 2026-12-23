@@ -1,0 +1,39 @@
+[project]
+name = "kwatz-server"
+dynamic = ["version"]
+description = "Kwatz server."
+requires-python = ">=3.14"
+dependencies = [
+    "kwatz-core~=0.1",
+    "kwatz-ingest-confluence-cloud~=0.1",
+    "kwatz-ingest-github~=0.1",
+    "kwatz-ingest-jira-cloud~=0.1",
+    "kwatz-storage-filesystem~=0.1",
+]
+
+[build-system]
+requires = ["hatchling~=1.0", "hatch-vcs~=0.5.0", "setuptools-scm~=10.0"]
+build-backend = "hatchling.build"
+
+# The version comes from this package's own tags, kwatz-server/v<version>. The name appears three times here, and all
+# three must agree, or this package takes its version from another package's tags.
+[tool.hatch.version]
+source = "vcs"
+tag-pattern = "^kwatz-server/v(?P<version>.+)$"
+
+[tool.hatch.version.raw-options]
+root = "../.."
+scm = { git = { describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--abbrev=40", "--match", "kwatz-server/v[0-9]*"] } }
+
+# uv does not check the ranges above between workspace members, and uv.lock does not show them. The built package does.
+[tool.uv.sources]
+kwatz-core = { workspace = true }
+kwatz-ingest-confluence-cloud = { workspace = true }
+kwatz-ingest-github = { workspace = true }
+kwatz-ingest-jira-cloud = { workspace = true }
+kwatz-storage-filesystem = { workspace = true }
+
+# uv 0.14 reads only 40-character commit IDs, so it ignores the Git part of these keys in a SHA-256 repository such as
+# this one. A first install gets the right version. After a new tag, run `uv sync --reinstall-package kwatz-server`.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
