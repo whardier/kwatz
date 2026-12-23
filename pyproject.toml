@@ -83,6 +83,8 @@ typeguard-packages = [
     "kwatz_ingest_github",
     "kwatz_ingest_jira_cloud",
     "kwatz_ingest_confluence_cloud",
+    "kwatz_storage_filesystem",
+    "kwatz_server",
 ]
 asyncio_mode = "strict"
 asyncio_default_fixture_loop_scope = "function"
@@ -94,6 +96,8 @@ source = [
     "kwatz_ingest_github",
     "kwatz_ingest_jira_cloud",
     "kwatz_ingest_confluence_cloud",
+    "kwatz_storage_filesystem",
+    "kwatz_server",
 ]
 branch = true
 
@@ -103,6 +107,8 @@ root_packages = [
     "kwatz_ingest_github",
     "kwatz_ingest_jira_cloud",
     "kwatz_ingest_confluence_cloud",
+    "kwatz_storage_filesystem",
+    "kwatz_server",
 ]
 include_external_packages = true
 
@@ -113,7 +119,8 @@ id = "packages"
 name = "Packages depend inward and siblings stay independent"
 type = "layers"
 layers = [
-    "kwatz_ingest_github | kwatz_ingest_jira_cloud | kwatz_ingest_confluence_cloud",
+    "kwatz_server",
+    "kwatz_ingest_github | kwatz_ingest_jira_cloud | kwatz_ingest_confluence_cloud | kwatz_storage_filesystem",
     "kwatz_core",
 ]
 
@@ -143,6 +150,8 @@ source_modules = [
     "kwatz_ingest_github",
     "kwatz_ingest_jira_cloud",
     "kwatz_ingest_confluence_cloud",
+    "kwatz_storage_filesystem",
+    "kwatz_server",
 ]
 forbidden_modules = ["httpx", "httpx2", "httpxyz"]
 allow_indirect_imports = true

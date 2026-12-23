@@ -1,0 +1,30 @@
+[project]
+name = "kwatz-storage-filesystem"
+dynamic = ["version"]
+description = "Filesystem journal storage for Kwatz."
+requires-python = ">=3.14"
+dependencies = ["kwatz-core~=0.1"]
+
+[build-system]
+requires = ["hatchling~=1.0", "hatch-vcs~=0.5.0", "setuptools-scm~=10.0"]
+build-backend = "hatchling.build"
+
+# The version comes from this package's own tags, kwatz-storage-filesystem/v<version>. The name appears three times
+# here, and all three must agree, or this package takes its version from another package's tags.
+[tool.hatch.version]
+source = "vcs"
+tag-pattern = "^kwatz-storage-filesystem/v(?P<version>.+)$"
+
+[tool.hatch.version.raw-options]
+root = "../.."
+scm = { git = { describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--abbrev=40", "--match", "kwatz-storage-filesystem/v[0-9]*"] } }
+
+# uv does not check the range above between workspace members, and uv.lock does not show it. The built package does.
+[tool.uv.sources]
+kwatz-core = { workspace = true }
+
+# uv 0.14 reads only 40-character commit IDs, so it ignores the Git part of these keys in a SHA-256 repository such as
+# this one. A first install gets the right version. After a new tag, run
+# `uv sync --reinstall-package kwatz-storage-filesystem`.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
