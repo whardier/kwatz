@@ -42,6 +42,13 @@ convention = "google"
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
+# httpx and its forks, in all project code, tests included. A dynamic import through importlib is not caught, a limit
+# the project owner accepted.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"httpx".msg = "Outbound HTTP uses aiohttp."
+"httpx2".msg = "Outbound HTTP uses aiohttp."
+"httpxyz".msg = "Outbound HTTP uses aiohttp."
+
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["D"]
 
@@ -83,6 +90,15 @@ branch = true
 [tool.importlinter]
 root_packages = ["kwatz_core"]
 include_external_packages = true
+
+# import-linter sees the packages only. In test code the ban rests on Ruff's banned-api table above.
+[[tool.importlinter.contracts]]
+id = "no-httpx"
+name = "Nothing imports httpx or a fork of it"
+type = "forbidden"
+source_modules = ["kwatz_core"]
+forbidden_modules = ["httpx", "httpx2", "httpxyz"]
+allow_indirect_imports = true
 
 [tool.poe.tasks]
 lint = "ruff check ."
