@@ -1,0 +1,54 @@
+"""A planted violation is rejected.
+
+Each case plants one forbidden import and checks that the rule meant to stop it does. The contract cases run over a
+copy of the workspace, so the real tree is never edited.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.functional
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOLS = Path(sys.executable).parent
+
+
+def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subprocess.CompletedProcess[str]:
+    """Copy the workspace into tmp_path, plant `code` as `<module>.planted`, and run lint-imports over the copy."""
+    shutil.copy(ROOT / "pyproject.toml", tmp_path)
+    shutil.copytree(ROOT / "packages", tmp_path / "packages", ignore=shutil.ignore_patterns("__pycache__"))
+    parts = module.split(".")
+    source = tmp_path / "packages" / parts[0].replace("_", "-") / "src"
+    source.joinpath(*parts, "planted.py").write_text(f"{code}\n", encoding="utf-8")
+    # PYTHONPATH comes before the installed packages, so the contracts read the copy and not the real tree.
+    env = os.environ | {"PYTHONPATH": os.pathsep.join(str(path) for path in tmp_path.glob("packages/*/src"))}
+    command = [str(TOOLS / "lint-imports"), "--no-cache", *options]
+    return subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, check=False)
+
+
+# Each case names the contract it expects to break, so it cannot pass because some other contract broke.
+@pytest.mark.parametrize(
+    ("contract", "module", "code"),
+    [
+        pytest.param("no-httpx", "kwatz_core", "import httpx", id="httpx"),
+        pytest.param("no-httpx", "kwatz_core", "from httpx2 import AsyncClient", id="httpx2"),
+        pytest.param("no-httpx", "kwatz_core", "import httpxyz", id="httpxyz"),
+    ],
+)
+def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, code: str) -> None:
+    result = run_contracts(tmp_path, module, code, "--contract", contract)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert f"{module}.planted" in result.stdout, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("name", ["httpx", "httpx2", "httpxyz"])
+def test_ruff_rejects_in_test_code(name: str) -> None:
+    command = [str(TOOLS / "ruff"), "check", "--stdin-filename", "packages/kwatz-core/tests/unit/test_planted.py", "-"]
+    result = subprocess.run(command, cwd=ROOT, input=f"import {name}\n", capture_output=True, text=True, check=False)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "TID251" in result.stdout, result.stdout + result.stderr

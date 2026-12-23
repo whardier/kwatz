@@ -20,6 +20,8 @@ from typing import NamedTuple
 
 
 class Attribute(NamedTuple):
+    """One registered frontmatter attribute: whether it is required, and the values it may hold."""
+
     required: bool
     values: tuple[str, ...] | None  # None accepts any value.
 
@@ -61,6 +63,7 @@ def frontmatter(path: pathlib.Path) -> dict[str, str] | None:
 
 
 def check_attributes(path: pathlib.Path, meta: dict[str, str]) -> list[str]:
+    """Return the problems with a file's x-adr-* and x-arc42-* attributes."""
     problems: list[str] = []
     concept_type = meta.get("type", "")
     registered = ATTRIBUTES.get(concept_type, {})
@@ -72,8 +75,8 @@ def check_attributes(path: pathlib.Path, meta: dict[str, str]) -> list[str]:
             problems.append(f"{path}: {key} belongs on type {owner!r}, found on {concept_type!r}")
         elif key not in registered:
             problems.append(f"{path}: {key} is not a registered attribute; add it to ATTRIBUTES and the standards file")
-        elif registered[key].values is not None and value not in registered[key].values:
-            problems.append(f"{path}: {key} is {value!r}; expected one of {', '.join(registered[key].values)}")
+        elif (allowed := registered[key].values) is not None and value not in allowed:
+            problems.append(f"{path}: {key} is {value!r}; expected one of {', '.join(allowed)}")
     for key, attribute in registered.items():
         if attribute.required and not meta.get(key):
             problems.append(f"{path}: {key} is required on type {concept_type!r}")
@@ -81,6 +84,7 @@ def check_attributes(path: pathlib.Path, meta: dict[str, str]) -> list[str]:
 
 
 def check_decision(path: pathlib.Path, meta: dict[str, str], index: str) -> list[str]:
+    """Return the problems with a decision's OKF status, superseded_by, and index line."""
     adr_status = meta.get("x-adr-status")
     if adr_status not in OKF_STATUS:
         return []  # check_attributes has reported it.
@@ -101,6 +105,7 @@ def check_decision(path: pathlib.Path, meta: dict[str, str], index: str) -> list
 
 
 def main() -> int:
+    """Check every file under knowledge/, print each problem, and return 1 if there is any."""
     index = (DECISIONS / "index.md").read_text(encoding="utf-8")
     problems: list[str] = []
     for path in sorted(KNOWLEDGE.rglob("*.md")):
