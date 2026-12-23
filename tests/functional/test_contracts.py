@@ -70,6 +70,13 @@ def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subp
         ),
         pytest.param("packages", "kwatz_storage_filesystem", "import kwatz_ingest_github", id="storage-imports-source"),
         pytest.param("packages", "kwatz_storage_filesystem", "import kwatz_server", id="storage-imports-server"),
+        pytest.param("packages", "kwatz_cli", "import kwatz_server", id="cli-imports-server"),
+        pytest.param("cli-is-a-client", "kwatz_cli", "import kwatz_storage_filesystem", id="cli-imports-storage"),
+        pytest.param("cli-is-a-client", "kwatz_cli", "import kwatz_ingest_github", id="cli-imports-github"),
+        pytest.param("cli-is-a-client", "kwatz_cli", "import kwatz_ingest_jira_cloud", id="cli-imports-jira"),
+        pytest.param(
+            "cli-is-a-client", "kwatz_cli", "import kwatz_ingest_confluence_cloud", id="cli-imports-confluence"
+        ),
     ],
 )
 def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, code: str) -> None:
@@ -85,6 +92,7 @@ def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, cod
         pytest.param("kwatz_core.use_cases", "import kwatz_core.domain", id="use-cases-import-domain"),
         pytest.param("kwatz_ingest_github", "import kwatz_core", id="adapter-imports-core"),
         pytest.param("kwatz_server", "import kwatz_storage_filesystem", id="server-imports-adapter"),
+        pytest.param("kwatz_cli", "import kwatz_core", id="cli-imports-core"),
     ],
 )
 def test_import_contracts_allow(tmp_path: Path, module: str, code: str) -> None:
