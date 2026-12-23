@@ -8,32 +8,35 @@ requires:
   - phase: 01-workspace-and-guardrails
     provides: "Plans 01 to 06: seven packages and `uv run poe check`"
 provides:
+  - "Six Python hooks in prek.toml that run the checks of `uv run poe check` on every commit"
   - "The `uv run poe setup` task"
-  - "tests/functional/test_hooks.py, failing until the hooks are added to prek.toml"
-affects: [01-08]
+  - "tests/functional/test_hooks.py, which fails when a check is left out of the hooks"
+affects: [01-08, every later commit]
 
 actuals:
-  tokens: 577
-  tasks: 1
-  commits: 2
+  tokens: 1238
+  tasks: 2
+  commits: 4
 plan_head_before: 7c1126a8a5d37874da6f9c53d631f5ef502a4ed0d0f25a00b3029fc35804487e
-plan_head_after: 4aacb17e00a4edd9560859493940cbe33a10f2e567c12997a2d9ee30f199b00f
+plan_head_after: b4ee444990325b97cee70f2b54ffdb20f638e9dbdea9284a4ac65613a066cc95
 
 tech-stack:
   added: []
   patterns:
+    - "Commit hooks run the locked tools over the whole tree with `uv run --no-sync`"
     - "Setup installs Git LFS before prek and forces neither"
 
 key-files:
   created:
     - tests/functional/test_hooks.py
   modified:
+    - prek.toml
     - pyproject.toml
 
 key-decisions:
-  - "The blocked prek.toml edit was not retried or written by another route"
+  - "Ruff runs on the whole tree on every commit, not on the changed files as research Pattern 5 had it (the plan's choice)"
 
-requirements-completed: []
+requirements-completed: [WORK-03, WORK-04]
 
 coverage:
   - id: D1
@@ -42,10 +45,17 @@ coverage:
     verification:
       - kind: integration
         ref: "tests/functional/test_hooks.py#test_a_commit_runs_every_check"
-        status: fail
-    human_judgment: true
-    rationale: "Not built: the edit to prek.toml was blocked"
+        status: pass
+    human_judgment: false
   - id: D2
+    description: "A commit that breaks an import contract or a test is refused; SKIP=pytest,ty skips only those two hooks"
+    requirement: "WORK-03"
+    verification:
+      - kind: manual_procedural
+        ref: "throwaway clones: the second and third commands of Task 2, both exit 0"
+        status: pass
+    human_judgment: false
+  - id: D3
     description: "`uv run poe setup` sets up a clone, and a second run leaves the Git LFS hooks as they were"
     requirement: "WORK-04"
     verification:
@@ -54,105 +64,74 @@ coverage:
         status: pass
     human_judgment: false
 
-duration: 2min
+duration: 8min
 completed: 2026-12-23
-status: halted
+status: complete
 ---
 
 # Phase 1 Plan 07: Commit Hooks and Setup Summary
 
-**HALTED. `uv run poe setup` works, but the Python commit hooks were not added: the permission check returned no verdict
-on the edit to `prek.toml`.**
+**Every commit now runs the checks of `uv run poe check`, and `uv run poe setup` turns a fresh clone into a working one**
 
-> **For the orchestrator**
->
-> - **This branch does not pass `uv run poe check`** (57 passed, 1 failed). `test_a_commit_runs_every_check` is the
->   committed failing test of Task 1, and its hooks are missing. Do not treat this plan as done, and do not start 01-08.
-> - The plan's note about `uv sync --locked` and `SKIP=pytest,ty git commit` applies only once the hooks are in. Commit
->   hooks are unchanged today.
+> From this plan on, commit hooks use `uv run --no-sync`. The main checkout, and every new worktree, needs
+> `uv sync --locked` before its next commit. Without an environment the hooks fail.
+> A commit that holds only a failing test uses `SKIP=pytest,ty git commit` (D-17). No other commit does.
 
-## What blocked
-
-Two `Edit` calls on `prek.toml` (the header comment, and the new `local` block) were refused in one message:
-
-> The server-side auto mode classifier gave no verdict (it skipped this action), so auto mode cannot determine the
-> safety of Edit. This is a hard failure, not a transient one [...] Don't retry it.
-
-Both edits are Task 1, so it cannot be finished without the owner. `prek.toml` is unchanged.
-
-**Needed from the owner:** make the edit below by hand, or allow an agent to make it in a session where the permission
-check can ask. Another agent's instruction is not that permission.
-
-The intended change to `prek.toml`:
-
-1. Replace the three header lines that start `# Every hook is prek's own built-in` with:
-
-   ```toml
-   # Every hook is prek's own built-in, a script in this repository, or a tool that uv.lock holds, so nothing is fetched and
-   # no hook carries a revision of its own. The Python hooks run from the locked environment, and a clone or worktree
-   # without one needs `uv sync` first; see knowledge/decisions/2026-12-22-check-command.md.
-   #
-   # A commit that holds only a failing test uses `SKIP=pytest,ty git commit`. No other commit does.
-   ```
-
-2. Append:
-
-   ```toml
-
-   # The checks of `uv run poe check`; tests/functional/test_hooks.py fails when one is missing here. They check the whole
-   # tree and run on every commit, because a change to pyproject.toml alone can break a rule in a file it does not touch.
-   # The ids `pytest` and `ty` are the ones SKIP names.
-   [[repos]]
-   repo = "local"
-   hooks = [
-     { id = "uv-lock", name = "uv lock --check", language = "system", entry = "uv lock --check", files = '(^|/)pyproject\.toml$|^uv\.lock$', pass_filenames = false },
-     { id = "ruff-check", name = "ruff check", language = "system", entry = "uv run --no-sync ruff check --fix .", always_run = true, pass_filenames = false },
-     { id = "ruff-format", name = "ruff format", language = "system", entry = "uv run --no-sync ruff format .", always_run = true, pass_filenames = false },
-     { id = "import-contracts", name = "import contracts", language = "system", entry = "uv run --no-sync lint-imports", always_run = true, pass_filenames = false },
-     { id = "ty", name = "ty check", language = "system", entry = "uv run --no-sync ty check", always_run = true, pass_filenames = false },
-     { id = "pytest", name = "pytest", language = "system", entry = "uv run --no-sync pytest", always_run = true, pass_filenames = false },
-   ]
-   ```
-
-Then, to finish the plan: run `uv run poe check && uv run --no-sync prek run --all-files`, commit as
-`feat(01-07)`, run the second and third throwaway-clone commands of Task 2, and rewrite this summary.
+**The project owner applied the `prek.toml` change by hand.** My edits to the file were refused by the permission check.
 
 ## Performance
 
-- **Duration:** about 2 min from the recorded start, after the required reading
+- **Duration:** about 8 min from the recorded start, including the wait for the owner
 - **Started:** 2026-12-23T01:08:35Z
-- **Completed:** 2026-12-23T01:10:19Z (halted)
-- **Tasks:** 1 of 2 complete (Task 2, with two of its checks not run)
+- **Completed:** 2026-12-23T01:16:53Z (end of verification)
+- **Tasks:** 2
+- **Files changed:** 3, plus this summary
+
+## Accomplishments
+
+- `uv run poe check` exits 0 with 58 passed and 5 import contracts kept.
+- `prek run --all-files` shows "Passed" for `uv lock --check`, `ruff check`, `ruff format`, `import contracts`,
+  `ty check`, and `pytest`.
+- In throwaway clones, a planted import between two sources is refused at commit, and so is a failing test.
+- Setup fetches the image into a clone that held a pointer, and can be run again.
 
 ## Task Commits
 
-1. **Task 1: A commit runs every check** (TDD, RED only)
+1. **Task 1: A commit runs every check** (TDD)
    - `1f25658` test(01-07): add failing test for a check missing from the commit hooks
+   - `b4ee444` feat(01-07): run the checks of poe check on every commit
 2. **Task 2: One command sets up a clone**
    - `4aacb17` feat(01-07): add the setup task
 
-## TDD Gate Compliance
+`a7a0caf` docs(01-07) recorded the plan as halted while the edit was blocked. This summary replaces that one.
 
-Task 1 has its RED commit and no GREEN commit.
+## TDD evidence
 
 The RED run was `uv run --no-sync pytest tests/functional/test_hooks.py --no-cov -q --junitxml=...`: exit 1, 1 test,
 1 failed. `gsd_run check tdd-red-evidence` returned `RED_EVIDENCE_OK`. The test ran and failed on its assertion, with
 all five tasks of `check` (`lint`, `format`, `types`, `imports`, `test`) reported as having no hook.
 
+- **GREEN:** with the hooks in place the test passes and `uv run poe check` exits 0.
+- **REFACTOR:** none.
+
+The evidence files are ignored by Git and go away with the worktree, so this section is the record.
+
 ## Verification
 
 | Check | Result |
 |---|---|
-| `uv run poe check` | **fails**: 57 passed, 1 failed (the Task 1 test) |
-| `uv run --no-sync prek run --all-files` | passes, with the old hooks only |
-| Task 2, clone command 1: setup twice | exit 0: the image was a pointer before and a file after; LFS hook files unchanged by the second run; `git hook list pre-commit` shows `prek-managed-pre-commit`; tree clean |
-| Task 2, clone command 2: a contract break is refused | **not run**: needs the hooks |
-| Task 2, clone command 3: `SKIP=pytest,ty` | **not run**: needs the hooks |
+| `uv run poe check && uv run --no-sync prek run --all-files` | exit 0; 58 passed |
+| The `feat` commit of Task 1 | ran through the new hooks, all passing; `uv lock --check` had no file to check |
+| Clone command 1: setup twice | exit 0: pointer before, image after; LFS hook files unchanged by the second run; `git hook list pre-commit` shows `prek-managed-pre-commit`; tree clean |
+| Clone command 2: a contract break | commit refused, `import contracts` Failed (`pytest` failed too) |
+| Clone command 3: a failing test | refused without the skip; accepted with `SKIP=pytest,ty`, where `import contracts` Passed and only `ty check` and `pytest` were skipped among the Python hooks with files to check |
 | `git lfs ls-files` | lists `docs/assets/kwatz.jpg` |
-| `uv run poe --help` in the clone | lists `setup` and `check` |
+| `uv run poe --help` | lists `setup` and `check` |
 | `--force` in `[tool.poe.tasks]` | none |
+| Hooks that `prek.toml` had before | unchanged; only the header comment was rewritten |
+| `uv lock --check --offline` with an empty cache | exit 0, so the lock check needed no download for this lockfile (T-01-15) |
 
-The shared `.git/config` and hook files had the same checksum before and after the clone run.
+The shared `.git/config` and hook files had the same checksum before and after the clone runs.
 
 ## Library documentation
 
@@ -166,27 +145,61 @@ Context7 was available. No lookup failed.
 
 ## Files Created/Modified
 
-- `tests/functional/test_hooks.py` - compares the `check` tasks with the hooks
+- `prek.toml` - the header comment, and a `local` block with the six hooks
 - `pyproject.toml` - the `setup` task
+- `tests/functional/test_hooks.py` - compares the `check` tasks with the hooks
 
 ## Decisions Made
 
-No new decision for `knowledge/`.
+### Decisions to record
+
+For plan 01-08, which writes the records of this phase:
+
+- The Python hooks check the whole tree on every commit (`always_run`, no file names). The reason is that a change to
+  `pyproject.toml` alone can break a rule in a file the commit does not touch.
+- The consequence in "Issues Encountered", if the owner accepts it.
 
 ## Deviations from Plan
 
-The plan stopped at the block above. No auto-fixes. The evidence files under `.gsd/tdd-evidence/01-07/` are ignored by
-Git and go away with the worktree, so this summary is the record. `.planning/WINDOWS.md` was not written, being shared
-with other agents.
+**1. The owner made the `prek.toml` edit, not the executor.**
+
+- **Found during:** Task 1
+- **Issue:** `Edit` calls on `prek.toml` were refused with "The server-side auto mode classifier gave no verdict". Both
+  edits of the first attempt were refused. After the owner approved a retry, the first edit was refused again, and I
+  stopped. The file was not written another way.
+- **Resolution:** The coordinator reported that the owner applied the change by hand. I compared the diff with the
+  intended text, found them the same, and did not edit the file.
+- **Committed in:** `b4ee444`
+
+**Total deviations:** 1 (who made the edit). The content is what was intended.
+
+## Issues Encountered
+
+- **Untracked Python files are checked and rewritten at commit.** In a throwaway clone, an untracked `x=1` file was
+  reformatted to `x = 1` by an unrelated commit, and `ruff check` refused that commit over the same file. The
+  `ruff format` hook showed "Passed" while it rewrote the file. This comes from running Ruff on `.`, as the plan says.
+  Nothing was changed for it; the owner may want to.
+- A commit can still skip every check with `git commit --no-verify`, or from a clone where setup never ran (T-01-17,
+  accepted; CI is in `TODO.md`).
+
+## User Setup Required
+
+Run `uv sync --locked` in the main checkout before its next commit.
 
 ## Next Phase Readiness
 
-Not ready. 01-08 depends on this plan.
-
----
-*Phase: 01-workspace-and-guardrails*
-*Halted: 2026-12-23*
+- 01-08 can start. `README.md` and `TODO.md` were not touched; that plan updates them.
+- `requirements-completed` copies the plan's frontmatter. `requirements.ready-ids` reports WORK-03 ready and WORK-04
+  blocked by a sibling plan. `REQUIREMENTS.md`, `STATE.md`, `ROADMAP.md`, and `.planning/WINDOWS.md` were not changed
+  here.
+- `actuals.tokens` is the length of `git diff` over the plan's commits, leaving out `.planning/` (4953 characters),
+  divided by 4.
 
 ## Self-Check: PASSED
 
-The files and commits listed exist. This checks the claims of this summary, not completion of the plan.
+`prek.toml`, `pyproject.toml`, and `tests/functional/test_hooks.py` hold the changes described, and `1f25658`,
+`4aacb17`, `a7a0caf`, and `b4ee444` are ancestors of HEAD.
+
+---
+*Phase: 01-workspace-and-guardrails*
+*Completed: 2026-12-23*
