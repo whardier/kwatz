@@ -1,5 +1,10 @@
 # Knowledge log
 
+## 2026-12-23
+
+* **Creation**: While roadmap Phase 1 was planned, recorded the project owner's answers as provisional: [Undeclared imports. deptry runs once per package](decisions/2026-12-23-undeclared-imports.md), [CLI dependencies. kwatz-cli may depend on kwatz-core](decisions/2026-12-23-cli-dependencies.md), [Dependencies between Kwatz packages use ~= ranges](decisions/2026-12-23-workspace-dependency-ranges.md), [Failing-test commits skip the test and type hooks](decisions/2026-12-23-failing-test-commits.md).
+* **Creation**: Drafted the choices the owner has not been asked about: [Enforcing the httpx ban with Ruff and an import contract](decisions/2026-12-23-httpx-ban-enforcement.md), [Package rules as import-linter layers and narrow contracts](decisions/2026-12-23-import-contracts.md), [Package versions from per-package Git tags](decisions/2026-12-23-package-versions.md), [Ruff does not format Markdown](decisions/2026-12-23-ruff-markdown.md), [Tests that keep the checks complete](decisions/2026-12-23-guardrail-self-checks.md).
+
 ## 2026-12-22
 
 * **Update**: While discussing roadmap Phase 1, the project owner settled the open points and moved [workspace](decisions/2026-12-22-uv-workspace.md) and [project layout](decisions/2026-12-22-project-layout.md) to provisional, both rewritten first, and [commit hooks](decisions/2026-12-22-commit-hooks.md), [HTTP client](decisions/2026-12-22-http-client.md), and [binary assets](decisions/2026-12-22-binary-assets.md) to adopted. Nine Python skills still assume httpx (`TODO.md`), and the Python hooks are not yet in `prek.toml`.
