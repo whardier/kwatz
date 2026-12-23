@@ -38,6 +38,15 @@ def test_root_settings_name_every_package() -> None:
     assert {key: sorted(names) for key, names in registered.items()} == dict.fromkeys(registered, expected)
 
 
+# The packages contract puts the CLI above the adapters, so only this list keeps a new adapter away from it. The core is
+# allowed, and the packages contract already keeps the CLI and the server apart.
+def test_the_cli_is_barred_from_every_adapter() -> None:
+    contracts = read(ROOT / "pyproject.toml")["tool"]["importlinter"]["contracts"]
+    barred = next(contract["forbidden_modules"] for contract in contracts if contract["id"] == "cli-is-a-client")
+    adapters = {name.replace("-", "_") for name in PACKAGES} - {"kwatz_core", "kwatz_server", "kwatz_cli"}
+    assert sorted(barred) == sorted(adapters)
+
+
 @pytest.mark.parametrize("name", PACKAGES)
 def test_package_is_versioned_from_its_own_tags(name: str) -> None:
     metadata = read(ROOT / "packages" / name / "pyproject.toml")
