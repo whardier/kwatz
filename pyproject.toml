@@ -180,3 +180,12 @@ types = "ty check"
 imports = "lint-imports"
 test = "pytest"
 check = ["lint", "format", "types", "imports", "test"]
+# Sets up a clone, and stops at the first step that fails. Git LFS goes before prek, so that it writes its own hook files
+# first. Neither is forced: a forced install overwrites the other's hooks. The pull fetches the files of a clone that was
+# made without the LFS filter and so holds pointers.
+setup = [
+    { cmd = "uv sync --locked" },
+    { cmd = "git lfs install --local" },
+    { cmd = "git lfs pull" },
+    { cmd = "prek install" },
+]

@@ -2,9 +2,11 @@
 #
 # Install the Git hook once per clone: `prek install`. Check everything: `prek run --all-files`.
 #
-# Every hook is prek's own built-in or a script in this repository, so nothing is fetched and no
-# hook carries a revision of its own. The Python hooks (uv-lock, Ruff, the import contracts) join as local hooks when the Python
-# project exists; see knowledge/decisions/2026-12-22-python-code-style-and-checks.md.
+# Every hook is prek's own built-in, a script in this repository, or a tool that uv.lock holds, so nothing is fetched and
+# no hook carries a revision of its own. The Python hooks run from the locked environment, and a clone or worktree
+# without one needs `uv sync` first; see knowledge/decisions/2026-12-22-check-command.md.
+#
+# A commit that holds only a failing test uses `SKIP=pytest,ty git commit`. No other commit does.
 
 default_stages = ["pre-commit"]
 
@@ -41,4 +43,18 @@ repo = "local"
 hooks = [
   # Registered x-adr-* and x-arc42-* attributes only; a decision's x-adr-status, OKF status, and index line agree.
   { id = "knowledge-attributes", name = "check knowledge attributes", language = "system", entry = "python3 scripts/check-knowledge-attributes.py", files = '^(knowledge/|scripts/check-knowledge-attributes\.py$)', pass_filenames = false },
+]
+
+# The checks of `uv run poe check`; tests/functional/test_hooks.py fails when one is missing here. They check the whole
+# tree and run on every commit, because a change to pyproject.toml alone can break a rule in a file it does not touch.
+# The ids `pytest` and `ty` are the ones SKIP names.
+[[repos]]
+repo = "local"
+hooks = [
+  { id = "uv-lock", name = "uv lock --check", language = "system", entry = "uv lock --check", files = '(^|/)pyproject\.toml$|^uv\.lock$', pass_filenames = false },
+  { id = "ruff-check", name = "ruff check", language = "system", entry = "uv run --no-sync ruff check --fix .", always_run = true, pass_filenames = false },
+  { id = "ruff-format", name = "ruff format", language = "system", entry = "uv run --no-sync ruff format .", always_run = true, pass_filenames = false },
+  { id = "import-contracts", name = "import contracts", language = "system", entry = "uv run --no-sync lint-imports", always_run = true, pass_filenames = false },
+  { id = "ty", name = "ty check", language = "system", entry = "uv run --no-sync ty check", always_run = true, pass_filenames = false },
+  { id = "pytest", name = "pytest", language = "system", entry = "uv run --no-sync pytest", always_run = true, pass_filenames = false },
 ]
