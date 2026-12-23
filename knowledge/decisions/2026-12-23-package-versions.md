@@ -5,7 +5,7 @@ description: Each package reads its version from <package>/v tags through tag-pa
 status: draft
 x-adr-status: draft
 tags: [python, packaging, versioning]
-generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T01:23:44Z" }
 ---
 
 # Package versions from per-package Git tags
@@ -13,14 +13,19 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
 ## Builds on
 
 - [One uv workspace](2026-12-22-uv-workspace.md) gives each package its own tags.
+- [Dependencies between Kwatz packages use ~= ranges](2026-12-23-workspace-dependency-ranges.md) sets the ranges that
+  these versions have to satisfy.
 
 ## Context
 
-hatch-vcs needs extra settings for tags with a `/` prefix. Proposed while roadmap Phase 1 was planned (`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The project owner has not been asked.
+hatch-vcs needs extra settings for tags with a `/` prefix. Proposed while roadmap Phase 1 was planned
+(`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`) and built in that phase. The project owner has not been
+asked.
 
 ## Decision
 
-Each package sets `tag-pattern` and `scm.git.describe_command` with its own `--match`, requires `setuptools-scm~=10.0` to build, and sets its own `cache-keys`.
+Each package sets `tag-pattern` and `scm.git.describe_command` with a `--match` on its own tag name, requires
+`setuptools-scm~=10.0` to build, and sets its own `cache-keys`.
 
 ## Alternatives considered
 
@@ -30,4 +35,8 @@ Each package sets `tag-pattern` and `scm.git.describe_command` with its own `--m
 ## Consequences
 
 - `tag-pattern` emits a deprecation warning and may be removed by a later setuptools-scm major.
-- This repository uses SHA-256 object names, which uv 0.14.0 cannot read for `cache-keys`. After a new tag, run `uv sync --reinstall-package <name>`.
+- The package name appears in the project name, `tag-pattern`, and `--match`. A test fails when they disagree.
+- This repository uses SHA-256 object names, which uv 0.14.0 cannot read for `cache-keys`. An existing environment
+  shows a new tag only after `uv sync --reinstall-package <name>`.
+- A package with no tag of its own builds as `0.1.devN`, which is outside `~=0.1`. A built wheel installs outside the
+  workspace only when the Kwatz packages it needs have version tags.

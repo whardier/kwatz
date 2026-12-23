@@ -3,7 +3,7 @@ type: Standard
 title: Version targets
 description: The runtime and tool versions every skill and every piece of project code targets.
 tags: [standards, python, tooling]
-generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-21T23:53:04Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T01:23:44Z" }
 ---
 
 # Version targets
@@ -14,13 +14,14 @@ approved prek, import-linter, and the four test plugins on 2026-12-22, in the
 [code style](../decisions/2026-12-22-python-code-style-and-checks.md),
 [architecture](../decisions/2026-12-22-hexagonal-architecture.md), and
 [testing](../decisions/2026-12-22-python-testing.md) records, and pytest-asyncio the same day in the
-[async testing](../decisions/2026-12-22-python-async-testing.md) record.
+[async testing](../decisions/2026-12-22-python-async-testing.md) record. The project owner approved poethepoet,
+setuptools-scm, and deptry, with their ranges, at the Phase 1 dependency checkpoint on 2026-12-23.
 
 A major is the target. For a package below 1.0 the minor is the target, because breaking changes land in minors.
 
 Last verified 2026-12-21 against endoflife.date (Python) and the PyPI JSON API (everything else); the rows added on
-2026-12-22 were verified against the PyPI JSON API that day. No security advisory
-source was checked on that date.
+2026-12-22 were verified against the PyPI JSON API that day. The poethepoet, setuptools-scm, and deptry rows were
+verified against the PyPI JSON API on 2026-12-23. No security advisory source was checked on any of these dates.
 
 ## Runtime
 
@@ -45,6 +46,9 @@ source was checked on that date.
 | Hypothesis | 6 | 6.177.1 | Property tests. |
 | pytest-cov | 7 | 7.1.0 | Coverage reporting. |
 | pytest-asyncio | 1 | 1.5.0 | Runs async tests, in strict mode. |
+| poethepoet | 0.49 (pre-1.0) | 0.49.0 | Task runner behind `uv run poe`. |
+| setuptools-scm | 10 | 10.3.4 | Build requirement beside hatch-vcs, which reads the tags through it. |
+| deptry | 0.25 (pre-1.0) | 0.25.1 | Finds undeclared imports. |
 
 ## Document formats
 

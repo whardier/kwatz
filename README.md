@@ -6,8 +6,8 @@ Kwatz keeps a local, time-ordered mirror of your Jira, Confluence, and GitHub co
 as well as how they are now, so agents and people can read all of it, and its history, without going through the
 upstream APIs.
 
-> **Status: planning.** There is no application code yet. This page describes what is being built. It is updated at
-> every phase of the work.
+> **Status: foundation.** The workspace and its checks exist. The packages hold no features yet, so there is nothing
+> to run. This page describes what is being built. It is updated at every phase of the work.
 
 ## Why
 
@@ -53,15 +53,53 @@ Summaries over time, trajectory analysis, synthesis agents, and search indexing 
 
 | Path | What it holds |
 | --- | --- |
+| `packages/` | The Python packages, one directory each, listed below. |
+| `tests/` | Tests that cross packages. Each package also has its own `tests/`. |
 | `knowledge/` | The project's decisions, standards, and architecture notes. Start at `knowledge/decisions/index.md`. |
 | `.planning/` | The working plan: project definition, research, requirements, and roadmap. |
 | `.claude/` | Agent skills and settings used to develop the project. |
 | `scripts/` | Checks that run as commit hooks. |
 
+The packages hold no features yet. This is what each one is for:
+
+| Package | What it is for |
+| --- | --- |
+| `kwatz-core` | The domain model and the use cases, free of any source, store, or framework. |
+| `kwatz-ingest-github` | Ingest from GitHub. |
+| `kwatz-ingest-jira-cloud` | Ingest from Jira Cloud. |
+| `kwatz-ingest-confluence-cloud` | Ingest from Confluence Cloud. |
+| `kwatz-storage-filesystem` | Storage on the local filesystem. |
+| `kwatz-server` | The server, which puts the core, the ingest packages, and storage together. |
+| `kwatz-cli` | The command-line client of the server. |
+
 ## Contributing
 
-Images are stored with [Git LFS](https://git-lfs.com). Install it and run `git lfs install` once in your clone, or
-the image above arrives as a small text pointer.
+Install these first:
+
+- Git
+- [Git LFS](https://git-lfs.com), which holds the image above
+- [uv](https://docs.astral.sh/uv/) 0.14. uv downloads Python 3.14 when you do not have it.
+
+Then clone the repository and set up the clone:
+
+```bash
+git clone https://github.com/whardier/kwatz.git
+cd kwatz
+uv run poe setup
+```
+
+Setup installs the packages, turns on Git LFS and fetches the image, and installs the commit hook.
+
+To check everything:
+
+```bash
+uv run poe check
+```
+
+This runs the lint and format checks, the type check, the import contracts, and the tests. A commit runs the same
+checks.
+
+A new Git worktree needs `uv sync` before its first commit, because the hooks use that worktree's own environment.
 
 [DEVELOPMENT.md](DEVELOPMENT.md) explains how work is done here, and [TODO.md](TODO.md) lists what is planned.
 Changes go directly to `main` for now.

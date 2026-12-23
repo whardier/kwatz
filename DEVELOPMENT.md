@@ -1,7 +1,7 @@
 # Developing Kwatz
 
-This page explains two things that shape how work is done in this repository: how agent skills are brought in and
-refined, and how the project's knowledge base is kept. `CLAUDE.md` holds the rules agents follow. This page is the
+This page explains how to work on the code, and two things that shape how work is done in this repository: how agent
+skills are brought in and refined, and how the project's knowledge base is kept. `CLAUDE.md` holds the rules agents follow. This page is the
 explanation for people. Work that is planned and not yet done is in [TODO.md](TODO.md).
 
 ## Claude Code setup
@@ -25,6 +25,105 @@ claude plugin install context7@claude-plugins-official --replace --scope project
 
 With `--scope project` this removes your global copy, so Context7 then loads only in repositories that enable it.
 Use `--scope user` to keep it everywhere.
+
+## Working on the code
+
+Set up a clone as the [README](README.md#contributing) describes.
+
+### Checks
+
+`uv run poe check` runs five checks in this order and stops at the first that fails. Each can be run alone:
+
+| Command | What it runs |
+| --- | --- |
+| `uv run poe lint` | `ruff check .` |
+| `uv run poe format` | `ruff format --check .`, which reports and changes nothing |
+| `uv run poe types` | `ty check` |
+| `uv run poe imports` | `lint-imports`, the import contracts |
+| `uv run poe test` | `pytest` |
+
+To let Ruff fix what it can, run `uv run ruff check --fix .` and `uv run ruff format .`.
+
+### Commit hooks
+
+A commit runs the same checks, with Ruff fixing and reformatting as it goes. When Ruff changes a tracked file, the
+commit stops: add the change and commit again.
+
+The checks read the whole tree, not only the files in the commit, because a change to `pyproject.toml` alone can break
+a rule in a file the commit does not touch. So a commit also checks Python files that Git does not track yet, and Ruff
+can rewrite such a file or refuse the commit over it. `uv lock --check` is the exception: it runs when the commit holds
+a `pyproject.toml` or `uv.lock`.
+
+The hooks use the environment as it is and do not update it. Run `uv sync` in a new worktree, and after a change to
+dependencies. Without it a hook fails, or runs a tool of the same name from your `PATH`.
+
+### Import rules
+
+The import contracts are in `[tool.importlinter]` in the root `pyproject.toml`:
+
+- `kwatz-server` and `kwatz-cli` are on top, the ingest and storage packages below them, and `kwatz-core` at the
+  bottom. A package imports only from below it, so packages on one level do not import each other.
+- `kwatz-cli` imports no ingest or storage package. It may import `kwatz-core`.
+- Inside `kwatz-core`, `use_cases` may import `domain`, never the reverse.
+- `kwatz-core` imports none of the outside libraries the contract lists, such as `aiohttp`, FastAPI, or Pydantic.
+- Nothing imports `httpx`, `httpx2`, or `httpxyz`. Outbound HTTP uses aiohttp. Ruff refuses these imports too, which
+  covers test code and scripts.
+
+An import inside a function or under `TYPE_CHECKING` counts. A dynamic import, such as
+`importlib.import_module("httpx")`, gets past the `httpx` check, an accepted limit of the ban. The other contracts do
+not see dynamic imports either.
+
+### Dependencies between packages
+
+A package declares every Kwatz package that it imports, with a range such as `kwatz-core~=0.1` in `dependencies`, and
+with `workspace = true` in `[tool.uv.sources]`. Outside libraries are declared in `dependencies` too.
+`tests/functional/test_dependencies.py` runs deptry over each package's `src/` and fails on an import that is not
+declared.
+
+uv does not check the range between workspace packages: `uv sync` and `uv lock --check` pass when the version does not
+match it. The built package does carry the range.
+
+### Adding a package
+
+1. Copy a neighbor, such as `packages/kwatz-ingest-github`, to `packages/<name>`. Rename the directory under `src/`,
+   and fix its docstring and the smoke test.
+2. Change the name in all places in the new `pyproject.toml`: `name`, `description`, `tag-pattern`, `--match`, and the
+   comments.
+3. Add the import name to five lists in the root `pyproject.toml`: `root_packages`, the layers of the `packages`
+   contract, `source_modules` of `no-httpx`, `typeguard-packages`, and the coverage `source`. An ingest or storage
+   package also goes into `forbidden_modules` of `cli-is-a-client`.
+4. Add it to the package table in the README.
+5. Run `uv lock`, then `uv sync`, then `uv run poe check`. `tests/functional/test_workspace.py` fails when a list misses
+   the package, or when a tag setting names another package.
+
+### Tests
+
+A test goes into `unit/`, `integration/`, or `functional/` under its package's `tests/`. A test that crosses packages
+goes into the root `tests/`. The first test in an empty directory replaces its `.gitkeep`. No directory under `tests/`
+has an `__init__.py`.
+
+Each test runs with the `KWATZ_` variables of your shell removed, and a `socket.connect` to any host but the local one
+fails. That network guard is narrow: it does not stop a DNS lookup, `connect_ex`, `sendto`, or a subprocess.
+
+### Versions
+
+Each package takes its version from its own Git tags, such as `kwatz-core/v0.1.0`. An environment built before the tag
+does not show it until you run `uv sync --reinstall-package kwatz-core`, because uv 0.14 cannot read this repository's
+SHA-256 commit IDs.
+
+A package with no tag yet is versioned `0.1.devN`, which is outside `~=0.1`. The workspace does not mind, but a built
+package installs outside it only when the Kwatz packages it needs have version tags.
+
+### A failing test first
+
+A commit that holds only a failing test is made with:
+
+```bash
+SKIP=pytest,ty git commit
+```
+
+This skips the tests and the type check, and every other hook still runs. Use it for nothing else. Until the code that
+makes the test pass is committed, any other commit on top is refused, so commit the code next.
 
 ## Agent skills
 

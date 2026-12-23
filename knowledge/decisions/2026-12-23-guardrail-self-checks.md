@@ -1,31 +1,45 @@
 ---
 type: Decision
-title: Tests that keep the checks complete
-description: Tests require every check to have a commit hook and every package to be listed, clear KWATZ_ variables, and Ruff hooks read the whole tree.
+title: Keeping the checks complete
+description: Tests require every check to have a commit hook and every package to be listed, and the commit hooks check the whole tree.
 status: draft
 x-adr-status: draft
 tags: [testing, tooling, hooks]
-generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T01:23:44Z" }
 ---
 
-# Tests that keep the checks complete
+# Keeping the checks complete
 
 ## Builds on
 
 - [Testing](2026-12-22-python-testing.md) sets the guards.
+- [Code style and checks](2026-12-22-python-code-style-and-checks.md) runs the tools as local hooks.
+- [Check command](2026-12-22-check-command.md) puts the type check and the tests on every commit.
 
 ## Context
 
-A check can silently stop covering something. Proposed while roadmap Phase 1 was planned (`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The project owner has not been asked.
+A check can silently stop covering something. The tests were proposed while roadmap Phase 1 was planned
+(`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). Hooks over the whole tree come from the plan that added
+them (`.planning/phases/01-workspace-and-guardrails/01-07-PLAN.md`). The project owner has not been asked.
 
 ## Decision
 
-The root `conftest.py` removes `KWATZ_` variables before every test. One test requires a commit hook for every check in `uv run poe check`, another that every package is listed in the root settings. Ruff hooks check the whole tree.
+- The root `conftest.py` removes `KWATZ_` variables before every test.
+- One test requires a commit hook for every check in `uv run poe check`. Another requires every package in the root
+  settings' lists. Canary tests fail when the variable removal, the network block, or the runtime type checks stop
+  working.
+- The Ruff, import contract, type check, and test hooks take no file names and check the whole tree on every commit,
+  because a change to `pyproject.toml` alone can break a rule in a file the commit does not touch. `ty check` therefore
+  covers the tests too, which is wider than the `src` and `scripts` that the code style record names.
 
 ## Alternatives considered
 
-- **Ruff hooks on changed files only.** A change to `pyproject.toml` alone can break a rule elsewhere.
+- **Ruff hooks on the changed files only,** as the research first had it. Not taken, for the reason above.
 
 ## Consequences
 
 - Commits take longer as the tree grows.
+- A commit also checks Python files that Git does not track yet, and Ruff can rewrite such a file or refuse the commit
+  over it. The project owner has not accepted this.
+- A new clone or worktree needs `uv sync` before its first commit. Without an environment a hook fails, or runs a tool
+  of the same name from `PATH`.

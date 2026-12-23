@@ -18,18 +18,17 @@ lasting account. An item that is a tool choice gets a decision record when it is
   `python-testing`, `python-async`, and `python-fastapi`. The
   [HTTP client record](knowledge/decisions/2026-12-22-http-client.md) is adopted, so this needs a sync run.
 
-## Once the Python project exists
+## Tooling
 
-These wait for a `pyproject.toml` and a lockfile.
+The Python project and its lockfile now exist, so these can be done.
 
 - **commitizen.** Conventional Commits are checked today only by a GSD hook in a gitignored settings file, so only
   an agent's commits in one clone are checked. Add commitizen to the `dev` dependency group and run it as a local
   `commit-msg` hook through `uv run --no-sync`, so its version comes from `uv.lock`. Configure it to read the
   version from Git, because hatch-vcs takes the version from the tag. Decide then whether it also creates the tag
   and the changelog, and whether to check branch names on push.
-- **The Python hooks.** `uv-lock`, Ruff, the import contracts, and a staleness check for each generated file, as
-  local hooks in `prek.toml`. The
-  [code style record](knowledge/decisions/2026-12-22-python-code-style-and-checks.md) lists them.
-- **CI.** Run `prek run --all-files` and then the tests. Until then, only a clone with the hook installed is
-  checked.
-- **A setup script** that creates the environment and runs `prek install`.
+- **A staleness check for each generated file,** as a local hook in `prek.toml`. The
+  [code style record](knowledge/decisions/2026-12-22-python-code-style-and-checks.md) lists it. No generated file
+  exists yet.
+- **CI.** Run `prek run --all-files` and then the tests. The hooks already run the checks of `uv run poe check`. Until
+  then, only a clone with the hook installed is checked.
