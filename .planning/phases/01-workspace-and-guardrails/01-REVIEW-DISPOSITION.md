@@ -3,6 +3,38 @@ phase: 01
 review: 01-REVIEW.md
 titles: json
 findings:
+  - id: WR-06
+    severity: warning
+    disposition: open
+    title: "`uv run` updates a stale lockfile before `uv sync --locked` can refuse it"
+  - id: WR-12
+    severity: warning
+    disposition: open
+    title: "The way out of a refused merge leaves Ruff's rewrites of other files behind"
+  - id: WR-13
+    severity: warning
+    disposition: open
+    title: "After an aborted merge that adds a package, every commit fails"
+  - id: WR-14
+    severity: warning
+    disposition: open
+    title: "A check can be dropped from `uv run poe check` and no test notices"
+  - id: IN-01
+    severity: info
+    disposition: open
+    title: "The guide does not say that a Unix socket is refused inside a test"
+  - id: IN-03
+    severity: info
+    disposition: open
+    title: "`DEVELOPMENT.md` says `.reference/local/` is empty, and it is not"
+  - id: IN-08
+    severity: info
+    disposition: open
+    title: "Two conditions of the parity test have no case"
+  - id: IN-09
+    severity: info
+    disposition: open
+    title: "The guide does not say which name to restore for a renamed file"
   - id: WR-02
     severity: warning
     disposition: open
@@ -19,10 +51,6 @@ findings:
     severity: warning
     disposition: open
     title: "The hook parity test passes when a hook is weakened or never runs on a commit"
-  - id: WR-06
-    severity: warning
-    disposition: open
-    title: "`uv run` updates a stale lockfile before `uv sync --locked` can refuse it"
   - id: WR-08
     severity: warning
     disposition: open
@@ -39,18 +67,10 @@ findings:
     severity: warning
     disposition: open
     title: "An aborted merge leaves its dependencies installed, and later checks use them"
-  - id: IN-01
-    severity: info
-    disposition: open
-    title: "The network guard also blocks `localhost` by name and Unix sockets"
   - id: IN-02
     severity: info
     disposition: open
     title: "An index line for a decision that no longer exists is not reported"
-  - id: IN-03
-    severity: info
-    disposition: open
-    title: "`DEVELOPMENT.md` says `.reference/local/` is empty, and it is not"
   - id: IN-04
     severity: info
     disposition: open
@@ -75,31 +95,36 @@ findings:
     severity: warning
     disposition: open
     title: "The settings guard misses lowercase names and wider fixtures"
-open: 18
-total: 18
-recorded: 2026-12-23T04:39:27.816Z
+open: 23
+total: 23
+recorded: 2026-12-23T06:03:40.845Z
 ---
 
 # Phase 01: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
-| WR-04 | warning | open | - |
-| WR-05 | warning | open | - |
 | WR-06 | warning | open | - |
-| WR-08 | warning | open | - |
-| WR-09 | warning | open | - |
-| WR-10 | warning | open | - |
-| WR-11 | warning | open | - |
+| WR-12 | warning | open | - |
+| WR-13 | warning | open | - |
+| WR-14 | warning | open | - |
 | IN-01 | info | open | - |
-| IN-02 | info | open | - |
 | IN-03 | info | open | - |
-| IN-04 | info | open | - |
-| IN-05 | info | open | - |
-| IN-06 | info | open | - |
-| IN-07 | info | open | - |
+| IN-08 | info | open | - |
+| IN-09 | info | open | - |
+| WR-02 | warning | open | - (not in the current review) |
+| WR-03 | warning | open | - (not in the current review) |
+| WR-04 | warning | open | - (not in the current review) |
+| WR-05 | warning | open | - (not in the current review) |
+| WR-08 | warning | open | - (not in the current review) |
+| WR-09 | warning | open | - (not in the current review) |
+| WR-10 | warning | open | - (not in the current review) |
+| WR-11 | warning | open | - (not in the current review) |
+| IN-02 | info | open | - (not in the current review) |
+| IN-04 | info | open | - (not in the current review) |
+| IN-05 | info | open | - (not in the current review) |
+| IN-06 | info | open | - (not in the current review) |
+| IN-07 | info | open | - (not in the current review) |
 | WR-01 | warning | open | - (not in the current review) |
 | WR-07 | warning | open | - (not in the current review) |
 
