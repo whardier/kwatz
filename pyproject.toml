@@ -127,6 +127,19 @@ layers = [
     "kwatz_core",
 ]
 
+# The CLI reaches the store and the sources through the server only. It may import the core, which imports no adapter.
+[[tool.importlinter.contracts]]
+id = "cli-is-a-client"
+name = "The CLI is a client of the server"
+type = "forbidden"
+source_modules = ["kwatz_cli"]
+forbidden_modules = [
+    "kwatz_ingest_github",
+    "kwatz_ingest_jira_cloud",
+    "kwatz_ingest_confluence_cloud",
+    "kwatz_storage_filesystem",
+]
+
 [[tool.importlinter.contracts]]
 id = "core-layers"
 name = "Use cases depend on the domain, never the reverse"
