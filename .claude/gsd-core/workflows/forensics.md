@@ -14,9 +14,9 @@ Only write the forensic report.
 ## Step 1: Get Problem Description
 
 ```bash
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 PROBLEM="$GSD_ARGS"
 ```

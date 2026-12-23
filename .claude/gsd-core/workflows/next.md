@@ -48,9 +48,9 @@ Then proceed directly to `determine_next_action`. (Route 0 and `prior_phase_comp
 `/gsd-pause-work` writes a handoff under `.planning/` named for the session that paused (ADR-4962), whichever scope its `.continue-here` file lands in, and `/gsd-resume-work` removes it once resumed. A pause belongs to its session: only this session's own handoff pauses it, and another session's handoff does not. The CLI decides ownership:
 ```bash
 # fence=next-paused
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 ROLE=$(printf '%s\n' "$GSD_ARGS" | sed -nE 's/.*--role +(.*)$/\1/p')
 if [ -n "$ROLE" ]; then PAUSED=$(gsd_run state sessions --role "$ROLE" --pick paused); else PAUSED=$(gsd_run state sessions --pick paused); fi
@@ -287,9 +287,9 @@ If this session's own handoff exists (`state sessions --pick paused` is `true`) 
 Parse the arguments passed to this workflow to detect the plan strategy and build convergence pass-through args:
 
 ```bash
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 PLAN_STRATEGY="local"
 if echo "$GSD_ARGS" | grep -qE '(^|[[:space:]])\-\-(converge|cross-ai)([[:space:]]|$)'; then

@@ -1,7 +1,7 @@
 ---
 name: gsd-doc-synthesizer
 description: Synthesizes classified planning docs into a single consolidated context. Applies precedence rules, detects cross-ref cycles, enforces LOCKED-vs-LOCKED hard-blocks, and writes INGEST-CONFLICTS.md with three buckets (auto-resolved, competing-variants, unresolved-blockers). Spawned by /gsd-ingest-docs.
-tools: Read, Write, Grep, Glob, Bash
+tools: Read, Write, Grep, Glob, Bash, mcp__context7__*, mcp__plugin_context7_context7__*
 color: orange
 # hooks:
 #   PostToolUse:

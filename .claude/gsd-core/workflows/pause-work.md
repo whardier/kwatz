@@ -52,9 +52,9 @@ A pause belongs to the session that wrote it (ADR-4962). If `$ARGUMENTS` contain
 
 ```bash
 # fence=pause-identify
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 ROLE=$(printf '%s\n' "$GSD_ARGS" | sed -nE 's/.*--role +(.*)$/\1/p')
 _gsd_sess() { if [ -n "$ROLE" ]; then gsd_run state sessions --role "$ROLE" --pick "$1"; else gsd_run state sessions --pick "$1"; fi; }
@@ -75,9 +75,9 @@ echo "session=${SESSION_ID:-none} role_id=${ROLE_ID:-none} handoff=${HANDOFF_FIL
 
 ```bash
 # fence=pause-autopause-arm
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 FLAG_TEXT=$(printf '%s\n' "$GSD_ARGS" | sed -E 's/(^| )--role( .*)?$//')
 AP_REQUEST=no

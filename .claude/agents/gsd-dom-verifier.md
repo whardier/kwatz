@@ -1,7 +1,7 @@
 ---
 name: gsd-dom-verifier
 description: Verifies live-DOM acceptance criteria for a completed execution wave using a browser MCP server. Writes DOM-VERIFY.md. Additive — never blocks a wave. Spawned by the live-dom-uat capability at execute:wave:post.
-tools: Read, Write, Glob, Grep, mcp__chrome-devtools__*, mcp__claude-in-chrome__*
+tools: Read, Write, Glob, Grep, mcp__chrome-devtools__*, mcp__claude-in-chrome__*, mcp__context7__*, mcp__plugin_context7_context7__*
 color: cyan
 # hooks:
 #   PostToolUse:

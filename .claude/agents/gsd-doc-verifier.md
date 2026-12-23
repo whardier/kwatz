@@ -1,7 +1,7 @@
 ---
 name: gsd-doc-verifier
 description: Verifies factual claims in generated docs against the live codebase. Returns structured JSON per doc.
-tools: Read, Write, Bash, Grep, Glob
+tools: Read, Write, Bash, Grep, Glob, mcp__context7__*, mcp__plugin_context7_context7__*
 color: orange
 # hooks:
 #   PostToolUse:

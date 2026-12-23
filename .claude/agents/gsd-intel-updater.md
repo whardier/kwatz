@@ -1,7 +1,7 @@
 ---
 name: gsd-intel-updater
 description: Analyzes codebase and writes structured intel files to .planning/intel/.
-tools: Read, Write, Bash, Glob, Grep
+tools: Read, Write, Bash, Glob, Grep, mcp__context7__*, mcp__plugin_context7_context7__*
 color: cyan
 # hooks:
 effort: low

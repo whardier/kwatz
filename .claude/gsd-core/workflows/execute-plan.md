@@ -45,9 +45,9 @@ Load execution context (paths only to minimize orchestrator context):
 @.claude/gsd-core/references/gsd-run-resolver.md
 
 ```bash
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 GSD_WS=$(echo " $GSD_ARGS" | sed -nE 's/.* --ws +["'\'']?([A-Za-z0-9][A-Za-z0-9._-]*).*/--ws \1/p' | head -1)
 INIT=$(gsd_run query init.execute-phase ${GSD_WS:+--ws=${GSD_WS##* }} "${PHASE}")

@@ -68,9 +68,9 @@ First load the mapper agent's skill bundle (the executor's `AGENT_SKILLS`
 from step `init_context` is for `gsd-executor`, not the mapper):
 
 ```bash
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 # gsd_run is defined by the canonical preamble in the drift-check block above and reused
 # here via the workflow's shared shell scope — defining it once keeps the file compliant

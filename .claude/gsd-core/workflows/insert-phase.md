@@ -39,9 +39,9 @@ Validate first argument is a phase number (integer or dotted decimal).
 Load phase operation context:
 
 ```bash
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 case " $GSD_ARGS " in *[[:space:]]--ws=[[:space:]]*) echo "ERROR: --ws needs a workstream name" >&2; exit 1;; esac
 GSD_ARGS=$(printf '%s' "$GSD_ARGS" | sed -E 's/(^|[[:space:]])--ws=/\1--ws /g' | tr '\t' ' ')
@@ -69,9 +69,9 @@ Exit.
 **Delegate the phase insertion to `gsd_run query phase.insert`:**
 
 ```bash
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 case " $GSD_ARGS " in *[[:space:]]--ws=[[:space:]]*) echo "ERROR: --ws needs a workstream name" >&2; exit 1;; esac
 GSD_ARGS=$(printf '%s' "$GSD_ARGS" | sed -E 's/(^|[[:space:]])--ws=/\1--ws /g' | tr '\t' ' ')
@@ -110,9 +110,9 @@ blocks direct STATE.md writes):
    `{decimal_phase}`:
 
 ```bash
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 GSD_ARGS=$(printf '%s' "$GSD_ARGS" | sed -E 's/(^|[[:space:]])--ws=/\1--ws /g' | tr '\t' ' ')
 GSD_WS=$(echo " $GSD_ARGS" | sed -nE 's/.* --ws +["'\'']?([A-Za-z0-9][A-Za-z0-9._-]*).*/--ws \1/p' | head -1)
@@ -127,9 +127,9 @@ reports which fields it matched.)
    and dedupes identical entries:
 
 ```bash
-IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8' || true
+IFS= read -rd '' GSD_ARGS <<'GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca' || true
 $ARGUMENTS
-GSD_ARGS_END_133d0782640561a5b93c2c7f29cf73d8
+GSD_ARGS_END_e4368c6e7367334df0b4d0d7801424ca
 GSD_ARGS=${GSD_ARGS%$'\n'}
 GSD_ARGS=$(printf '%s' "$GSD_ARGS" | sed -E 's/(^|[[:space:]])--ws=/\1--ws /g' | tr '\t' ' ')
 GSD_WS=$(echo " $GSD_ARGS" | sed -nE 's/.* --ws +["'\'']?([A-Za-z0-9][A-Za-z0-9._-]*).*/--ws \1/p' | head -1)

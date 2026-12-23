@@ -1,7 +1,7 @@
 ---
 name: gsd-behavior-verifier
 description: Enumerates interaction-level behaviors a phase delivered and executes the machine-observable ones against the running app through a browser MCP server. Writes DEEP-VERIFY.md and DEEP-VERIFY-CHECKPOINTS.md. Additive — never blocks UAT. Spawned by the deep-verify capability at verify:pre.
-tools: Read, Write, Glob, Grep, mcp__playwright__*, mcp__chrome-devtools__*, mcp__claude-in-chrome__*
+tools: Read, Write, Glob, Grep, mcp__playwright__*, mcp__chrome-devtools__*, mcp__claude-in-chrome__*, mcp__context7__*, mcp__plugin_context7_context7__*
 color: cyan
 # hooks:
 #   PostToolUse:

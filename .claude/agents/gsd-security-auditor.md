@@ -7,6 +7,8 @@ tools:
   - Glob
   - Grep
   - Skill
+  - "mcp__context7__*"
+  - "mcp__plugin_context7_context7__*"
 color: red
 effort: xhigh
 ---
