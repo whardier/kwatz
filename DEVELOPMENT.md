@@ -46,7 +46,7 @@ To let Ruff fix what it can, run `uv run ruff check --fix .` and `uv run ruff fo
 
 ### Commit hooks
 
-A commit runs the same checks, with Ruff fixing and reformatting as it goes. When Ruff changes a tracked file, the
+`git commit` runs the same checks, with Ruff fixing and reformatting as it goes. When Ruff changes a tracked file, the
 commit stops: add the change and commit again.
 
 The checks read the whole tree, not only the files in the commit, because a change to `pyproject.toml` alone can break
@@ -54,8 +54,33 @@ a rule in a file the commit does not touch. So a commit also checks Python files
 can rewrite such a file or refuse the commit over it. `uv lock --check` is the exception: it runs when the commit holds
 a `pyproject.toml` or `uv.lock`.
 
-The hooks use the environment as it is and do not update it. Run `uv sync` in a new worktree, and after a change to
-dependencies. Without it a hook fails, or runs a tool of the same name from your `PATH`.
+A merge without conflicts runs the same checks before the merge commit is made, through Git's `pre-merge-commit`
+hook. It leaves out five of the file checks, which name their own stages: file size, executable bit, final newline,
+trailing space, and JSON format. When a check fails, Git stops with the merge in progress. Fix the problem, add the
+change, and run `git commit`, or run `git merge --abort`.
+
+The checks use the environment as it is. Run `uv sync` in a new worktree, and after a change to dependencies. Without it
+a hook fails, or runs a tool of the same name from your `PATH`. The one exception is a merge without conflicts that
+changes a `pyproject.toml` or `uv.lock`: it first runs `uv sync --locked --offline`, which installs what the merged
+`uv.lock` names from uv's cache. When a package is not in the cache, the merge is refused: run `uv sync --locked`, which
+may download it, and then `git commit`. A merge with conflicts is finished by `git commit`, which does not update the
+environment, so run `uv sync --locked` first when that merge changes dependencies.
+
+These add commits and run no check, and there is no CI yet:
+
+- `git cherry-pick`, `git revert`, and `git rebase`, for the commits that they make without stopping. After a conflict,
+  `git cherry-pick --continue` and `git revert --continue` do run the commit hooks, and `git rebase --continue` does
+  not.
+- A merge made on GitHub.
+- Anything with `--no-verify`.
+
+A fast-forward merge makes no commit and runs no check either. The next ordinary commit or `uv run poe check` finds what
+slipped through, because the checks read the whole tree.
+
+A clone that was set up before the merge hook existed needs `uv run poe setup` again, and so does every clone after a
+change to `default_install_hook_types` in `prek.toml`. Run it in the main checkout: from a linked worktree it installs
+the hooks for that worktree only. `git hook list pre-merge-commit`, in Git 2.54 or later, shows whether the merge hook
+is installed.
 
 ### Import rules
 

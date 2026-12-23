@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Update**: Rewrote one sentence of the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): the parity test requires each check on commits and on merges, and compares whole commands.
 * **Creation**: Drafted [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): every check of `uv run poe check` now runs before a merge commit as well. The project owner has not been asked.
 * **Creation**: Drafted [Python testing in the workspace](decisions/2026-12-23-python-testing.md): the test paths, and a network guard that stops `socket.connect` only, which is less than the [testing](decisions/2026-12-22-python-testing.md) record says. The project owner has not been asked.
 * **Update**: At the end of roadmap Phase 1, rewrote three drafts to match the finished code: [package rules](decisions/2026-12-23-import-contracts.md), [package versions](decisions/2026-12-23-package-versions.md), and [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md).

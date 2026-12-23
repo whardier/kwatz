@@ -51,5 +51,8 @@ has not been asked.
 - The built-in file hooks `check-added-large-files`, `check-shebang-scripts-are-executable`, `end-of-file-fixer`,
   `trailing-whitespace`, and `pretty-format-json` name their own stages, so they still run on ordinary commits only.
 - An existing clone needs `uv run poe setup` once more, in its main checkout and not in a linked worktree.
-- `git cherry-pick`, `git revert`, `git rebase`, a merge made on GitHub, and `--no-verify` still run no check.
+- A merge with conflicts is finished by `git commit`, which does not run `uv-sync`; when it changes dependencies,
+  `uv sync --locked` comes first.
+- `git cherry-pick`, `git revert`, and `git rebase` still run no check on the commits that they make without stopping,
+  and `git rebase --continue` runs none either. A merge made on GitHub and anything with `--no-verify` run none.
 - Merging a branch runs that branch's code, its tests included, before the merge commit exists.
