@@ -24,7 +24,7 @@ created: "2026-12-22"
 | **Config file** | root `pyproject.toml` `[tool.pytest]` |
 | **Quick run command** | `uv run pytest --no-cov -q` |
 | **Full suite command** | `uv run poe check` |
-| **Estimated runtime** | about 5 s of tests (58) |
+| **Estimated runtime** | about 6 s of tests (74) |
 
 ---
 
@@ -48,6 +48,8 @@ Task IDs are those of the phase's PLAN.md files.
 | WORK-01 | a clean clone syncs | smoke | `git clone . "$d/c" && uv sync --locked --directory "$d/c"` | gate step | ✅ green |
 | WORK-02 | violations rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ✅ | ✅ green |
 | WORK-03 | one command, same checks on commit | smoke | `uv run poe check && uv run --no-sync prek run --all-files` | ✅ | ✅ green |
+| WORK-03 | every check runs before a merge commit | functional + smoke | `uv run pytest tests/functional/test_hooks.py --no-cov && git hook run pre-merge-commit` | ✅ | ✅ green |
+| WORK-03 | ambient settings and outside hosts are blocked | functional | `uv run pytest tests/functional/test_guards.py --no-cov` | ✅ | ✅ green |
 | WORK-04 | LFS image and both hook kinds | smoke | `git lfs ls-files \| grep docs/assets/kwatz.jpg && git hook list pre-commit && test -x .git/hooks/pre-push` | ✅ | ✅ green |
 | WORK-05 | `httpx` and forks rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ✅ | ✅ green |
 | DOCS-01 | README shows image and setup | smoke + review | `grep -n 'docs/assets/kwatz.jpg\|poe setup' README.md` | ✅ | ✅ green |
