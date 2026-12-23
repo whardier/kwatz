@@ -5,7 +5,7 @@ description: prek installs a pre-merge-commit hook beside the pre-commit hook, s
 status: draft
 x-adr-status: draft
 tags: [hooks, git, tooling]
-generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T03:48:38Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T04:04:09Z" }
 ---
 
 # Commit hooks on merges. Every check runs before a merge commit
@@ -28,6 +28,10 @@ has not been asked.
 - `default_install_hook_types` in `prek.toml` is `pre-commit` and `pre-merge-commit`, so `prek install` installs both
   hooks.
 - `default_stages` names the same two stages, so every check of `uv run poe check` runs on commits and on merges.
+- A merge that changes a `pyproject.toml` or `uv.lock` first runs `uv sync --locked --offline`, in the `uv-sync` hook
+  before the checks. The checks use `uv run --no-sync`, so without it a branch that adds a dependency could not be
+  merged. `--locked` takes what the merged `uv.lock` names, and `--offline` takes it from uv's cache, so the
+  [commit hooks](2026-12-22-commit-hooks.md) rule that nothing is fetched holds.
 - A test requires both: each check needs a hook that is eligible at both stages and runs the task's whole command, and
   both hook types have to be installed.
 
@@ -35,9 +39,13 @@ has not been asked.
 
 - **Leave merges to the next commit or to CI.** Not proposed: there is no CI yet, and the next commit finds the break
   after it is already on the branch.
+- **Update the environment by hand for each merge that changes dependencies.** Not proposed: Git would refuse the merge
+  first, the automated merges of agent branches included.
 
 ## Consequences
 
+- When a package that the merged lockfile names is not in uv's cache, the merge is refused and stays in progress;
+  `uv sync --locked` and then `git commit` finish it.
 - A merge takes as long as a commit. A merge that fails a check stays in progress until it is fixed and committed, or
   undone with `git merge --abort`.
 - The built-in file hooks `check-added-large-files`, `check-shebang-scripts-are-executable`, `end-of-file-fixer`,
