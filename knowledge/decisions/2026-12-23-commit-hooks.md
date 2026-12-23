@@ -62,7 +62,7 @@ has not been asked.
   ones included. `git merge --abort` keeps these changes, and they look like the developer's own.
 - Residual risk, files: such leftovers can go into a later commit unnoticed, also with every check passing, or end up in
   one file with the developer's own changes. `DEVELOPMENT.md` says how to find and restore them, and nothing enforces
-  it. The project owner has not accepted this risk.
+  it. The project owner accepts this risk.
 - Residual risk: an aborted merge leaves the environment as the `uv-sync` hook set it, and later checks can pass because
   of it. `uv sync --locked` corrects it, but no hook or check runs it after an abort. The project owner has
   not accepted this risk.

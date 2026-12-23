@@ -73,7 +73,7 @@ created: "2026-12-23"
 | T-01-34 | Tampering | A check dropped from `uv run poe check` while its hook stays | medium | mitigate | `unmatched` in `tests/functional/test_hooks.py` compares both ways, with a test that drops a check. It does not compare `--fix` or `--check` (WR-15 in 01-REVIEW.md) | closed |
 | T-01-35 | Denial of service | The leftover directory of a refused package blocks every commit | low | mitigate | The package tests count only directories with a `pyproject.toml`; an ignored cache directory whose name begins with a dot still blocks (WR-16) | closed |
 | T-01-36 | Repudiation | Code under `packages/` with no `pyproject.toml` escapes the registration test | low | mitigate | uv refuses to run over such a directory, and `test_no_directory_is_hidden_from_uv` refuses a dot-named one | closed |
-| T-01-37 | Tampering | What Ruff rewrote outside an aborted merge goes into a later commit | low | residual, not accepted | No control. `DEVELOPMENT.md` says how to find and restore the files; nothing enforces it | open — below high threshold (non-blocking) |
+| T-01-37 | Tampering | What Ruff rewrote outside an aborted merge goes into a later commit | low | accept | No control. `DEVELOPMENT.md` says how to find and restore the files (AR-01-02) | closed |
 | T-01-SC | Tampering | uv installs | high | mitigate | Owner approved the 15 direct packages before any install; `uv.lock` committed, installs use `--locked` | closed |
 
 Verified at ASVS level 1: each control was found in the code or configuration, and `uv run poe check` passes.
@@ -83,7 +83,6 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 - **T-01-07 and T-01-26, open.** `connect`, `connect_ex`, `sendto`, and `sendmsg` are now refused for the whole run. Not covered: DNS lookups, subprocesses, libraries without Python's `socket` module, a `conftest.py` loaded before the guards, and Unix sockets. The owner has not accepted any of these. It matters most before Phase 7 brings real credentials.
 - **T-01-22 and T-01-23, open.** Documented, not yet accepted by the owner.
 - **T-01-32 and T-01-33, open.** Documentation is the only answer to them, and the owner has not been asked to accept them.
-- **T-01-37, open.** Documentation is the only answer to it, and the owner has not been asked to accept it.
 - **Hook launcher, unregistered.** Both hooks fall back to a `prek` on `PATH` when `.venv/bin/prek` is not executable.
 - **T-01-05, residual.** `importlib.import_module` gets past the package and core contracts. D-16 accepted that for the `httpx` ban only.
 
@@ -94,6 +93,7 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 | Risk ID | Threat Ref | Rationale | Accepted By | Date |
 |---|---|---|---|---|
 | AR-01-01 | T-01-17 | A local hook cannot stop `git commit --no-verify`; `uv run poe check` still finds the problem, and CI is in `TODO.md` | Disposition set in plan 01-07; not separately confirmed by the owner | 2026-12-23 |
+| AR-01-02 | T-01-37 | Low risk; the documented way to find and restore the files is enough | Project owner | 2026-12-23 |
 
 ---
 
@@ -107,7 +107,7 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 
 ## Sign-Off
 
-- [ ] All threats have a disposition (mitigate / accept / transfer); T-01-32, T-01-33, and T-01-37 have none
+- [ ] All threats have a disposition (mitigate / accept / transfer); T-01-32 and T-01-33 have none
 - [ ] Accepted risks documented in Accepted Risks Log (T-01-22 and T-01-23 await the owner)
 - [x] `threats_open: 0` confirmed
 - [x] `status: verified` set in frontmatter
@@ -137,3 +137,11 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 | Threats found | 38 |
 | Closed | 31 |
 | Open | 7 |
+
+## Security Audit 2026-12-23
+
+| Metric | Count |
+|---|---|
+| Threats found | 38 |
+| Closed | 32 |
+| Open | 6 |
