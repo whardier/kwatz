@@ -2,6 +2,12 @@
 
 ## 2026-12-23
 
+* **Creation**: Drafted [Python testing in the workspace](decisions/2026-12-23-python-testing.md): the test paths, and a network guard that stops `socket.connect` only, which is less than the [testing](decisions/2026-12-22-python-testing.md) record says. The project owner has not been asked.
+* **Update**: At the end of roadmap Phase 1, rewrote three drafts to match the finished code: [package rules](decisions/2026-12-23-import-contracts.md), [package versions](decisions/2026-12-23-package-versions.md), and [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md).
+* **Update**: Added poethepoet, setuptools-scm, and deptry to the [version targets](standards/version-targets.md). The project owner approved them among the fifteen direct packages at the Phase 1 dependency checkpoint.
+* **Open**: Not yet accepted by the project owner: the commit hooks check, and Ruff can rewrite, Python files that Git does not track; the network guard stops `socket.connect` only; and a dynamic import through `importlib` escapes the package and core contracts, where it was accepted for the `httpx` ban alone.
+* **Open**: Phase 1 enforces the `httpx` ban. The other half of requirement WORK-05, outbound HTTP through aiohttp, waits for Phase 4.
+* **Update**: A plain `uv sync` reaches every member of the virtual root with uv 0.14.0, which the [workspace](decisions/2026-12-22-uv-workspace.md) record left open.
 * **Creation**: While roadmap Phase 1 was planned, recorded the project owner's answers as provisional: [Undeclared imports. deptry runs once per package](decisions/2026-12-23-undeclared-imports.md), [CLI dependencies. kwatz-cli may depend on kwatz-core](decisions/2026-12-23-cli-dependencies.md), [Dependencies between Kwatz packages use ~= ranges](decisions/2026-12-23-workspace-dependency-ranges.md), [Failing-test commits skip the test and type hooks](decisions/2026-12-23-failing-test-commits.md).
 * **Creation**: Drafted the choices the owner has not been asked about: [Enforcing the httpx ban with Ruff and an import contract](decisions/2026-12-23-httpx-ban-enforcement.md), [Package rules as import-linter layers and narrow contracts](decisions/2026-12-23-import-contracts.md), [Package versions from per-package Git tags](decisions/2026-12-23-package-versions.md), [Ruff does not format Markdown](decisions/2026-12-23-ruff-markdown.md), [Tests that keep the checks complete](decisions/2026-12-23-guardrail-self-checks.md).
 
