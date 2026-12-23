@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Update**: Rewrote two drafts after the gap fixes of roadmap Phase 1: [Python testing in the workspace](decisions/2026-12-23-python-testing.md) now describes guards for the whole run and what they still do not stop, and [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md) follows. The project owner has not been asked and has accepted none of the limits.
 * **Update**: Rewrote one sentence of the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): the parity test requires each check on commits and on merges, and compares whole commands.
 * **Creation**: Drafted [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): every check of `uv run poe check` now runs before a merge commit as well. The project owner has not been asked.
 * **Creation**: Drafted [Python testing in the workspace](decisions/2026-12-23-python-testing.md): the test paths, and a network guard that stops `socket.connect` only, which is less than the [testing](decisions/2026-12-22-python-testing.md) record says. The project owner has not been asked.

@@ -24,11 +24,11 @@ them (`.planning/phases/01-workspace-and-guardrails/01-07-PLAN.md`). The project
 
 ## Decision
 
-- The root `conftest.py` removes `KWATZ_` variables before every test.
+- The root `conftest.py` removes `KWATZ_` variables, in either case, for the whole run, and again before every test.
 - One test requires, for every check in `uv run poe check`, a hook that runs on commits and on merges, and compares
   its whole command with the task's, apart from `--fix` and `--check`. Another requires every package in the root
-  settings' lists. Canary tests fail when the variable removal, the network block, or the runtime type checks stop
-  working.
+  settings' lists. Canary tests fail when the variable removal, before collection or before each test, the network
+  block, for each socket call and also outside a test, or the runtime type checks stop working.
 - The Ruff, import contract, type check, and test hooks take no file names and check the whole tree on every commit,
   because a change to `pyproject.toml` alone can break a rule in a file the commit does not touch. `ty check` therefore
   covers the tests too, which is wider than the `src` and `scripts` that the code style record names.
