@@ -66,6 +66,10 @@ created: "2026-12-23"
 | T-01-27 | Repudiation | A library swallows the guard's error and the test passes | low | mitigate | `pytest.fail` raises outside `Exception`; asyncio's datagram transport still hides it (not accepted) | closed |
 | T-01-28 | Tampering | A clone set up earlier merges without checks | medium | mitigate | Setup ran again in the main checkout; the merge hook is installed | closed |
 | T-01-29 | Denial of service | Setup overwrites the Git LFS hooks, or the merge hook refuses good merges | low | mitigate | Setup forces nothing, the LFS hooks are intact, and a removal command exists | closed |
+| T-01-30 | Tampering | An edit to `prek.toml` or `[tool.poe]` that makes a check cover less | medium | mitigate | `unhooked` in `tests/functional/test_hooks.py` counts a hook only when every setting is on a short list, with a case for each known way around it | closed |
+| T-01-31 | Tampering | A setup task that stops installing the hooks | medium | mitigate | A test requires the exact `prek install` step | closed |
+| T-01-32 | Tampering | After an aborted merge, checks run with the refused branch's packages | medium | residual, not accepted | No control. `DEVELOPMENT.md` says to run `uv sync --locked`; nothing enforces it | open — below high threshold (non-blocking) |
+| T-01-33 | Denial of service | Someone stuck in a refused merge discards their own work | low | residual, not accepted | No control. `DEVELOPMENT.md` says which files to restore and warns against `git restore .`; nothing enforces it | open — below high threshold (non-blocking) |
 | T-01-SC | Tampering | uv installs | high | mitigate | Owner approved the 15 direct packages before any install; `uv.lock` committed, installs use `--locked` | closed |
 
 Verified at ASVS level 1: each control was found in the code or configuration, and `uv run poe check` passes.
@@ -74,6 +78,7 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 
 - **T-01-07 and T-01-26, open.** `connect`, `connect_ex`, `sendto`, and `sendmsg` are now refused for the whole run. Not covered: DNS lookups, subprocesses, libraries without Python's `socket` module, a `conftest.py` loaded before the guards, and Unix sockets. The owner has not accepted any of these. It matters most before Phase 7 brings real credentials.
 - **T-01-22 and T-01-23, open.** Documented, not yet accepted by the owner.
+- **T-01-32 and T-01-33, open.** Documentation is the only answer to them, and the owner has not been asked to accept them.
 - **Hook launcher, unregistered.** Both hooks fall back to a `prek` on `PATH` when `.venv/bin/prek` is not executable.
 - **T-01-05, residual.** `importlib.import_module` gets past the package and core contracts. D-16 accepted that for the `httpx` ban only.
 
@@ -97,7 +102,7 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 
 ## Sign-Off
 
-- [x] All threats have a disposition (mitigate / accept / transfer)
+- [ ] All threats have a disposition (mitigate / accept / transfer); T-01-32 and T-01-33 have none
 - [ ] Accepted risks documented in Accepted Risks Log (T-01-22 and T-01-23 await the owner)
 - [x] `threats_open: 0` confirmed
 - [x] `status: verified` set in frontmatter
@@ -111,3 +116,11 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 | Threats found | 30 |
 | Closed | 26 |
 | Open | 4 |
+
+## Security Audit 2026-12-23
+
+| Metric | Count |
+|---|---|
+| Threats found | 34 |
+| Closed | 28 |
+| Open | 6 |
