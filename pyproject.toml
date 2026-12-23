@@ -78,17 +78,32 @@ markers = [
     "integration: a real adapter against its dependency or an emulator",
     "functional: a real entry point with the real composition root",
 ]
-typeguard-packages = ["kwatz_core", "kwatz_ingest_github", "kwatz_ingest_jira_cloud"]
+typeguard-packages = [
+    "kwatz_core",
+    "kwatz_ingest_github",
+    "kwatz_ingest_jira_cloud",
+    "kwatz_ingest_confluence_cloud",
+]
 asyncio_mode = "strict"
 asyncio_default_fixture_loop_scope = "function"
 asyncio_default_test_loop_scope = "function"
 
 [tool.coverage.run]
-source = ["kwatz_core", "kwatz_ingest_github", "kwatz_ingest_jira_cloud"]
+source = [
+    "kwatz_core",
+    "kwatz_ingest_github",
+    "kwatz_ingest_jira_cloud",
+    "kwatz_ingest_confluence_cloud",
+]
 branch = true
 
 [tool.importlinter]
-root_packages = ["kwatz_core", "kwatz_ingest_github", "kwatz_ingest_jira_cloud"]
+root_packages = [
+    "kwatz_core",
+    "kwatz_ingest_github",
+    "kwatz_ingest_jira_cloud",
+    "kwatz_ingest_confluence_cloud",
+]
 include_external_packages = true
 
 # A higher layer may import a lower one, never the reverse. Packages on one line, split by a bar, may not import each
@@ -97,7 +112,10 @@ include_external_packages = true
 id = "packages"
 name = "Packages depend inward and siblings stay independent"
 type = "layers"
-layers = ["kwatz_ingest_github | kwatz_ingest_jira_cloud", "kwatz_core"]
+layers = [
+    "kwatz_ingest_github | kwatz_ingest_jira_cloud | kwatz_ingest_confluence_cloud",
+    "kwatz_core",
+]
 
 [[tool.importlinter.contracts]]
 id = "core-layers"
@@ -120,7 +138,12 @@ forbidden_modules = ["aiohttp", "fastapi", "starlette", "pydantic", "pydantic_se
 id = "no-httpx"
 name = "Nothing imports httpx or a fork of it"
 type = "forbidden"
-source_modules = ["kwatz_core", "kwatz_ingest_github", "kwatz_ingest_jira_cloud"]
+source_modules = [
+    "kwatz_core",
+    "kwatz_ingest_github",
+    "kwatz_ingest_jira_cloud",
+    "kwatz_ingest_confluence_cloud",
+]
 forbidden_modules = ["httpx", "httpx2", "httpxyz"]
 allow_indirect_imports = true
 
