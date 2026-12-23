@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Update**: Extended the draft [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): what Ruff rewrites outside a refused merge stays after the abort, as a residual risk, and a Ruff that only reports on merges as an alternative. The project owner has not been asked and has not accepted the risk.
 * **Update**: Extended the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): the parity test now compares the checks of `uv run poe check` and the commit hooks both ways, so a check dropped from the command fails a test, and a check taken out of both lists still goes unnoticed. The project owner has not been asked.
 * **Update**: Extended the draft [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): how to abort a merge after Ruff rewrote a file, the packages that an aborted merge leaves installed, as a residual risk, and `git am` among the commands that run no check. The project owner has not been asked and has not accepted the risk.
 * **Update**: Extended the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): a commit hook now counts only when it holds no setting but those the parity test lists, and setup has to run `prek install`. The project owner has not been asked.
