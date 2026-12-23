@@ -63,7 +63,20 @@ When Ruff has rewritten a file of the merge, the abort fails with `not uptodate`
 file in both columns: `MM` for a changed file, `AM` for an added one, `RM` for a renamed one. Run `git restore <file>`
 for each of them by name, then abort again. Git does not start a merge that would touch a file with unstaged changes, so
 these files hold no work of yours from before the merge. `git restore` does discard what you edited in them since the
-merge stopped. Do not run `git restore .`, which also discards your own unstaged changes in every other file.
+merge stopped. Do not run `git restore .`, which also discards your own unstaged changes in every other file. A renamed
+file has two names, `RM old -> new`: restore the one after the arrow.
+
+A merge that changes Ruff's settings, or its version in `uv.lock`, can make Ruff rewrite files outside the merge too.
+The tracked ones show as ` M`, just like your own edits, and they stay after the abort. Look at each with
+`git diff <file>`. When it holds only Ruff's changes, run `git restore <file>`. When it holds your own as well,
+`git restore -p <file>` asks for each part of the file whether to discard it. One part can hold both: `s` splits it
+where an unchanged line lies between them, and otherwise answer `n` and take Ruff's change out by hand.
+`git status --short` shows what is left. A passing `uv run poe check` does not: it can pass with some of these changes
+in place.
+
+So before a merge that changes Ruff's settings or version, commit your own work or stash it with `git stash -u`, which
+takes untracked files along. Ruff's changes and yours can end up in the same file, and Git cannot restore a file that it
+does not track. Everything left after the abort is then Ruff's. Restore it first, and run `git stash pop` after that.
 
 After you abort a merge that changed a `pyproject.toml` or `uv.lock`, run `uv sync --locked`. The abort restores the
 files and not the environment, which stays as the merge set it. Until you sync, the commit checks can pass where they

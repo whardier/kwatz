@@ -15,7 +15,9 @@ pytestmark = pytest.mark.functional
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = Path(sys.executable).parent
-PACKAGES = sorted(path.name for path in (ROOT / "packages").iterdir() if path.is_dir())
+# A package is a directory with a pyproject.toml. An aborted merge leaves a package's caches behind, and uv itself refuses
+# a directory that holds other files and no pyproject.toml.
+PACKAGES = sorted(path.parent.name for path in (ROOT / "packages").glob("*/pyproject.toml"))
 
 
 def run_deptry(package: Path) -> subprocess.CompletedProcess[str]:

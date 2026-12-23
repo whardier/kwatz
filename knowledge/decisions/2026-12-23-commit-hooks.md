@@ -5,7 +5,7 @@ description: prek installs a pre-merge-commit hook beside the pre-commit hook, s
 status: draft
 x-adr-status: draft
 tags: [hooks, git, tooling]
-generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T05:55:20Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T07:29:40Z" }
 ---
 
 # Commit hooks on merges. Every check runs before a merge commit
@@ -44,6 +44,12 @@ has not been asked.
 - **A hook that compares the environment with `uv.lock` before the checks,** with `uv sync --locked --offline --check`.
   The code review of the phase suggested it. It has not been tried as a hook, and the phase verification asked for the
   documentation only.
+- **Ruff only reports on merges and rewrites nothing,** with `ruff check .` and `ruff format --check .`. In a trial, a
+  refused merge then left no changed file behind, and `git merge --abort` alone was enough for the files. The
+  environment stays as the merge set it, as it does today. The fourth verify command of the last task in
+  `.planning/phases/01-workspace-and-guardrails/01-13-PLAN.md` repeats the trial. It is not done here: it needs separate
+  hooks for commits and merges, which the parity test does not count today, and the phase verification asked for the
+  documentation only. The project owner has not been asked.
 
 ## Consequences
 
@@ -52,6 +58,11 @@ has not been asked.
 - A merge takes as long as a commit. A merge that fails a check stays in progress until it is fixed and committed, or
   undone with `git merge --abort`. When Ruff has rewritten a file of the merge, the abort fails until
   `git restore <file>` has been run for each such file, by name.
+- When the merge changes Ruff's settings or version, Ruff can also rewrite files outside the merge, untracked
+  ones included. `git merge --abort` keeps these changes, and they look like the developer's own.
+- Residual risk, files: such leftovers can go into a later commit unnoticed, also with every check passing, or end up in
+  one file with the developer's own changes. `DEVELOPMENT.md` says how to find and restore them, and nothing enforces
+  it. The project owner has not accepted this risk.
 - Residual risk: an aborted merge leaves the environment as the `uv-sync` hook set it, and later checks can pass because
   of it. `uv sync --locked` corrects it, but no hook or check runs it after an abort. The project owner has
   not accepted this risk.

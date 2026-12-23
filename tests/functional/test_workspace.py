@@ -14,7 +14,9 @@ import pytest
 pytestmark = pytest.mark.functional
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGES = sorted(path.name for path in (ROOT / "packages").iterdir() if path.is_dir())
+# A package is a directory with a pyproject.toml. An aborted merge leaves a package's caches behind, and uv itself refuses
+# a directory that holds other files and no pyproject.toml.
+PACKAGES = sorted(path.parent.name for path in (ROOT / "packages").glob("*/pyproject.toml"))
 
 
 def read(path: Path) -> dict[str, Any]:
@@ -45,6 +47,11 @@ def test_the_cli_is_barred_from_every_adapter() -> None:
     barred = next(contract["forbidden_modules"] for contract in contracts if contract["id"] == "cli-is-a-client")
     adapters = {name.replace("-", "_") for name in PACKAGES} - {"kwatz_core", "kwatz_server", "kwatz_cli"}
     assert sorted(barred) == sorted(adapters)
+
+
+# uv passes over a directory whose name begins with a dot, so nothing else would notice code in one.
+def test_no_directory_is_hidden_from_uv() -> None:
+    assert list((ROOT / "packages").glob(".*/")) == []
 
 
 @pytest.mark.parametrize("name", PACKAGES)

@@ -1,7 +1,8 @@
 """A commit, a merge commit included, runs every check that `uv run poe check` runs.
 
 The check tasks and the commit hooks are two lists kept by hand. A check added to the first and left out of the second
-would let a commit or a merge through that the command rejects.
+would let a commit or a merge through that the command rejects. A check dropped from the command would let
+`uv run poe check` pass with less than the hooks check, so the two are compared both ways.
 
 The comparison reads prek.toml and `[tool.poe]`, and cannot see:
 
@@ -9,6 +10,7 @@ The comparison reads prek.toml and `[tool.poe]`, and cannot see:
 - a commit with `--no-verify`
 - a clone where the hooks are not installed
 - a setting of a tool itself, such as pytest's `testpaths`, which narrows the task and the hook alike
+- a check taken out of both lists, which goes unnoticed
 """
 
 import tomllib
@@ -44,15 +46,15 @@ def normalized(command: str) -> str:
     return " ".join(word for word in command.split() if word not in ("--fix", "--check"))
 
 
-def unhooked(config: dict[str, Any]) -> list[str]:
-    """Return the tasks of `check` that no hook runs in full on every commit and every merge."""
+def hooked(config: dict[str, Any]) -> set[str]:
+    """Return the commands that a hook runs in full on every commit and every merge."""
     if not config.keys() <= FILE_SETTINGS:
-        return list(TASKS["check"])
+        return set()
     # Without default_stages, prek makes a hook that names no stages eligible at every stage.
     default_stages = config.get("default_stages", STAGES)
     # A hook counts only if it runs the locked tool on every commit and every merge, whatever files they hold, and holds
     # no setting that could narrow the run. prek passes file names to the entry unless pass_filenames is written as false.
-    hooked = {
+    return {
         normalized(hook["entry"].removeprefix(LOCKED))
         for repo in config["repos"]
         for hook in repo["hooks"]
@@ -63,13 +65,23 @@ def unhooked(config: dict[str, Any]) -> list[str]:
         and hook.get("pass_filenames") is False
         and set(hook.get("stages", default_stages)) >= STAGES
     }
-    return [name for name in TASKS["check"] if normalized(TASKS[name]) not in hooked]
+
+
+def unmatched(config: dict[str, Any], check: list[str]) -> set[str]:
+    """Return the commands that the tasks in `check` or the hooks run, and the other side does not."""
+    commands = {normalized(TASKS[name]) for name in check}
+    return commands ^ hooked(config)
 
 
 def test_a_commit_runs_every_check() -> None:
-    assert unhooked(read(ROOT / "prek.toml")) == []
+    assert unmatched(read(ROOT / "prek.toml"), TASKS["check"]) == set()
     # A setting of poe itself, such as `env`, would reach the tasks and not the hooks.
     assert set(POE) == {"tasks"}
+
+
+def test_a_check_dropped_from_the_command_is_noticed() -> None:
+    *kept, dropped = TASKS["check"]
+    assert unmatched(read(ROOT / "prek.toml"), kept) == {normalized(TASKS[dropped])}
 
 
 @pytest.mark.parametrize(
@@ -81,6 +93,8 @@ def test_a_commit_runs_every_check() -> None:
         pytest.param("pass_filenames", None, id="pass-filenames-removed"),
         pytest.param("always_run", None, id="always-run-removed"),
         pytest.param("stages", ["pre-commit"], id="merge-stage-removed"),
+        pytest.param("entry", "pytest", id="entry-not-locked"),
+        pytest.param("pass_filenames", True, id="pass-filenames-on"),
     ],
 )
 def test_a_hook_that_may_check_less_does_not_count(setting: str, value: object) -> None:
@@ -92,13 +106,13 @@ def test_a_hook_that_may_check_less_does_not_count(setting: str, value: object) 
                 hook.pop(setting, None)
             else:
                 hook[setting] = value
-    assert unhooked(config) == TASKS["check"]
+    assert hooked(config) == set()
 
 
 def test_a_setting_for_every_hook_does_not_count() -> None:
     config = read(ROOT / "prek.toml")
     config["default_env"] = {"PYTEST_ADDOPTS": "--co"}
-    assert unhooked(config) == TASKS["check"]
+    assert hooked(config) == set()
 
 
 def test_setup_installs_the_hook_for_every_stage() -> None:
