@@ -63,14 +63,14 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 8 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Owner answers on dependencies, then the workspace root, `kwatz-core`, the `httpx` ban, and `uv run poe check` (wave 1)
+- [ ] 01-01-PLAN.md — Owner approval of the package list, then the workspace root, `kwatz-core`, the `httpx` ban, and `uv run poe check` (wave 1)
 - [ ] 01-02-PLAN.md — Core layers and library rules, and `kwatz-ingest-github` with the inward-only package rule (wave 2)
 - [ ] 01-03-PLAN.md — Test guards: no ambient settings, no network, runtime type checks, each with a canary (wave 2)
 - [ ] 01-04-PLAN.md — `kwatz-ingest-jira-cloud` and `kwatz-ingest-confluence-cloud`, with sources kept independent (wave 3)
 - [ ] 01-05-PLAN.md — `kwatz-storage-filesystem` and `kwatz-server`, with the server on top (wave 4)
 - [ ] 01-06-PLAN.md — `kwatz-cli`, the client-only rule, and tests that no package is unregistered or undeclared (wave 5)
 - [ ] 01-07-PLAN.md — The same checks on every commit, and `uv run poe setup` (wave 6)
-- [ ] 01-08-PLAN.md — Owner decision on failing-test commits, README and developer docs, and the records (wave 7)
+- [ ] 01-08-PLAN.md — README and developer docs, and a record for every decision of the phase (wave 7)
 
 **Settle with the project owner first:**
 - The three draft records. The layout draft has no place for storage, the server, or code shared by the two Atlassian
@@ -83,7 +83,8 @@ Plans:
 **Spikes**: None against a real site.
 
 **Planning notes**: Commit `.gitattributes` before adding the image. Confirm that a plain `uv sync` reaches every
-workspace member.
+workspace member. WORK-05 is met here as an import ban; its second half, "outbound HTTP uses aiohttp", is deferred to
+Phase 4, because the skeletons make no HTTP calls.
 
 ### Phase 2: Crash-Safe Journal
 **Goal**: Observations are kept on flat files in the order Kwatz saw them, and no crash can lose, tear, or half-publish one
@@ -154,6 +155,9 @@ bodies matters most, because a bad answer changes scope.
 
 **Spikes** (on the target Docker volumes, not an upstream): whether the store lock holds between two containers on a
 named volume and on a bind mount; whether `rg` on the host can read what the container wrote.
+
+**Planning notes**: The CLI makes the project's first HTTP calls, to the server, so the second half of WORK-05,
+"outbound HTTP uses aiohttp", is made true here. Phase 1 delivered only the import ban.
 
 ### Phase 5: Run Control and Coverage
 **Goal**: Kwatz keeps scopes current unattended and within each source's limits, and can state what it looked at, as whom, when, and what is missing

@@ -45,6 +45,15 @@ journal, or ingest behaviour.
 - **D-12 [informational]:** Record statuses set on 2026-12-22, already written: commit hooks, HTTP client, and binary
   assets adopted; workspace, project layout, and check command provisional.
 
+### Answered during planning (2026-12-23)
+- **D-13:** deptry, run once per package from a test, catches a package importing a Kwatz package it does not declare.
+- **D-14:** `kwatz-cli` may depend on `kwatz-core`, and declares it when it imports it.
+- **D-15:** A dependency between Kwatz packages is written with a `~=` range, as the dependencies record says, although
+  uv does not check it between workspace members.
+- **D-16:** `importlib.import_module("httpx")` and similar dynamic imports are an accepted limit of the ban.
+- **D-17:** A failing-test (TDD red) commit uses `SKIP=pytest,ty git commit`; every other hook still runs. This narrows
+  D-09 for those commits only.
+
 ### Claude's Discretion
 None was delegated. Unasked implementation detail (file contents, contract wording, hook order) is the planner's.
 

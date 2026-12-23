@@ -40,6 +40,17 @@
 - **D-12 [informational]:** Record statuses set on 2026-12-22, already written: commit hooks, HTTP client, and binary
   assets adopted; workspace, project layout, and check command provisional.
 
+#### Answered during planning (2026-12-23, after this research)
+- **D-13:** deptry, run once per package from a test, catches a package importing a Kwatz package it does not declare.
+- **D-14:** `kwatz-cli` may depend on `kwatz-core`, and declares it when it imports it.
+- **D-15:** A dependency between Kwatz packages is written with a `~=` range, as the dependencies record says, although
+  uv does not check it between workspace members.
+- **D-16:** `importlib.import_module("httpx")` and similar dynamic imports are an accepted limit of the ban.
+- **D-17:** A failing-test (TDD red) commit uses `SKIP=pytest,ty git commit`; every other hook still runs. This narrows
+  D-09 for those commits only.
+
+D-14 and D-15 overrule recommendations made below. Those places are marked.
+
 ### Claude's Discretion
 None was delegated. Unasked implementation detail (file contents, contract wording, hook order) is the planner's.
 
@@ -131,6 +142,11 @@ Related: `uv sync --package kwatz-core` **uninstalls** the other six; the next `
 - **`cache-keys` must be in each member's `pyproject.toml`.** Without it, `uv sync` after a new tag prints
   `Checked 7 packages` and keeps the old version. A root-only `cache-keys` had no effect. In the member it rebuilt
   to `0.3.0` on the next `uv sync`, and `uv run` picked up new commits.
+  **Correction, 2026-12-23:** that probe was a SHA-1 repository. This repository uses Git's SHA-256 object format, and
+  there uv 0.14.0 cannot read the commit or the tags (`The discovered commit has an invalid length (expected 40
+  characters)`, shown only with `-v`), so the Git part of `cache-keys` has no effect. A first install still gets the
+  right version. After a new tag, run `uv sync --reinstall-package kwatz-core` [VERIFIED: throwaway clone of this
+  repository].
 - `uv.lock` records no version for editable members, so tagging never dirties the lockfile.
 - `--match` also keeps GSD's `v1.0`-style milestone tags (`git.create_tag` is on) out of package versions
   [ASSUMED: follows from the glob; a plain `v*` tag was not planted].
@@ -151,7 +167,7 @@ Related: `uv sync --package kwatz-core` **uninstalls** the other six; the next `
 | domain imports use_cases | core layers contract |
 | package imports `httpx` (not installed) or `httpx2` | httpx contract and Ruff `TID251` |
 | package test or root test imports `httpx` / `httpxyz.cli` | Ruff `TID251` only |
-| `importlib.import_module("httpx")` | nothing (accepted limit) |
+| `importlib.import_module("httpx")` | nothing (limit accepted by the project owner, D-16) |
 | cli imports `kwatz_core`, which it does not declare | nothing in import-linter |
 | a source imports `aiohttp`, which it does not declare | nothing in import-linter |
 
@@ -171,7 +187,7 @@ The clean tree reports nothing. `deptry .` at the virtual root crashes (`Depende
 `DEP002` (declared but unused) is ignored because skeletons declare `kwatz-core` without importing it; say so in a
 comment and remove the flag when the packages have code. deptry is **not an approved tool** and has no version-target
 row: the plan needs an owner checkpoint. The alternative is a small root test comparing `ast` imports with each
-member's `dependencies`, which the hexagonal record disfavors for layering rules.
+member's `dependencies`, which the hexagonal record disfavors for layering rules. **Settled by D-13: deptry.**
 
 ### Q4. The LFS note
 
@@ -232,7 +248,7 @@ All are dev dependencies in the root `[dependency-groups] dev`, except the build
 | typeguard | `~=4.0` | 4.7.0 | runtime type checks in tests |
 | pytest-cov | `~=7.0` | 7.1.0 | coverage report |
 | hypothesis | `~=6.0` | 6.177.1 | property tests (none exist yet) |
-| deptry | `~=0.25.0` | 0.25.1 | undeclared dependencies (**owner approval first**) |
+| deptry | `~=0.25.0` | 0.25.1 | undeclared dependencies (D-13) |
 
 No runtime dependency is added to any package in this phase.
 
@@ -267,11 +283,10 @@ no postinstall script.
 | pytest-asyncio | 1.5.0, 2026-11-12 | github.com/pytest-dev/pytest-asyncio | -- | Flagged; approved |
 | pytest-cov | 7.1.0, 2026-03-21 | not listed on PyPI | no-repository | Flagged; approved |
 | hypothesis | 6.177.3, 2026-12-22 | not listed on PyPI | too-new, no-repository | Flagged; approved |
-| deptry | 0.25.1, 2026-03-18 | github.com/osprey-oss/deptry | no-repository | Flagged; **not yet approved** |
+| deptry | 0.25.1, 2026-03-18 | github.com/osprey-oss/deptry | no-repository | Flagged; chosen in D-13 |
 
 **Packages removed due to SLOP verdict:** none.
-**Planner:** add one `checkpoint:human-verify` before the first `uv lock` that lists these packages, and get the
-owner's yes on deptry there.
+**Planner:** add one `checkpoint:human-verify` before the first `uv lock` that lists these packages, deptry included.
 
 ## Architecture Patterns
 
@@ -315,19 +330,20 @@ tests/functional/{test_contracts.py, test_guards.py, test_dependencies.py, test_
 per the hexagonal record. Create `integration/` and `functional/` directories only when they hold a test.
 
 **Declared member dependencies:** the four capability packages declare `kwatz-core`; `kwatz-server` declares
-`kwatz-core` and the four capability packages; `kwatz-core` and `kwatz-cli` declare none. For the CLI that is a
-recommendation: nothing decided says it needs core types.
+`kwatz-core` and the four capability packages; `kwatz-core` and `kwatz-cli` declare none. For the CLI that holds only
+while it imports nothing from the core. D-14 allows the import, and the CLI declares `kwatz-core` in the change that
+first makes it.
 
 ### Pattern 1: Member `pyproject.toml`
 
 ```toml
-# packages/kwatz-ingest-github/pyproject.toml   [VERIFIED: throwaway run, except the setuptools-scm line]
+# packages/kwatz-ingest-github/pyproject.toml   [VERIFIED: throwaway run]
 [project]
 name = "kwatz-ingest-github"
 dynamic = ["version"]
 description = "GitHub ingest adapter for Kwatz."
 requires-python = ">=3.14"
-dependencies = ["kwatz-core"]
+dependencies = ["kwatz-core~=0.1"]
 
 [build-system]
 requires = ["hatchling~=1.0", "hatch-vcs~=0.5.0", "setuptools-scm~=10.0"]
@@ -351,9 +367,12 @@ cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true 
 The package name appears three times; a copy-paste slip silently versions one package from another's tags, so the
 workspace guard test (Pattern 6) should check it. Hatchling finds `src/<import_name>` with no wheel setting.
 
-**Leave member dependencies without a version specifier.** uv does not check one: `kwatz-core>=5` synced against
-`0.1.devN` without complaint, yet the bound went into the wheel's `Requires-Dist` [VERIFIED: throwaway run]. The
-dependencies record asks for compatible-release ranges, so record this exception.
+**Member dependencies carry a `~=` range (D-15).** This research recommended bare names; the project owner chose to
+follow the dependencies record. The limit stands and has to be recorded: uv does not check the range between
+workspace members. `kwatz-core>=5` synced against `0.1.devN` without complaint, `uv.lock` does not show the range,
+and `uv lock --check` does not notice a change to it, yet it goes into the wheel's `Requires-Dist`. Until a
+package has its first tag it builds as `0.1.devN`, which is below `~=0.1`, so `uv pip check` reports a mismatch
+[VERIFIED: throwaway run].
 
 ### Pattern 2: Root `pyproject.toml`, tool settings
 
@@ -617,7 +636,7 @@ def test_network_is_blocked() -> None:
 Recommended, not run: `test_workspace.py` reads the root `pyproject.toml` with `tomllib` and fails when a directory
 under `packages/` is missing from `root_packages`, the layers contract, `no-httpx` `source_modules`,
 `typeguard-packages`, or coverage `source`, or when a member's `tag-pattern` or `--match` does not carry its own
-name. Without it, an eighth package is silently unchecked. `test_dependencies.py` (only if deptry is approved) runs
+name. Without it, an eighth package is silently unchecked. `test_dependencies.py` (deptry, D-13) runs
 the Q3 command per member via `subprocess` and asserts exit status 0; the command was run from a shell, not from
 pytest.
 
@@ -662,7 +681,7 @@ with `INTERNALERROR` [VERIFIED: throwaway run].
    `.venv` can silently resolve to a global one.
 5. **TDD RED commits are rejected.** `.planning/config.json` has `tdd_mode: true`; GSD requires a `test(...)` commit
    that fails, forbids `--no-verify` by default, and D-09 runs tests on every commit. In this phase, avoid
-   `type: tdd` plans, or write and commit RED before the hooks exist. For later phases, ask the owner (Open
+   `type: tdd` plans, or write and commit RED before the hooks exist. For later phases, D-17 settles it (Open
    Question 1).
 6. **`cache-keys` in the root does nothing** for members (Q2).
 7. **No `--match` or `tag-pattern`** breaks every build once a second package is tagged (Q2).
@@ -697,12 +716,12 @@ with `INTERNALERROR` [VERIFIED: throwaway run].
 
 | # | Choice | Recommendation | Rejected |
 |---|--------|----------------|----------|
-| 1 | Undeclared member imports | deptry per member, from a test | `ast` test; contracts only |
+| 1 | Undeclared member imports | deptry per member, from a test. **Chosen, D-13** | `ast` test; contracts only |
 | 2 | Enforcing the `httpx` ban | Ruff `TID251` everywhere plus an import contract on packages; include `httpxyz` | contract only (cannot see tests); lockfile grep |
 | 3 | Package rules | one layers contract plus CLI, core, and library contracts | many forbidden contracts |
-| 4 | Tag matching | `tag-pattern` + `scm.git.describe_command`, `setuptools-scm~=10.0`, per-member `cache-keys` | `tag.prefix` (not reachable); `fallback-version` |
+| 4 | Tag matching | `tag-pattern` + `scm.git.describe_command`, `setuptools-scm~=10.0`, per-member `cache-keys` (no effect in this SHA-256 repository, see Q2) | `tag.prefix` (not reachable); `fallback-version` |
 | 5 | Ruff and Markdown | exclude `*.md` | format Markdown code blocks |
-| 6 | Member dependency ranges | bare names | `~=` ranges uv does not check |
+| 6 | Member dependency ranges | bare names. **Overruled, D-15: `~=` ranges** | `~=` ranges uv does not check |
 
 ## State of the Art
 
@@ -721,14 +740,21 @@ with `INTERNALERROR` [VERIFIED: throwaway run].
 | A2 | Skeleton packages publish no interface needing an ICR | Project Constraints | a missing registration |
 | A3 | pytest exit 5 on an empty collection | Pitfall 11 | none if every package has a test |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+The project owner answered 1 to 3 on 2026-12-23. The answers are in `01-CONTEXT.md`.
 
 1. **How does a TDD RED commit pass tests-on-commit?** `SKIP=pytest,ty git commit` skips just those hooks and keeps
    the rest [VERIFIED: throwaway run], but it narrows D-09. `xfail` markers would not satisfy `ty` for names that do
-   not exist yet [ASSUMED]. Ask the owner before Phase 2; Phase 1 can avoid the case.
-2. **Is deptry approved?** See Q3. Ask at the dependency checkpoint.
-3. **May `kwatz-cli` import `kwatz_core`?** Not decided. Recommendation: declare no dependency now.
-4. **Container image versions** with per-package tags: not Phase 1; the per-distribution override did not work.
+   not exist yet [ASSUMED].
+   **RESOLVED by D-17:** a failing-test commit uses `SKIP=pytest,ty git commit`, and only those commits do.
+2. **Is deptry approved?** See Q3.
+   **RESOLVED by D-13:** yes, run once per package from a test. It is in the package list the owner reviews before
+   the first lock, like every other package.
+3. **May `kwatz-cli` import `kwatz_core`?** This research recommended that it declare no dependency.
+   **RESOLVED by D-14:** it may, and it declares `kwatz-core` when it imports it.
+4. **Container image versions** with per-package tags: the per-distribution override did not work.
+   **DEFERRED beyond Phase 1:** no image is built in this phase. It belongs to Phase 4, which builds the first one.
 
 ## Environment Availability
 
