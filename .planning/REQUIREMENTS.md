@@ -11,13 +11,13 @@ between two (see [Traceability](#traceability)).
 
 ### Workspace
 
-- [x] **WORK-01**: The repository is a uv workspace with `kwatz-core` and one package per ingest source, storage
+- [ ] **WORK-01**: The repository is a uv workspace with `kwatz-core` and one package per ingest source, storage
       backend, server, and CLI, and `uv sync` builds it from a clean clone
-- [x] **WORK-02**: Import contracts fail the build when a layer or package imports one it must not
-- [x] **WORK-03**: Lint, format, type check, and tests run from one documented command and from the commit hooks
-- [x] **WORK-04**: Git LFS is installed in the repository, the project image is stored through it under
+- [ ] **WORK-02**: Import contracts fail the build when a layer or package imports one it must not
+- [ ] **WORK-03**: Lint, format, type check, and tests run from one documented command and from the commit hooks
+- [ ] **WORK-04**: Git LFS is installed in the repository, the project image is stored through it under
       `docs/assets/`, and the LFS hooks and the prek hooks both run
-- [x] **WORK-05**: No project code imports `httpx` or a fork of it; outbound HTTP uses aiohttp
+- [ ] **WORK-05**: No project code imports `httpx` or a fork of it; outbound HTTP uses aiohttp
 
 ### Configuration
 
@@ -143,8 +143,8 @@ between two (see [Traceability](#traceability)).
 
 ### Documentation
 
-- [x] **DOCS-01**: The README is updated in every phase and shows the project image
-- [x] **DOCS-02**: Each decision that outlives its phase is recorded in `knowledge/decisions/`
+- [ ] **DOCS-01**: The README is updated in every phase and shows the project image
+- [ ] **DOCS-02**: Each decision that outlives its phase is recorded in `knowledge/decisions/`
 - [ ] **DOCS-03**: The journal's on-disk layout is documented well enough to search it with ripgrep
 
 ## v2 Requirements
@@ -198,11 +198,11 @@ Filled in during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| WORK-01 | Phase 1 | Complete |
-| WORK-02 | Phase 1 | Complete |
-| WORK-03 | Phase 1 | Complete |
-| WORK-04 | Phase 1 | Complete |
-| WORK-05 | Phase 1 (import ban), Phase 4 (aiohttp) | Complete |
+| WORK-01 | Phase 1 | Gaps Found |
+| WORK-02 | Phase 1 | Gaps Found |
+| WORK-03 | Phase 1 | Gaps Found |
+| WORK-04 | Phase 1 | Gaps Found |
+| WORK-05 | Phase 1 (import ban), Phase 4 (aiohttp) | Gaps Found |
 | CONF-01 | Phase 4 | Pending |
 | CONF-02 | Phase 4 | Pending |
 | CONF-03 | Phase 4 | Pending |
@@ -269,8 +269,8 @@ Filled in during roadmap creation.
 | CLI-02 | Phase 5 | Pending |
 | CLI-03 | Phase 4 | Pending |
 | CLI-04 | Phase 4 | Pending |
-| DOCS-01 | Phase 1 | Complete |
-| DOCS-02 | Phase 1 | Complete |
+| DOCS-01 | Phase 1 | Gaps Found |
+| DOCS-02 | Phase 1 | Gaps Found |
 | DOCS-03 | Phase 3 | Pending |
 
 **Coverage:**
