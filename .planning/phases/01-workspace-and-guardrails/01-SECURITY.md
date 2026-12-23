@@ -56,13 +56,25 @@ created: "2026-12-23"
 | T-01-17 | Repudiation | `git commit --no-verify` skips every check | low | accept | A local hook cannot prevent it; `uv run poe check` still finds the problem, and CI is listed in `TODO.md` | closed |
 | T-01-18 | Repudiation | ADR statuses in `knowledge/decisions/` | medium | mitigate | New records stay drafts; the owner sets each status in the human check; the attributes script checks that file and index agree | closed |
 | T-01-19 | Tampering | Skipping hooks for a failing-test commit | low | mitigate | D-17 allows it for `pytest` and `ty` only, and `DEVELOPMENT.md` states the limit; the next commit without the skip runs both over the whole tree | closed |
+| T-01-20 | Tampering | A merge commit that no check has seen | medium | mitigate | Every check runs at `pre-merge-commit`, `setup` installs that hook, and a test requires both | closed |
+| T-01-21 | Tampering | The `uv-sync` hook installing packages during a merge | medium | mitigate | `uv sync --locked --offline`, at `pre-merge-commit` only | closed |
+| T-01-22 | Elevation of privilege | A merged branch's tests run with the developer's rights before the merge commit exists | low | accept | Stated in the draft commit-hooks record; the owner has not judged it | open — below high threshold (non-blocking) |
+| T-01-23 | Repudiation | Cherry-pick, revert, rebase, and merges on GitHub run no check | low | accept | `DEVELOPMENT.md` lists them; CI is in `TODO.md`; the owner has not judged it | open — below high threshold (non-blocking) |
+| T-01-24 | Information disclosure | Test code sends data to an outside host, collection and teardown included | medium | mitigate | An audit hook added in `pytest_configure` refuses the call, with a canary for each call and moment | closed |
+| T-01-25 | Information disclosure | A test module or a wider fixture reads the developer's settings | medium | mitigate | `KWATZ_` variables removed in `pytest_configure`, ignoring case, with canaries | closed |
+| T-01-26 | Information disclosure | DNS lookups, subprocesses, connections without Python's `socket` module, an early `conftest.py` | medium | mitigate | None in code; the draft testing record lists each limit | open — below high threshold (non-blocking) |
+| T-01-27 | Repudiation | A library swallows the guard's error and the test passes | low | mitigate | `pytest.fail` raises outside `Exception`; asyncio's datagram transport still hides it (not accepted) | closed |
+| T-01-28 | Tampering | A clone set up earlier merges without checks | medium | mitigate | Setup ran again in the main checkout; the merge hook is installed | closed |
+| T-01-29 | Denial of service | Setup overwrites the Git LFS hooks, or the merge hook refuses good merges | low | mitigate | Setup forces nothing, the LFS hooks are intact, and a removal command exists | closed |
 | T-01-SC | Tampering | uv installs | high | mitigate | Owner approved the 15 direct packages before any install; `uv.lock` committed, installs use `--locked` | closed |
 
 Verified at ASVS level 1: each control was found in the code or configuration, and `uv run poe check` passes.
 
 ## Open and residual risks
 
-- **T-01-07, open.** Only `socket.connect` is blocked. `connect_ex`, `sendto`, DNS lookups, subprocesses and collection-time code are not covered, and `--disable-socket` has no effect while `--allow-hosts` is set. The owner has not accepted this. It matters most before Phase 7 brings real credentials.
+- **T-01-07 and T-01-26, open.** `connect`, `connect_ex`, `sendto`, and `sendmsg` are now refused for the whole run. Not covered: DNS lookups, subprocesses, libraries without Python's `socket` module, a `conftest.py` loaded before the guards, and Unix sockets. The owner has not accepted any of these. It matters most before Phase 7 brings real credentials.
+- **T-01-22 and T-01-23, open.** Documented, not yet accepted by the owner.
+- **Hook launcher, unregistered.** Both hooks fall back to a `prek` on `PATH` when `.venv/bin/prek` is not executable.
 - **T-01-05, residual.** `importlib.import_module` gets past the package and core contracts. D-16 accepted that for the `httpx` ban only.
 
 ---
@@ -86,8 +98,16 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 ## Sign-Off
 
 - [x] All threats have a disposition (mitigate / accept / transfer)
-- [x] Accepted risks documented in Accepted Risks Log
+- [ ] Accepted risks documented in Accepted Risks Log (T-01-22 and T-01-23 await the owner)
 - [x] `threats_open: 0` confirmed
 - [x] `status: verified` set in frontmatter
 
 **Approval:** verified 2026-12-23
+
+## Security Audit 2026-12-23
+
+| Metric | Count |
+|---|---|
+| Threats found | 30 |
+| Closed | 26 |
+| Open | 4 |
