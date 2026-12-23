@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Update**: Extended the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): a commit hook now counts only when it holds no setting but those the parity test lists, and setup has to run `prek install`. The project owner has not been asked.
 * **Creation**: Drafted [Context7 for every GSD agent](decisions/2026-12-23-agent-documentation-access.md): the GSD config now grants the Context7 tools to all agents. The project owner agreed to the change and has not reviewed the record.
 * **Update**: Rewrote two drafts after the gap fixes of roadmap Phase 1: [Python testing in the workspace](decisions/2026-12-23-python-testing.md) now describes guards for the whole run and what they still do not stop, and [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md) follows. The project owner has not been asked and has accepted none of the limits.
 * **Update**: Rewrote one sentence of the draft [keeping the checks complete](decisions/2026-12-23-guardrail-self-checks.md): the parity test requires each check on commits and on merges, and compares whole commands.
