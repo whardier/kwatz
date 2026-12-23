@@ -7,6 +7,26 @@ findings:
     severity: warning
     disposition: open
     title: "`uv run` updates a stale lockfile before `uv sync --locked` can refuse it"
+  - id: WR-15
+    severity: warning
+    disposition: open
+    title: "The parity test passes when `uv run poe check` repairs files instead of reporting them"
+  - id: WR-16
+    severity: warning
+    disposition: open
+    title: "A tool's ignored cache directory under `packages/` makes every commit fail"
+  - id: IN-01
+    severity: info
+    disposition: open
+    title: "The guide does not say that a Unix socket is refused inside a test"
+  - id: IN-03
+    severity: info
+    disposition: open
+    title: "`DEVELOPMENT.md` says `.reference/local/` is empty, and it is not"
+  - id: IN-10
+    severity: info
+    disposition: open
+    title: "The draft record leaves out what counts as a package and the rule on dot directories"
   - id: WR-12
     severity: warning
     disposition: open
@@ -19,14 +39,6 @@ findings:
     severity: warning
     disposition: open
     title: "A check can be dropped from `uv run poe check` and no test notices"
-  - id: IN-01
-    severity: info
-    disposition: open
-    title: "The guide does not say that a Unix socket is refused inside a test"
-  - id: IN-03
-    severity: info
-    disposition: open
-    title: "`DEVELOPMENT.md` says `.reference/local/` is empty, and it is not"
   - id: IN-08
     severity: info
     disposition: open
@@ -95,9 +107,9 @@ findings:
     severity: warning
     disposition: open
     title: "The settings guard misses lowercase names and wider fixtures"
-open: 23
-total: 23
-recorded: 2026-12-23T06:03:40.845Z
+open: 26
+total: 26
+recorded: 2026-12-23T07:38:38.279Z
 ---
 
 # Phase 01: Code Review Disposition
@@ -105,13 +117,16 @@ recorded: 2026-12-23T06:03:40.845Z
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
 | WR-06 | warning | open | - |
-| WR-12 | warning | open | - |
-| WR-13 | warning | open | - |
-| WR-14 | warning | open | - |
+| WR-15 | warning | open | - |
+| WR-16 | warning | open | - |
 | IN-01 | info | open | - |
 | IN-03 | info | open | - |
-| IN-08 | info | open | - |
-| IN-09 | info | open | - |
+| IN-10 | info | open | - |
+| WR-12 | warning | open | - (not in the current review) |
+| WR-13 | warning | open | - (not in the current review) |
+| WR-14 | warning | open | - (not in the current review) |
+| IN-08 | info | open | - (not in the current review) |
+| IN-09 | info | open | - (not in the current review) |
 | WR-02 | warning | open | - (not in the current review) |
 | WR-03 | warning | open | - (not in the current review) |
 | WR-04 | warning | open | - (not in the current review) |
