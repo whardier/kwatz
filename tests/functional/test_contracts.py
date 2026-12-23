@@ -61,6 +61,13 @@ def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subp
         pytest.param(
             "packages", "kwatz_ingest_confluence_cloud", "import kwatz_ingest_github", id="confluence-imports-github"
         ),
+        # A local import is the usual way around a layer rule.
+        pytest.param(
+            "packages",
+            "kwatz_ingest_github",
+            "def load() -> None:\n    import kwatz_storage_filesystem",
+            id="source-imports-storage-in-a-function",
+        ),
     ],
 )
 def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, code: str) -> None:
