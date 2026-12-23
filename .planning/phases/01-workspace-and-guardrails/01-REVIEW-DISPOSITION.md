@@ -3,10 +3,6 @@ phase: 01
 review: 01-REVIEW.md
 titles: json
 findings:
-  - id: WR-01
-    severity: warning
-    disposition: open
-    title: "Merge commits reach `main` with no check run"
   - id: WR-02
     severity: warning
     disposition: open
@@ -27,10 +23,6 @@ findings:
     severity: warning
     disposition: open
     title: "`uv run` updates a stale lockfile before `uv sync --locked` can refuse it"
-  - id: WR-07
-    severity: warning
-    disposition: open
-    title: "The settings guard misses lowercase names and wider fixtures"
   - id: WR-08
     severity: warning
     disposition: open
@@ -39,6 +31,14 @@ findings:
     severity: warning
     disposition: open
     title: "`skill-drift.py` passes an active skill that records no source"
+  - id: WR-10
+    severity: warning
+    disposition: open
+    title: "`git merge --abort` fails after Ruff rewrites a file in a refused merge"
+  - id: WR-11
+    severity: warning
+    disposition: open
+    title: "An aborted merge leaves its dependencies installed, and later checks use them"
   - id: IN-01
     severity: info
     disposition: open
@@ -55,28 +55,53 @@ findings:
     severity: info
     disposition: open
     title: "`skill-drift.py` depends on the current directory and leaves cleanup to the garbage collector"
-open: 13
-total: 13
-recorded: 2026-12-23T01:32:46.111Z
+  - id: IN-05
+    severity: info
+    disposition: open
+    title: "No canary covers the IPv6 half of the network guard"
+  - id: IN-06
+    severity: info
+    disposition: open
+    title: "`test_setup_installs_the_hook_for_every_stage` does not look at `setup`"
+  - id: IN-07
+    severity: info
+    disposition: open
+    title: "The list of Git commands that run no check leaves out `git am`"
+  - id: WR-01
+    severity: warning
+    disposition: open
+    title: "Merge commits reach `main` with no check run"
+  - id: WR-07
+    severity: warning
+    disposition: open
+    title: "The settings guard misses lowercase names and wider fixtures"
+open: 18
+total: 18
+recorded: 2026-12-23T04:39:27.816Z
 ---
 
 # Phase 01: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
 | WR-03 | warning | open | - |
 | WR-04 | warning | open | - |
 | WR-05 | warning | open | - |
 | WR-06 | warning | open | - |
-| WR-07 | warning | open | - |
 | WR-08 | warning | open | - |
 | WR-09 | warning | open | - |
+| WR-10 | warning | open | - |
+| WR-11 | warning | open | - |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
 | IN-04 | info | open | - |
+| IN-05 | info | open | - |
+| IN-06 | info | open | - |
+| IN-07 | info | open | - |
+| WR-01 | warning | open | - (not in the current review) |
+| WR-07 | warning | open | - (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
