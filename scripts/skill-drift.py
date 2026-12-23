@@ -61,11 +61,16 @@ def patched_references(root: Path, workdir: Path) -> Path:
     if patch.is_file():
         result = subprocess.run(
             ["patch", "--strip=1", "--silent", "--no-backup-if-mismatch", f"--input={patch}"],
-            cwd=base, capture_output=True, text=True, check=False,
+            cwd=base,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         if result.returncode != 0:
-            print(f"skill-drift: {COPIED_THROUGH_PATCH} does not apply to the reference:\n{result.stdout}{result.stderr}",
-                  file=sys.stderr)
+            print(
+                f"skill-drift: {COPIED_THROUGH_PATCH} does not apply to the reference:\n{result.stdout}{result.stderr}",
+                file=sys.stderr,
+            )
             sys.exit(1)
     return base
 
@@ -84,6 +89,7 @@ def edits_to_copy(reference: Path, active: Path) -> list[str]:
 
 
 def main() -> int:
+    """Report each active skill's sources against the lock file, and return the exit status."""
     root = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
     lock_path = root / ".reference/skills.sh/skills-lock.json"
     if not lock_path.is_file():
@@ -137,6 +143,7 @@ def main() -> int:
         print("\nRun /skill-sync-plan, then /skill-sync-write.", file=sys.stderr)
         return 1
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
