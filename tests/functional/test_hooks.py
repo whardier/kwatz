@@ -53,7 +53,8 @@ def hooked(config: dict[str, Any]) -> set[str]:
     # Without default_stages, prek makes a hook that names no stages eligible at every stage.
     default_stages = config.get("default_stages", STAGES)
     # A hook counts only if it runs the locked tool on every commit and every merge, whatever files they hold, and holds
-    # no setting that could narrow the run. prek passes file names to the entry unless pass_filenames is written as false.
+    # no setting that could narrow the run. prek passes file names to the entry unless pass_filenames is written as
+    # false.
     return {
         normalized(hook["entry"].removeprefix(LOCKED))
         for repo in config["repos"]

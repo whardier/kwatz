@@ -1,7 +1,8 @@
 ---
 type: Decision
 title: Package versions from per-package Git tags
-description: Each package reads its version from <package>/v tags through tag-pattern and a matching git describe command.
+description: >-
+  Each package reads its version from <package>/v tags through tag-pattern and a matching git describe command.
 status: draft
 x-adr-status: draft
 tags: [python, packaging, versioning]

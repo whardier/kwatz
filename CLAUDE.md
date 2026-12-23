@@ -86,7 +86,8 @@ The `okf-generate` skill has the full format rules. Load it for anything beyond 
 In the body, link to other concepts with paths relative to the file. In frontmatter, start bundle paths with `/`.
 
 Name the file for the area of work (`python-testing`, `timestamps`), not for the answer or its finality. The title can
-state the answer.
+state the answer. The exception is a decision not to use, build, or do something: name it `no-<thing>`, such as
+`no-authentication` or `no-mcp-sdk`, so the file name says what is left out.
 
 A draft may be rewritten. Once a decision leaves `draft`, its file is not edited again, apart from a change of ADR
 status and the `status` line that follows from it. To adjust or extend it, write a new dated record that links to
@@ -110,8 +111,8 @@ Do not run mdformat on `knowledge/`. It breaks footnote citations.
 
 ### GSD
 
-`.planning/` stays GSD's working record, in GSD's own formats. Copy decisions that outlive the phase into the bundle, and
-name the `.planning/` file they came from in the Context section:
+`.planning/` stays GSD's working record, in GSD's own formats. Copy decisions that outlive the phase into the bundle,
+and name the `.planning/` file they came from in the Context section:
 
 | Step | Decisions to look for |
 |---|---|
@@ -177,6 +178,22 @@ registration, add a log entry, and validate.
 
 Unlike a decision, a registration is edited in place when a subscriber is added or its registration status changes.
 A breaking change is a new registration that links to the old one, which becomes `retired`.
+
+## Line length
+
+Break lines at 120 columns in every file you write or edit: code, comments, docstrings, configuration, and Markdown
+prose. This applies to every agent, including GSD agents and other subagents.
+
+- Ruff enforces it for Python through the commit hooks, comments and docstrings included. Fix a reported line by
+  rewrapping it, not with `noqa`.
+- Everywhere else it is best effort and nothing checks it. Do not report a long line outside Python as a verification
+  gap or a review finding.
+- In `knowledge/`, wrap index and log entries too, with the continuation lines indented under the entry, and write a
+  long frontmatter value as a folded scalar (`description: >-`). Wrap by hand: mdformat breaks footnote citations there.
+- Leave a line long when it cannot break: a table row, a URL or a link that is longer than the line, or a TOML inline
+  table.
+- Do not rewrap files the project does not own (`.reference/`, GSD's files under `.claude/` and `.planning/`,
+  `uv.lock`).
 
 ## Library documentation (Context7)
 

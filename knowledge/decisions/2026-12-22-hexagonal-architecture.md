@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Hexagonal architecture. Layers, ports, and import contracts
-description: The code follows ports and adapters in four layers with one allowed import direction, ports are Protocols in the domain, and import-linter enforces the rule.
+description: >-
+  The code follows ports and adapters in four layers with one allowed import direction, ports are Protocols in the
+  domain, and import-linter enforces the rule.
 x-adr-status: adopted
 tags: [architecture, python]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
@@ -16,8 +18,8 @@ The project is a local command-line tool and MCP server for ingest, retrieval, a
 model provider, or queue has been chosen yet.
 
 The architecture and the layer layout are the project owner's decisions of 2026-12-22. The rules and the enforcement
-were proposed by the assistant the same day. The project owner adopted this record on 2026-12-22. The project owner's reasons for the architecture
-were not stated.
+were proposed by the assistant the same day. The project owner adopted this record on 2026-12-22. The project owner's
+reasons for the architecture were not stated.
 
 ## Decision
 
@@ -79,8 +81,9 @@ Imports under `TYPE_CHECKING` count. The skill's `rg` search for outward imports
 ## Alternatives considered
 
 - **Abstract base classes for ports, or adapters that subclass the Protocol.** With subclassing, a method the adapter
-  forgot inherits the Protocol's `...` body and returns `None` instead of failing the type check. It also makes
-  adapters depend on the port at run time. The unit of work is the one place this is still open, in the persistence record, which is still a draft.
+  forgot inherits the Protocol's `...` body and returns `None` instead of failing the type check. It also makes adapters
+  depend on the port at run time. The unit of work is the one place this is still open, in the persistence record, which
+  is still a draft.
 - **Separate `ports/`, `applications/`, and `repositories/` packages with a single `bootstrap.py`.** An earlier
   proposal. The project owner chose the skill's layout instead.
 - **A hand-written test that parses imports.** Not chosen: a maintained tool states the same rules as configuration.

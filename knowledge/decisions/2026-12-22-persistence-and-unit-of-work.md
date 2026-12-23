@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Persistence. Separate models, repositories, and a unit of work
-description: Domain objects carry no storage annotations, storage models and mappers live in the persistence adapter, and a unit of work owns the transaction and exposes the repositories.
+description: >-
+  Domain objects carry no storage annotations, storage models and mappers live in the persistence adapter, and a unit of
+  work owns the transaction and exposes the repositories.
 x-adr-status: adopted
 tags: [python, architecture, persistence]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }

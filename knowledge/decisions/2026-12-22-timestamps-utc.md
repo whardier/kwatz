@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Timestamps in storage. UTC, with no original offset kept
-description: Stored timestamps are in UTC and normalized records do not keep the original offset. A configured zone is used only for a value with no offset, and an API may convert to a named zone on output.
+description: >-
+  Stored timestamps are in UTC and normalized records do not keep the original offset. A configured zone is used only
+  for a value with no offset, and an API may convert to a named zone on output.
 x-adr-status: adopted
 tags: [timestamps, storage]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
@@ -16,9 +18,10 @@ format still apply; this one fixes the zone of a stored value to UTC.
 
 ## Context
 
-`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being defined on 2026-12-22. The project owner first leaned toward dropping the named-zone requirement, and then decided: "persist in UTC
-without retaining original offsets and always conform indexing to UTC for range queries.. in the API timestamps
-should have the option of being conformed to a properly supported timezone and handed off in the composite
+`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
+defined on 2026-12-22. The project owner first leaned toward dropping the named-zone requirement, and then decided:
+"persist in UTC without retaining original offsets and always conform indexing to UTC for range queries.. in the API
+timestamps should have the option of being conformed to a properly supported timezone and handed off in the composite
 timestamp format if possible."
 
 The research noted that a value in UTC already satisfies the timestamps record, which accepts `+00:00[UTC]`.

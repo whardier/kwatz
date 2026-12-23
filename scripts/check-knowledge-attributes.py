@@ -96,7 +96,9 @@ def check_decision(path: pathlib.Path, meta: dict[str, str], index: str) -> list
         problems.append(f"{path}: x-adr-status {adr_status} needs {wanted}, found status {status!r}")
     if meta.get("superseded_by") and adr_status != "deprecated":
         problems.append(f"{path}: superseded_by needs x-adr-status deprecated, found {adr_status}")
-    line = next((entry for entry in index.splitlines() if f"]({path.name})" in entry), None)
+    # An index entry is one list item, which may be wrapped over several lines.
+    entries = [" ".join(entry.split()) for entry in re.split(r"\n(?=[*-] )", index)]
+    line = next((entry for entry in entries if f"]({path.name})" in entry), None)
     if line is None:
         problems.append(f"{path}: not listed in {DECISIONS / 'index.md'}")
     elif not line.rstrip().endswith(f"**ADR status: {adr_status}.**"):

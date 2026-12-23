@@ -6,8 +6,8 @@ locally, complete and current, organized by time, so that a query's completeness
 
 ## v1 Requirements
 
-Requirements for milestone 1, Mirror (the write side). Each maps to one roadmap phase, except WORK-05, which is split
-between two (see [Traceability](#traceability)).
+Requirements for milestone 1, Mirror (the write side). Each maps to one roadmap phase, except WORK-05, which is listed
+under two (see [Traceability](#traceability)).
 
 ### Workspace
 
@@ -17,7 +17,8 @@ between two (see [Traceability](#traceability)).
 - [ ] **WORK-03**: Lint, format, type check, and tests run from one documented command and from the commit hooks
 - [ ] **WORK-04**: Git LFS is installed in the repository, the project image is stored through it under
       `docs/assets/`, and the LFS hooks and the prek hooks both run
-- [ ] **WORK-05**: No project code imports `httpx` or a fork of it; outbound HTTP uses aiohttp
+- [ ] **WORK-05**: Outbound HTTP in Kwatz's own code uses aiohttp. This is a preference with no tool enforcing it; a
+      direct dependency that needs `httpx` or `httpx2` is weighed before it is taken
 
 ### Configuration
 
@@ -202,7 +203,7 @@ Filled in during roadmap creation.
 | WORK-02 | Phase 1 | Gaps Found |
 | WORK-03 | Phase 1 | Gaps Found |
 | WORK-04 | Phase 1 | Gaps Found |
-| WORK-05 | Phase 1 (import ban), Phase 4 (aiohttp) | Gaps Found |
+| WORK-05 | Phase 1 (the preference is recorded), Phase 4 (aiohttp) | Gaps Found |
 | CONF-01 | Phase 4 | Pending |
 | CONF-02 | Phase 4 | Pending |
 | CONF-03 | Phase 4 | Pending |
@@ -278,10 +279,11 @@ Filled in during roadmap creation.
 - Mapped to phases: 74
 - Unmapped: 0
 
-**WORK-05 is split.** Phase 1 delivers "no project code imports `httpx` or a fork of it". Phase 4 makes "outbound HTTP
-uses aiohttp" true, because its CLI makes the project's first HTTP calls. GSD marks the requirement complete at the end
+**WORK-05 is listed under two phases.** Phase 1 records the preference; the import ban it first built was removed on
+2026-12-23 at the project owner's direction. Phase 4 makes "outbound HTTP uses aiohttp" true, because its CLI makes the
+project's first HTTP calls. GSD marks the requirement complete at the end
 of each phase that lists it, so the whole of it is met only after Phase 4.
 
 ---
 *Requirements defined: 2026-12-22*
-*Last updated: 2026-12-23, WORK-05 split between Phase 1 and Phase 4*
+*Last updated: 2026-12-23, WORK-05 reworded as a preference without tool enforcement*

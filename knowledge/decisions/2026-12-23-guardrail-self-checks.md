@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Keeping the checks complete
-description: Tests require every check to have a commit hook and every package to be listed, and the commit hooks check the whole tree.
+description: >-
+  Tests require every check to have a commit hook and every package to be listed, and the commit hooks check the whole
+  tree.
 status: draft
 x-adr-status: draft
 tags: [testing, tooling, hooks]

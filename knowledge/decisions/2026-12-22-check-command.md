@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Check command. poethepoet tasks, with types and tests on every commit
-description: poethepoet provides `uv run poe check` and `uv run poe setup`, and every commit runs lint, format, import contracts, the type check, and the tests.
+description: >-
+  poethepoet provides `uv run poe check` and `uv run poe setup`, and every commit runs lint, format, import contracts,
+  the type check, and the tests.
 x-adr-status: adopted
 tags: [python, tooling, hooks]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }

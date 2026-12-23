@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Project layout. kwatz-core and one package per capability
-description: Kwatz is kwatz-core, capability packages named by area and implementation, and server and CLI packages, in one repository. The schema is not yet validated.
+description: >-
+  Kwatz is kwatz-core, capability packages named by area and implementation, and server and CLI packages, in one
+  repository. The schema is not yet validated.
 x-adr-status: adopted
 tags: [architecture, layout, packaging, naming]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }

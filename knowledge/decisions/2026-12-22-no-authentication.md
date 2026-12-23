@@ -1,7 +1,8 @@
 ---
 type: Decision
 title: Security posture. No authentication, local use only
-description: Kwatz has no authentication and is meant to run locally in Docker for specific individuals. This is an accepted risk.
+description: >-
+  Kwatz has no authentication and is meant to run locally in Docker for specific individuals. This is an accepted risk.
 x-adr-status: provisional
 tags: [security, risk]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
@@ -11,10 +12,11 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 
 ## Context
 
-`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being defined on 2026-12-22. The project owner said at the start: "It is meant to be run locally without any authentication for now.. but
-may one day need to support general authentication." When the review raised an unauthenticated server holding an
-organization's private content, they answered: "this is fine.. no auth and local only (in a docker container) for
-specific individuals that care.. we will rework the entire project if we need to make this enterprise."
+`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
+defined on 2026-12-22. The project owner said at the start: "It is meant to be run locally without any authentication
+for now.. but may one day need to support general authentication." When the review raised an unauthenticated server
+holding an organization's private content, they answered: "this is fine.. no auth and local only (in a docker container)
+for specific individuals that care.. we will rework the entire project if we need to make this enterprise."
 
 ## Decision
 

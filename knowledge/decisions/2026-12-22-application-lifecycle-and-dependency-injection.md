@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Application lifecycle. Settings, connectors, scopes, and dependency injection
-description: Settings load at startup, each entry point opens its connectors as async context managers on one exit stack, objects live for the process or one request, and controllers get them by injection.
+description: >-
+  Settings load at startup, each entry point opens its connectors as async context managers on one exit stack, objects
+  live for the process or one request, and controllers get them by injection.
 x-adr-status: adopted
 tags: [python, fastapi, architecture, async, configuration]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }
@@ -16,8 +18,8 @@ The project [follows hexagonal architecture](2026-12-22-hexagonal-architecture.m
 hexagonal architecture while also enabling dependency injection, and that every connector brought forward in the
 application lifespan is properly torn down.
 
-The requirements above and the settings rule are the project owner's. The other rules were proposed by the
-assistant, from lifespan handling the project owner pointed to as a reference. The project owner adopted this record on 2026-12-22.
+The requirements above and the settings rule are the project owner's. The other rules were proposed by the assistant,
+from lifespan handling the project owner pointed to as a reference. The project owner adopted this record on 2026-12-22.
 
 ## Decision
 

@@ -1,7 +1,9 @@
 ---
 type: Standard
 title: Frontmatter attributes
-description: The attributes the project adds to OKF frontmatter, in the x-adr and x-arc42 namespaces, with their values and the record that defines each.
+description: >-
+  The attributes the project adds to OKF frontmatter, in the x-adr and x-arc42 namespaces, with their values and the
+  record that defines each.
 tags: [standards, okf, decisions, architecture]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T19:39:18Z" }
 ---

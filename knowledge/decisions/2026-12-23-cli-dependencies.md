@@ -15,7 +15,10 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
 
 ## Context
 
-The CLI is a client of the server, and it was not said whether it may import the core package. The project owner answered this on 2026-12-23 while roadmap Phase 1 was planned (D-14 in `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; findings in `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.
+The CLI is a client of the server, and it was not said whether it may import the core package. The project owner
+answered this on 2026-12-23 while roadmap Phase 1 was planned (D-14 in
+`.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; findings in
+`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.
 
 ## Decision
 

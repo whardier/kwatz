@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Project scope. One project, a Mirror milestone and then an Access milestone
-description: Kwatz is one project with ingest from GitHub, Jira Cloud, and Confluence Cloud built first as a Mirror milestone, followed by an Access milestone for reading. Analysis and Ummon are outside it.
+description: >-
+  Kwatz is one project with ingest from GitHub, Jira Cloud, and Confluence Cloud built first as a Mirror milestone,
+  followed by an Access milestone for reading. Analysis and Ummon are outside it.
 status: draft
 x-adr-status: draft
 tags: [scope, planning]
@@ -12,8 +14,9 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 
 ## Context
 
-`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being defined on 2026-12-22. The project owner asked whether the work should be several projects, and described ingest, retrieval, and
-synthesis module families with Jira, Confluence, and GitHub as the first sources.
+`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
+defined on 2026-12-22. The project owner asked whether the work should be several projects, and described ingest,
+retrieval, and synthesis module families with Jira, Confluence, and GitHub as the first sources.
 
 An architectural review on the same day found the first milestone too large. The project owner answered: "if you
 can separate it to TWO while retaining concepts we are adopting as part of the project that will end up in next

@@ -14,8 +14,8 @@ import pytest
 pytestmark = pytest.mark.functional
 
 ROOT = Path(__file__).resolve().parents[2]
-# A package is a directory with a pyproject.toml. An aborted merge leaves a package's caches behind, and uv itself refuses
-# a directory that holds other files and no pyproject.toml.
+# A package is a directory with a pyproject.toml. An aborted merge leaves a package's caches behind, and uv itself
+# refuses a directory that holds other files and no pyproject.toml.
 PACKAGES = sorted(path.parent.name for path in (ROOT / "packages").glob("*/pyproject.toml"))
 
 
@@ -32,7 +32,6 @@ def test_root_settings_name_every_package() -> None:
     registered = {
         "root_packages": tool["importlinter"]["root_packages"],
         "packages layers": layered,
-        "no-httpx source_modules": contracts["no-httpx"]["source_modules"],
         "typeguard-packages": tool["pytest"]["typeguard-packages"],
         "coverage source": tool["coverage"]["run"]["source"],
     }

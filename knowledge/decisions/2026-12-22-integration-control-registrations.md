@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Integration control registrations. A registry of interfaces others depend on
-description: Every interface that something outside its owner depends on is registered in knowledge/integrations/, with its custodian, subscribers, usage class, and status.
+description: >-
+  Every interface that something outside its owner depends on is registered in knowledge/integrations/, with its
+  custodian, subscribers, usage class, and status.
 x-adr-status: adopted
 tags: [architecture, integrations, process]
 sources:
@@ -23,7 +25,8 @@ they were promised.
 The project owner asked on 2026-12-22 where an Integration Control Registry in the manner of the VA's VistA and CPRS
 ICR process would go, and agreed to `knowledge/integrations/`.
 
-The directory is the project owner's decision. The fields and rules below were proposed by the assistant. The project owner adopted this record on 2026-12-22.
+The directory is the project owner's decision. The fields and rules below were proposed by the assistant. The project
+owner adopted this record on 2026-12-22.
 
 ## Decision
 

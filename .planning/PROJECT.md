@@ -150,10 +150,10 @@ here.
 - **Architecture**: Hexagonal with DDD, in four layers, with import contracts — recorded decision
 - **Packaging**: One uv workspace, `kwatz-core` plus one package per capability and implementation — draft decisions
 - **Runtime**: FastAPI for the server; Docker is the primary way to run it — recorded decisions
-- **HTTP client**: aiohttp, provided it supports proxies where needed; httpx is out of consideration — project
+- **HTTP client**: aiohttp, provided it supports proxies where needed; a preference for the project's own code, not enforced by tools — project
   owner's direction; aiohttp's documentation shows proxy support by argument and from the environment
 - **MCP**: Written in the project and kept thin; no FastAPI-MCP, no MCP SDK — project owner's direction, recorded
-  in `knowledge/decisions/2026-12-22-mcp-server.md`
+  in `knowledge/decisions/2026-12-22-no-mcp-sdk.md`
 - **Libraries**: Well-supported, low-churn async libraries for file and HTTP work — project owner's direction
 - **Persistence**: Flat files first (JSON, for speed); the boundary must not rule out an embedded database, a
   database server, or object storage — several backends are a stated goal
@@ -178,7 +178,7 @@ here.
 | Ingest coordination in the core; one library per upstream | Stated by the project owner | — Pending |
 | The MCP door has its own controllers and limits, not derived from the HTTP routes | Not being DRY here is accepted; the doors share concepts, not code | — Pending |
 | The MCP door is a thin internal implementation, without FastAPI-MCP or the official MCP SDK | They bring in too much for something that needs to be fairly thin | — Pending |
-| aiohttp, not httpx | A more standardized interface; the politics around httpx | — Pending |
+| aiohttp for the project's own HTTP | A more standardized interface; a preference, not a ban | — Pending |
 | Normalize stored timestamps to UTC; whether to drop the named-zone type is open | Sources give instants and bare offsets; a configured zone covers values with no offset | — Pending |
 | Storage packages and an HTTP server package join the layout | The layout draft names neither | — Pending |
 | Summaries and trajectory analysis are out, with no spike | Left to consumers until the store holds real data | — Pending |

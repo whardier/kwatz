@@ -1,8 +1,8 @@
 # Developing Kwatz
 
 This page explains how to work on the code, and two things that shape how work is done in this repository: how agent
-skills are brought in and refined, and how the project's knowledge base is kept. `CLAUDE.md` holds the rules agents follow. This page is the
-explanation for people. Work that is planned and not yet done is in [TODO.md](TODO.md).
+skills are brought in and refined, and how the project's knowledge base is kept. `CLAUDE.md` holds the rules agents
+follow. This page is the explanation for people. Work that is planned and not yet done is in [TODO.md](TODO.md).
 
 ## Claude Code setup
 
@@ -43,6 +43,22 @@ Set up a clone as the [README](README.md#contributing) describes.
 | `uv run poe test` | `pytest` |
 
 To let Ruff fix what it can, run `uv run ruff check --fix .` and `uv run ruff format .`.
+
+### Line length
+
+Lines break at 120 columns in every file the project works on directly: code, comments, docstrings, configuration, and
+Markdown prose.
+
+- **Python is enforced.** Ruff formats to 120 columns and reports a longer line, a comment included, so the commit hook
+  catches it.
+- **Everywhere else is best effort.** No check or verifier looks at TOML, YAML, or Markdown. Wrap comments and prose at
+  120 when writing or editing them.
+- **The knowledge base is wrapped as well,** index and log entries included, with continuation lines indented under
+  the entry. A long frontmatter value is written as a folded scalar, `description: >-`.
+- **Some lines cannot break** and are left long: a table row, a URL or a link that is longer than the line, and a TOML
+  inline table.
+- **Files the project does not own are left alone:** `.reference/`, the GSD files under `.claude/` and `.planning/`,
+  and `uv.lock`.
 
 ### Commit hooks
 
@@ -115,12 +131,12 @@ The import contracts are in `[tool.importlinter]` in the root `pyproject.toml`:
 - `kwatz-cli` imports no ingest or storage package. It may import `kwatz-core`.
 - Inside `kwatz-core`, `use_cases` may import `domain`, never the reverse.
 - `kwatz-core` imports none of the outside libraries the contract lists, such as `aiohttp`, FastAPI, or Pydantic.
-- Nothing imports `httpx`, `httpx2`, or `httpxyz`. Outbound HTTP uses aiohttp. Ruff refuses these imports too, which
-  covers test code and scripts.
 
-An import inside a function or under `TYPE_CHECKING` counts. A dynamic import, such as
-`importlib.import_module("httpx")`, gets past the `httpx` check, an accepted limit of the ban. The other contracts do
-not see dynamic imports either.
+An import inside a function or under `TYPE_CHECKING` counts. The contracts do not see a dynamic import, such as
+`importlib.import_module("kwatz_server")`.
+
+Outbound HTTP in Kwatz's own code uses aiohttp. This is a preference and no tool checks it. The
+[HTTP client record](knowledge/decisions/2026-12-22-http-client.md) says how it applies when a dependency is chosen.
 
 ### Dependencies between packages
 
@@ -138,8 +154,8 @@ match it. The built package does carry the range.
    and fix its docstring and the smoke test.
 2. Change the name in all places in the new `pyproject.toml`: `name`, `description`, `tag-pattern`, `--match`, and the
    comments.
-3. Add the import name to five lists in the root `pyproject.toml`: `root_packages`, the layers of the `packages`
-   contract, `source_modules` of `no-httpx`, `typeguard-packages`, and the coverage `source`. An ingest or storage
+3. Add the import name to four lists in the root `pyproject.toml`: `root_packages`, the layers of the `packages`
+   contract, `typeguard-packages`, and the coverage `source`. An ingest or storage
    package also goes into `forbidden_modules` of `cli-is-a-client`.
 4. Add it to the package table in the README.
 5. Run `uv lock`, then `uv sync`, then `uv run poe check`. `tests/functional/test_workspace.py` fails when a list misses
@@ -155,8 +171,8 @@ The `KWATZ_` variables of your shell, in either case, are removed for the whole 
 any host but `127.0.0.1` and `::1` is refused, also while tests are collected and in the teardown of a fixture. The host
 has to be given as an address, not as a name. The guards do not cover a DNS lookup, a subprocess, a library that opens
 connections without Python's `socket` module, a test that passes because a library swallowed the refusal, a
-`conftest.py` that pytest imports before the guards are set (such as `tests/conftest.py`), or every use of a Unix socket;
-see the [draft record](knowledge/decisions/2026-12-23-python-testing.md).
+`conftest.py` that pytest imports before the guards are set (such as `tests/conftest.py`), or every use of a Unix
+socket; see the [draft record](knowledge/decisions/2026-12-23-python-testing.md).
 
 ### Versions
 
@@ -282,7 +298,8 @@ with YAML frontmatter, tracked in Git, read and written directly with no server.
 
 - **Check before deciding.** Start at `knowledge/decisions/index.md`. Every line ends with the record's ADR status.
 - **A decision file is named by date and area of work,** such as `2026-12-22-python-testing.md`. The name does not
-  state the answer, so it still fits when the answer grows.
+  state the answer, so it still fits when the answer grows. A decision not to use, build, or do something is the
+  exception: it is named `no-<thing>`, such as `2026-12-22-no-authentication.md`.
 - **A record is a draft until the project owner agrees to it.** A draft may be rewritten freely.
 - **An adopted record is not edited again.** An adjustment is a new dated record that links back to the one it builds
   on and says what changed, so the trajectory can be followed. A replacement marks the old record deprecated and

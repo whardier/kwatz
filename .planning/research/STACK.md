@@ -14,7 +14,7 @@ Decided after this research, on 2026-12-22. These override the text below where 
 
 - **Decided after this research, on 2026-12-22.** The next five items override anything below that differs.
 - **MCP:** the MCP door is a thin implementation written in the project. No official `mcp` SDK, no FastAPI-MCP, no
-  other MCP framework (`knowledge/decisions/2026-12-22-mcp-server.md`). Ignore the `mcp` rows and the "MCP" section
+  other MCP framework (`knowledge/decisions/2026-12-22-no-mcp-sdk.md`). Ignore the `mcp` rows and the "MCP" section
   below, and no `httpx2` enters the lockfile through it.
 - **GitHub:** REST only, no GraphQL. Both a personal access token and a GitHub App are supported.
 - **Git:** a working copy of every branch is kept, and commit records are written per branch with the code change.

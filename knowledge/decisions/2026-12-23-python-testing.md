@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Python testing in the workspace. Test paths and the reach of the network guard
-description: pytest collects packages/ and tests/, and guards for the whole run remove KWATZ_ variables and refuse outside hosts, which is still less than the testing record says.
+description: >-
+  pytest collects packages/ and tests/, and guards for the whole run remove KWATZ_ variables and refuse outside hosts,
+  which is still less than the testing record says.
 status: draft
 x-adr-status: draft
 tags: [python, testing]
@@ -31,8 +33,8 @@ been asked about what is still open, and has accepted none of it.
 - pytest-socket, with `--disable-socket` and `--allow-hosts=127.0.0.1,::1`, stops `socket.socket.connect` to any other
   host inside a test.
 - An audit hook, added in `pytest_configure` of the root `conftest.py`, stops `connect`, `connect_ex`, `sendto`, and
-  `sendmsg` on an internet socket for every host that `--allow-hosts` does not list. It holds from then until the process
-  ends, so it covers collection and the setup and teardown of fixtures.
+  `sendmsg` on an internet socket for every host that `--allow-hosts` does not list. It holds from then until the
+  process ends, so it covers collection and the setup and teardown of fixtures.
 - Variables that start with `KWATZ_`, in either case, are removed for the whole run before any test module is imported,
   and again before each test.
 
@@ -56,8 +58,8 @@ Each of these is open. Whether to close it or to accept it is not decided.
   pass.
 - A `conftest.py` that pytest imports before the guards are set. Its code at import, and its own `pytest_configure`, see
   the developer's variables and reach any host. This is every `conftest.py` directly in `packages/` or `tests/`, also on
-  a plain `uv run pytest`, and one in or above a path named on the command line, or in a `test*` directory directly under
-  such a path or under `packages/` or `tests/`.
+  a plain `uv run pytest`, and one in or above a path named on the command line, or in a `test*` directory directly
+  under such a path or under `packages/` or `tests/`.
 - A Unix socket. pytest-socket refuses `connect` on one inside a test. `sendto`, and `connect` during collection, go
   through.
 
@@ -68,8 +70,8 @@ or accepting the difference is open.
 
 - The audit hook cannot be taken out during a run, so pytest-socket's `enable_socket` and `allow_hosts` markers and its
   `socket_enabled` fixture no longer open an outside host.
-- The hook compares addresses as text. A range or a name in `--allow-hosts` does not work: the hook refuses the addresses
-  it stands for.
+- The hook compares addresses as text. A range or a name in `--allow-hosts` does not work: the hook refuses the
+  addresses it stands for.
 - The hook checks internet sockets only. Unix sockets are left to pytest-socket.
 - Python's documentation says that audit hooks are not a sandbox, and that code can bypass them. The guard is there for
   mistakes, not for code that means to get round it.

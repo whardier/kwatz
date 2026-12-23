@@ -1,41 +1,47 @@
 ---
 type: Decision
-title: HTTP client. aiohttp, not httpx
-description: Outbound HTTP uses aiohttp, and no project code imports httpx or a fork of it.
+title: HTTP client. aiohttp is preferred for Kwatz's own code
+description: >-
+  Kwatz's own outbound HTTP uses aiohttp. A direct dependency that needs httpx or httpx2 is weighed before it is taken,
+  and no tool enforces any of this.
 x-adr-status: adopted
 tags: [dependencies, http]
-generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }
+generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-23T17:05:00Z" }
 ---
 
-# HTTP client. aiohttp, not httpx
+# HTTP client. aiohttp is preferred for Kwatz's own code
 
 ## Context
 
-`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being defined on 2026-12-22. The project owner asked for "well supported - less dramatic async libraries supporting file and http
-operations (aiohttp is fiiiine.. httpx is to dramatic but may be a requirement (via httpx2) if justified)", and
-later said to "remove httpx from consideration due to the politics around that .. and use a more standardized
-interface via aiohttp as long as it supports proxies if needed".
+`.planning/PROJECT.md` lists the choice of aiohttp under Key Decisions. The project owner made it while the project was
+defined on 2026-12-22, asking for well supported async libraries and for a standard interface through aiohttp, as long
+as it supports proxies where needed.
 
-aiohttp's documentation, read on 2026-12-22, shows a proxy set per request, proxy credentials, and proxy settings
-read from the environment with `trust_env=True`. The research reports it supports plain HTTP proxies and CONNECT
-tunnels only; whether a SOCKS proxy is needed is not known.
+aiohttp's documentation, read on 2026-12-22, shows a proxy set per request, proxy credentials, and proxy settings read
+from the environment with `trust_env=True`. The research reports it supports plain HTTP proxies and CONNECT tunnels
+only; whether a SOCKS proxy is needed is not known.
 
-The project owner settled how far the ban reaches and adopted this record on 2026-12-22.
+The first version of this record was a ban on importing httpx, and Phase 1 enforced it with a Ruff rule, an import
+contract, and tests. On 2026-12-23 the project owner said that this went too far: the aim is a preference and guidance
+for choosing packages, not enforcement by tools. The enforcement was removed, and this record was rewritten in place at
+their direction.
 
 ## Decision
 
-1. aiohttp is the HTTP client.
-2. No project code imports `httpx` or `httpx2`, test code included. Either may be present in the lockfile as a
-   dependency of a dependency or of a development tool.
-3. Upstream APIs are called through thin clients written in the project.
+1. Kwatz's own code uses aiohttp for outbound HTTP, and does not use httpx or httpx2 for it.
+2. Upstream APIs are called through thin clients written in the project.
+3. When a direct dependency would bring in httpx or httpx2, that is weighed before the dependency is taken: whether it
+   is the right path, or whether the project should write that part itself.
+4. A dependency of a dependency, or of a test or development tool, that uses either one is not a concern.
+5. No tool enforces this. It is context for people and agents who write code or choose packages.
 
 ## Alternatives considered
 
-- **httpx.** Ruled out by the project owner for the reasons quoted above.
+- **httpx or httpx2 as the client.** Not chosen: the project owner prefers aiohttp.
 - **Upstream SDKs.** The research found the candidates either depend on httpx or are synchronous.
+- **Enforcing the preference** with a Ruff rule and an import contract. Built in Phase 1 and then removed, as above.
 
 ## Consequences
 
-- An import contract has to reject `httpx` and its forks in every package and its tests.
+- Nothing stops an import of httpx. Review, and this record, are what keep the preference.
 - Skills that teach httpx do not apply here as written.
-- A lockfile check is not a test of this rule.

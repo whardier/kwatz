@@ -3,8 +3,8 @@
 # Install the Git hooks once per clone: `prek install` installs both, pre-commit and pre-merge-commit.
 # Check everything: `prek run --all-files`.
 #
-# Every hook is prek's own built-in, a script in this repository, or a tool that uv.lock holds, so nothing is fetched and
-# no hook carries a revision of its own. The Python hooks run from the locked environment, and a clone or worktree
+# Every hook is prek's own built-in, a script in this repository, or a tool that uv.lock holds, so nothing is fetched
+# and no hook carries a revision of its own. The Python hooks run from the locked environment, and a clone or worktree
 # without one needs `uv sync` first; see knowledge/decisions/2026-12-22-check-command.md.
 #
 # A commit that holds only a failing test uses `SKIP=pytest,ty git commit`. No other commit does.

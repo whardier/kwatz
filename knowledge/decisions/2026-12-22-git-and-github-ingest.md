@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Git and GitHub ingest. Every branch checked out, REST only
-description: Every branch of each repository is mirrored and kept as a working copy, commit records are written per branch with the code change, and GitHub is read through REST only with either a token or a GitHub App.
+description: >-
+  Every branch of each repository is mirrored and kept as a working copy, commit records are written per branch with the
+  code change, and GitHub is read through REST only with either a token or a GitHub App.
 status: draft
 x-adr-status: draft
 tags: [git, github, ingest]

@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Dependencies between Kwatz packages use ~= ranges
-description: A dependency of one Kwatz package on another is written with a compatible-release range, although uv does not check it in the workspace.
+description: >-
+  A dependency of one Kwatz package on another is written with a compatible-release range, although uv does not check it
+  in the workspace.
 x-adr-status: provisional
 tags: [python, dependencies, packaging]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
@@ -11,11 +13,15 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
 
 ## Builds on
 
-- [Dependencies and pinning](2026-12-22-dependencies-and-pinning.md) requires `~=` ranges. This record says it also holds between workspace members and records what that does not check.
+- [Dependencies and pinning](2026-12-22-dependencies-and-pinning.md) requires `~=` ranges. This record says it also
+  holds between workspace members and records what that does not check.
 
 ## Context
 
-uv does not check a range between workspace members, but publishes it in the built wheel. The project owner answered this on 2026-12-23 while roadmap Phase 1 was planned (D-15 in `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; findings in `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.
+uv does not check a range between workspace members, but publishes it in the built wheel. The project owner answered
+this on 2026-12-23 while roadmap Phase 1 was planned (D-15 in
+`.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; findings in
+`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.
 
 ## Decision
 

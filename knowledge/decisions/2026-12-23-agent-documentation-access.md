@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Context7 for every GSD agent, granted through agent_tools
-description: The GSD config grants the Context7 tools to every GSD agent, so the installer writes them into the agent files and no file is edited by hand.
+description: >-
+  The GSD config grants the Context7 tools to every GSD agent, so the installer writes them into the agent files and no
+  file is edited by hand.
 x-adr-status: adopted
 tags: [tooling, agents]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T05:20:04Z" }

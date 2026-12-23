@@ -57,7 +57,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Success Criteria** (what must be TRUE):
   1. From a clean clone, `uv sync` installs `kwatz-core` and one package each for the three ingest sources, the filesystem store, the server, and the CLI (WORK-01)
   2. One documented command runs lint, format, type check, import contracts, and tests, and a commit runs the same checks (WORK-03)
-  3. A deliberate violation is rejected: `kwatz-core` importing an adapter, one source package importing another, or any import of `httpx` or a fork of it (WORK-02, WORK-05)
+  3. A deliberate violation is rejected: `kwatz-core` importing an adapter, or one source package importing another (WORK-02). The aiohttp preference is recorded and no tool enforces it (WORK-05)
   4. The README shows the project image, `git lfs ls-files` lists that image under `docs/assets/`, and both the LFS hooks and the prek hooks run (WORK-04, DOCS-01)
   5. The README explains how to set up a clone, and the workspace, project layout, and commit hooks records carry the status the project owner chose instead of `draft` (DOCS-01, DOCS-02)
 **Plans:** 13/13 plans executed
@@ -111,8 +111,8 @@ Plans:
 **Spikes**: None against a real site.
 
 **Planning notes**: Commit `.gitattributes` before adding the image. Confirm that a plain `uv sync` reaches every
-workspace member. WORK-05 is met here as an import ban; its second half, "outbound HTTP uses aiohttp", is deferred to
-Phase 4, because the skeletons make no HTTP calls.
+workspace member. WORK-05 is met here by recording the preference; the import ban first built was removed on 2026-12-23. "Outbound
+HTTP uses aiohttp" is deferred to Phase 4, because the skeletons make no HTTP calls.
 
 ### Phase 2: Crash-Safe Journal
 **Goal**: Observations are kept on flat files in the order Kwatz saw them, and no crash can lose, tear, or half-publish one
@@ -185,7 +185,7 @@ bodies matters most, because a bad answer changes scope.
 named volume and on a bind mount; whether `rg` on the host can read what the container wrote.
 
 **Planning notes**: The CLI makes the project's first HTTP calls, to the server, so the second half of WORK-05,
-"outbound HTTP uses aiohttp", is made true here. Phase 1 delivered only the import ban, so WORK-05 may already read
+"outbound HTTP uses aiohttp", is made true here. Phase 1 only recorded the preference, so WORK-05 may already read
 complete when this phase starts, and it still needs a plan here.
 
 ### Phase 5: Run Control and Coverage

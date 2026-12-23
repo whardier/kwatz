@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Vendor skills as references and consolidate them
-description: Upstream skills are vendored under .reference/ and reach agents only after a planned, verified consolidation into .claude/skills/.
+description: >-
+  Upstream skills are vendored under .reference/ and reach agents only after a planned, verified consolidation into
+  .claude/skills/.
 x-adr-status: adopted
 tags: [skills, process]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T19:17:43Z" }

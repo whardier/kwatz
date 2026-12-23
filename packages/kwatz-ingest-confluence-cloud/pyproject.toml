@@ -9,8 +9,8 @@ dependencies = ["kwatz-core~=0.1"]
 requires = ["hatchling~=1.0", "hatch-vcs~=0.5.0", "setuptools-scm~=10.0"]
 build-backend = "hatchling.build"
 
-# The version comes from this package's own tags, kwatz-ingest-confluence-cloud/v<version>. The name appears three times here,
-# and all three must agree, or this package takes its version from another package's tags.
+# The version comes from this package's own tags, kwatz-ingest-confluence-cloud/v<version>. The name appears three times
+# here, and all three must agree, or this package takes its version from another package's tags.
 [tool.hatch.version]
 source = "vcs"
 tag-pattern = "^kwatz-ingest-confluence-cloud/v(?P<version>.+)$"

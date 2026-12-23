@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Server and ingest. An always-on server is the single writer
-description: One server process runs at all times in Docker and is the only writer to the store. Ingest is coordinated in the core with one library per upstream, by scheduled polling, and the CLI works through the server.
+description: >-
+  One server process runs at all times in Docker and is the only writer to the store. Ingest is coordinated in the core
+  with one library per upstream, by scheduled polling, and the CLI works through the server.
 status: draft
 x-adr-status: draft
 tags: [architecture, server, ingest]
@@ -12,12 +14,13 @@ generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T21:13:40Z" }
 
 ## Context
 
-`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being defined on 2026-12-22. The project owner had not decided whether ingest should go through a running server or be journaled
-elsewhere and picked up. They said: "ingest coordination needs to be in core somehow.. and ingest modules for
-upstreams should be distinct libraries." When the review raised two writers on a flat-file store, they answered
-that this "necessitates the server handling parts of the ingest process (and ultimately triggering indexing as
-needed).. it's starting to feel like a server needs to be running at all times (and that's fairly supportable via
-docker.. and even the CLI tools can be exposed via docker)".
+`.planning/PROJECT.md` lists this under Key Decisions. It was stated by the project owner while the project was being
+defined on 2026-12-22. The project owner had not decided whether ingest should go through a running server or be
+journaled elsewhere and picked up. They said: "ingest coordination needs to be in core somehow.. and ingest modules for
+upstreams should be distinct libraries." When the review raised two writers on a flat-file store, they answered that
+this "necessitates the server handling parts of the ingest process (and ultimately triggering indexing as needed).. it's
+starting to feel like a server needs to be running at all times (and that's fairly supportable via docker.. and even the
+CLI tools can be exposed via docker)".
 
 ## Decision
 

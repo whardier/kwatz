@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Commit hooks. prek built-ins and sorted JSON
-description: prek.toml runs prek's built-in file checks on every commit and rewrites project-owned JSON with sorted keys, so a diff shows only what changed.
+description: >-
+  prek.toml runs prek's built-in file checks on every commit and rewrites project-owned JSON with sorted keys, so a diff
+  shows only what changed.
 x-adr-status: adopted
 tags: [hooks, json, formatting]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-22T23:29:47Z" }

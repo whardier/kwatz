@@ -25,29 +25,22 @@ exclude-newer = "3 days"
 members = ["packages/*"]
 
 [tool.ruff]
+# 120 columns for code, comments, and docstrings. E501 reports what the formatter cannot wrap, such as a long comment.
 line-length = 120
 target-version = "py314"
 src = ["packages/*/src", "packages/*/tests", "tests"]
-# Vendored and tool-installed files, and Markdown: Ruff formats Python blocks in *.md by default,
-# which would rewrite decision records that must not change.
+# Vendored and tool-installed files, and Markdown. Ruff formats Python blocks in *.md by default, which would rewrite
+# the documents in knowledge/ and .planning/. Decision records in particular must not change once agreed.
 extend-exclude = [".reference", ".claude", "*.md"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "D", "UP", "B", "C4", "SIM", "TID", "DTZ", "ANN", "ASYNC", "RUF"]
-ignore = ["E501"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
-
-# httpx and its forks, in all project code, tests included. A dynamic import through importlib is not caught, a limit
-# the project owner accepted.
-[tool.ruff.lint.flake8-tidy-imports.banned-api]
-"httpx".msg = "Outbound HTTP uses aiohttp."
-"httpx2".msg = "Outbound HTTP uses aiohttp."
-"httpxyz".msg = "Outbound HTTP uses aiohttp."
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["D"]
@@ -156,23 +149,6 @@ type = "forbidden"
 source_modules = ["kwatz_core"]
 forbidden_modules = ["aiohttp", "fastapi", "starlette", "pydantic", "pydantic_settings", "sqlalchemy"]
 
-# import-linter sees the packages only. In test code the ban rests on Ruff's banned-api table above.
-[[tool.importlinter.contracts]]
-id = "no-httpx"
-name = "Nothing imports httpx or a fork of it"
-type = "forbidden"
-source_modules = [
-    "kwatz_core",
-    "kwatz_ingest_github",
-    "kwatz_ingest_jira_cloud",
-    "kwatz_ingest_confluence_cloud",
-    "kwatz_storage_filesystem",
-    "kwatz_server",
-    "kwatz_cli",
-]
-forbidden_modules = ["httpx", "httpx2", "httpxyz"]
-allow_indirect_imports = true
-
 [tool.poe.tasks]
 lint = "ruff check ."
 format = "ruff format --check ."
@@ -180,9 +156,9 @@ types = "ty check"
 imports = "lint-imports"
 test = "pytest"
 check = ["lint", "format", "types", "imports", "test"]
-# Sets up a clone, and stops at the first step that fails. Git LFS goes before prek, so that it writes its own hook files
-# first. Neither is forced: a forced install overwrites the other's hooks. The pull fetches the files of a clone that was
-# made without the LFS filter and so holds pointers.
+# Sets up a clone, and stops at the first step that fails. Git LFS goes before prek, so that it writes its own hook
+# files first. Neither is forced: a forced install overwrites the other's hooks. The pull fetches the files of a clone
+# that was made without the LFS filter and so holds pointers.
 setup = [
     { cmd = "uv sync --locked" },
     { cmd = "git lfs install --local" },

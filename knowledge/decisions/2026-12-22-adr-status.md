@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: ADR status. An x-adr-status attribute beside the OKF status
-description: Every decision record states its ADR status in x-adr-status as draft, provisional, adopted, divesting, or deprecated, and its status keeps to the values OKF defines.
+description: >-
+  Every decision record states its ADR status in x-adr-status as draft, provisional, adopted, divesting, or deprecated,
+  and its status keeps to the values OKF defines.
 x-adr-status: adopted
 tags: [knowledge, okf, decisions]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T19:39:18Z" }

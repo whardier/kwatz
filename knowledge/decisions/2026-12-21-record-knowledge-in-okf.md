@@ -35,8 +35,8 @@ How records are kept:
 
 - A decision file is named by date and area of work, not by number and not by the answer.
 - A record is `status: draft` until the project owner agrees to it. A draft may be rewritten.
-- A record that has left `draft` is not edited again, apart from its status. An adjustment is a new dated record that links back to the one it builds
-  on, so the trajectory can be followed.
+- A record that has left `draft` is not edited again, apart from its status. An adjustment is a new dated record that
+  links back to the one it builds on, so the trajectory can be followed.
 - The decisions index shows each record's status at the end of its line.
 
 ## Alternatives considered

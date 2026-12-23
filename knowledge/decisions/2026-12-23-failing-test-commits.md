@@ -11,11 +11,14 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
 
 ## Builds on
 
-- [Check command](2026-12-22-check-command.md) runs the type check and tests on every commit. This record narrows that for one kind of commit.
+- [Check command](2026-12-22-check-command.md) runs the type check and tests on every commit. This record narrows that
+  for one kind of commit.
 
 ## Context
 
-Test-driven work commits a failing test first, which the hooks would refuse. The project owner answered this on 2026-12-23 while roadmap Phase 1 was planned (D-17 in `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; findings in `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.
+Test-driven work commits a failing test first, which the hooks would refuse. The project owner answered this on
+2026-12-23 while roadmap Phase 1 was planned (D-17 in `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`;
+findings in `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.
 
 ## Decision
 

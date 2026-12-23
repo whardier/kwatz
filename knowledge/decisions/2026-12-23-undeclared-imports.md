@@ -1,7 +1,8 @@
 ---
 type: Decision
 title: Undeclared imports. deptry runs once per package
-description: deptry, run from a test once for each package, catches a package importing a Kwatz package it does not declare.
+description: >-
+  deptry, run from a test once for each package, catches a package importing a Kwatz package it does not declare.
 x-adr-status: provisional
 tags: [python, tooling, dependencies]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
@@ -15,7 +16,10 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T00:34:33Z" }
 
 ## Context
 
-import-linter checks the contracts it is given, not what each package declares, and a workspace installs every member together, so an undeclared import works locally. The project owner answered this on 2026-12-23 while roadmap Phase 1 was planned (D-13 in `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; findings in `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.
+import-linter checks the contracts it is given, not what each package declares, and a workspace installs every member
+together, so an undeclared import works locally. The project owner answered this on 2026-12-23 while roadmap Phase 1 was
+planned (D-13 in `.planning/phases/01-workspace-and-guardrails/01-CONTEXT.md`; findings in
+`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The reasons for the choice were not stated.
 
 ## Decision
 

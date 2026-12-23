@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Python code style and checks. Ruff, hooks, and CI
-description: How Python code is written and checked. Ruff builds on the python-code-style skill with an adjustable rule set, prek runs the hooks from the locked environment, and CI runs those same hooks.
+description: >-
+  How Python code is written and checked. Ruff builds on the python-code-style skill with an adjustable rule set, prek
+  runs the hooks from the locked environment, and CI runs those same hooks.
 x-adr-status: adopted
 tags: [python, tooling, ci, conventions]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:14:33Z" }

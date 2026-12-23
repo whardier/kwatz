@@ -1,7 +1,7 @@
 """A planted violation is rejected.
 
-Each case plants one forbidden import and checks that the rule meant to stop it does. The contract cases run over a
-copy of the workspace, so the real tree is never edited.
+Each case plants one forbidden import and checks that the contract meant to stop it does. The cases run over a copy of
+the workspace, so the real tree is never edited.
 """
 
 import os
@@ -35,9 +35,6 @@ def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subp
 @pytest.mark.parametrize(
     ("contract", "module", "code"),
     [
-        pytest.param("no-httpx", "kwatz_core", "import httpx", id="httpx"),
-        pytest.param("no-httpx", "kwatz_core", "from httpx2 import AsyncClient", id="httpx2"),
-        pytest.param("no-httpx", "kwatz_core", "import httpxyz", id="httpxyz"),
         pytest.param("core-layers", "kwatz_core.domain", "import kwatz_core.use_cases", id="domain-imports-use-cases"),
         pytest.param("core-no-outside-libraries", "kwatz_core", "import pydantic", id="core-imports-pydantic"),
         pytest.param("packages", "kwatz_core", "import kwatz_ingest_github", id="core-imports-adapter"),
@@ -98,11 +95,3 @@ def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, cod
 def test_import_contracts_allow(tmp_path: Path, module: str, code: str) -> None:
     result = run_contracts(tmp_path, module, code)
     assert result.returncode == 0, result.stdout + result.stderr
-
-
-@pytest.mark.parametrize("name", ["httpx", "httpx2", "httpxyz"])
-def test_ruff_rejects_in_test_code(name: str) -> None:
-    command = [str(TOOLS / "ruff"), "check", "--stdin-filename", "packages/kwatz-core/tests/unit/test_planted.py", "-"]
-    result = subprocess.run(command, cwd=ROOT, input=f"import {name}\n", capture_output=True, text=True, check=False)
-    assert result.returncode == 1, result.stdout + result.stderr
-    assert "TID251" in result.stdout, result.stdout + result.stderr

@@ -1,7 +1,9 @@
 ---
 type: Decision
 title: Python testing. Layout, fakes, guards, and doctests
-description: Tests mirror the layers, use in-memory fakes for use cases and real adapters against emulated services, run doctests, and can never reach the network.
+description: >-
+  Tests mirror the layers, use in-memory fakes for use cases and real adapters against emulated services, run doctests,
+  and can never reach the network.
 x-adr-status: adopted
 tags: [python, testing, conventions]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:00:59Z" }
