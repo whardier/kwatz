@@ -1,0 +1,63 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v1.0 — Mirror",
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 10 · executing"
+  },
+  "phases": [
+    {
+      "name": "Workspace and Guardrails",
+      "number": "1",
+      "status": "in_progress"
+    },
+    {
+      "name": "Crash-Safe Journal",
+      "number": "2",
+      "status": "pending"
+    },
+    {
+      "name": "Change Records and On-Disk Search",
+      "number": "3",
+      "status": "pending"
+    },
+    {
+      "name": "Server, CLI, and Docker",
+      "number": "4",
+      "status": "pending"
+    },
+    {
+      "name": "Run Control and Coverage",
+      "number": "5",
+      "status": "pending"
+    },
+    {
+      "name": "Removals and Redaction",
+      "number": "6",
+      "status": "pending"
+    },
+    {
+      "name": "Git Mirroring",
+      "number": "7",
+      "status": "pending"
+    },
+    {
+      "name": "GitHub Pull Requests, Issues, and Releases",
+      "number": "8",
+      "status": "pending"
+    },
+    {
+      "name": "Jira Cloud",
+      "number": "9",
+      "status": "pending"
+    },
+    {
+      "name": "Confluence Cloud and Full Scope",
+      "number": "10",
+      "status": "pending"
+    }
+  ],
+  "updated_at": "2026-12-23T03:31:12.078Z"
+}
