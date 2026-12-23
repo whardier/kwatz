@@ -40,6 +40,13 @@ def run_contracts(tmp_path: Path, module: str, code: str, *options: str) -> subp
         pytest.param("no-httpx", "kwatz_core", "import httpxyz", id="httpxyz"),
         pytest.param("core-layers", "kwatz_core.domain", "import kwatz_core.use_cases", id="domain-imports-use-cases"),
         pytest.param("core-no-outside-libraries", "kwatz_core", "import pydantic", id="core-imports-pydantic"),
+        pytest.param("packages", "kwatz_core", "import kwatz_ingest_github", id="core-imports-adapter"),
+        pytest.param(
+            "packages",
+            "kwatz_core",
+            "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    import kwatz_ingest_github",
+            id="core-imports-adapter-for-typing",
+        ),
     ],
 )
 def test_import_contract_rejects(tmp_path: Path, contract: str, module: str, code: str) -> None:
