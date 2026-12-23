@@ -9,7 +9,9 @@ exclude-newer-span = "P3D"
 [manifest]
 members = [
     "kwatz-core",
+    "kwatz-ingest-confluence-cloud",
     "kwatz-ingest-github",
+    "kwatz-ingest-jira-cloud",
 ]
 
 [manifest.dependency-groups]
@@ -290,8 +292,28 @@ name = "kwatz-core"
 source = { editable = "packages/kwatz-core" }
 
 [[package]]
+name = "kwatz-ingest-confluence-cloud"
+source = { editable = "packages/kwatz-ingest-confluence-cloud" }
+dependencies = [
+    { name = "kwatz-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "kwatz-core", editable = "packages/kwatz-core" }]
+
+[[package]]
 name = "kwatz-ingest-github"
 source = { editable = "packages/kwatz-ingest-github" }
+dependencies = [
+    { name = "kwatz-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "kwatz-core", editable = "packages/kwatz-core" }]
+
+[[package]]
+name = "kwatz-ingest-jira-cloud"
+source = { editable = "packages/kwatz-ingest-jira-cloud" }
 dependencies = [
     { name = "kwatz-core" },
 ]
