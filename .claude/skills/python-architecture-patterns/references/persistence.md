@@ -1,21 +1,21 @@
 # Persistence: models, repositories, and the unit of work
 
 No store is chosen. These shapes hold whatever it turns out to be. `driver` stands for the adopted library, and
-`adapters/persistence/` is a placeholder name. The SQLAlchemy form of the unit of work is in `python-fastapi`.
+`shop-storage-sql` for the capability package. The SQLAlchemy form of the unit of work is in `python-fastapi`.
 
 ## Three models, never one
 
 | Model | Lives in | Knows about |
 | --- | --- | --- |
-| Domain object (entity, aggregate, value object) | `domain/` | nothing outside the domain |
-| Storage model (table, document, row) | the persistence adapter | the driver or ORM |
-| API schema (request, response) | the HTTP adapter | Pydantic |
+| Domain object (entity, aggregate, value object) | `shop_core.domain` | nothing outside the domain |
+| Storage model (table, document, row) | the storage package | the driver or ORM |
+| API schema (request, response) | the HTTP adapter in `shop-server` | Pydantic |
 
-A domain object is never also a table or a response model. Mapper functions in the persistence adapter are the
+A domain object is never also a table or a response model. Mapper functions in the storage package are the
 only bridge, three for each aggregate:
 
 ```python
-# --- shop/adapters/persistence/mappers.py
+# --- shop_storage_sql/mappers.py
 def user_from_row(row: UserRow) -> User:
     return User(
         id=UUID(row.id),
@@ -42,8 +42,7 @@ def apply_user_changes(user: User, row: UserRow) -> None:
     row.is_active = user.is_active
 ```
 
-The identifier comes from the domain; the store does not assign one. `apply_user_changes` leaves out what never
-changes (`id`, `created_at`).
+`apply_user_changes` leaves out what never changes (`id`, `created_at`).
 
 ## The ports
 
@@ -51,7 +50,7 @@ One repository port per aggregate root (`UserRepository`, in `clean-architecture
 and one unit of work that exposes them.
 
 ```python
-# --- shop/domain/ports.py
+# --- shop_core/domain/ports.py
 class UnitOfWork(Protocol):
     @property
     def users(self) -> UserRepository: ...
@@ -76,14 +75,14 @@ class UnitOfWork(Protocol):
 - The unit of work is the transaction boundary. It owns `commit` and `rollback` and rolls back when the block
   raises. Nothing is committed implicitly: the use case calls `commit()`, and leaving without it discards the
   writes.
-- Use cases reach repositories only as `uow.users`. No repository is injected on its own.
+- Repositories are reached only as `uow.users`, never injected alone.
 - It is a Protocol, so each implementation writes its own `__aexit__`. An abstract base class that supplies the
   rollback on exit is the alternative. Which one wins is not decided.
 
 ## The adapter
 
 ```python
-# --- shop/adapters/persistence/unit_of_work.py
+# --- shop_storage_sql/unit_of_work.py
 @contextmanager
 def domain_errors() -> Generator[None]:
     try:
@@ -144,7 +143,7 @@ class SqlUnitOfWork:
 
   ```python
   if TYPE_CHECKING:
-      from shop.domain.ports import UnitOfWork
+      from shop_core.domain.ports import UnitOfWork
 
       _conforms: type[UnitOfWork] = SqlUnitOfWork
   ```
@@ -152,10 +151,10 @@ class SqlUnitOfWork:
 ## In memory
 
 Every repository and unit of work has an in-memory implementation that passes the same tests as the real one. It
-lives with the tests, in `tests/support/`; whether it ships in the package instead is not decided.
+lives with the tests, in `shop-core`'s `tests/support/`; whether it ships in a package instead is not decided.
 
 ```python
-# --- tests/support/in_memory.py
+# --- packages/shop-core/tests/support/in_memory.py
 class InMemoryUserRepository:
     def __init__(self, rows: dict[UUID, User]) -> None:
         self.rows = rows
@@ -200,8 +199,9 @@ class InMemoryUnitOfWork:
 - It copies on the way in and on the way out. Without the copies, changing an entity after `save` would change
   the "stored" one, and a test would pass that fails against a real store.
 - It enforces what the store's constraints enforce, with the same domain error.
-- Write each assertion once, as a function that takes a `UnitOfWork`, in `tests/support/`. The unit test calls it
-  with the in-memory one and the integration test with the real one: a commit is kept, an exit without a commit
+- Write each assertion once, as a function that takes a `UnitOfWork`, beside it. The core's unit test calls it
+  with the in-memory one and the storage package's integration test with the real one: a commit is kept, an exit without
+  a commit
   and an exit on an exception are discarded, a duplicate raises the domain error, and a fetched entity is a copy.
 
 ## Stores without transactions
@@ -210,7 +210,7 @@ An object store or a directory of files cannot commit several writes at once. Th
 writes. The port is `stage(name: PurePosixPath, body: bytes)`, `commit()`, and the async context manager methods.
 
 ```python
-# --- shop/adapters/persistence/staged_outputs.py
+# --- shop_storage_sql/staged_outputs.py
 class StagedOutputStore:
     """Publishes on commit. A failed commit deletes what it wrote; a delete that also fails is reported."""
 
@@ -250,8 +250,7 @@ class StagedOutputStore:
         self._staged = {}
 ```
 
-- Staging touches nothing outside the adapter. `commit()` is the one call that publishes, in staging order.
-  Leaving without committing discards what was staged.
+- Staging touches nothing outside the adapter. Only `commit()` publishes, in staging order.
 - A commit that fails part-way cleans up what it created and raises an error that lists what it left in place.
   That narrows the gap and does not close it: the class docstring says what a failed commit can leave behind.
 - Outputs are written under the run's identifier, so a run never overwrites an earlier one. Nothing removes old

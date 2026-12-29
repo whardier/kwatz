@@ -1,47 +1,61 @@
 # Import contracts
 
-import-linter 2 checks the layer rules as contracts in `pyproject.toml`. The tool may be replaced later; these
-three contracts are what any replacement has to enforce. The package is `shop`, and the subpackage names under
-`adapters/` are placeholders: how it divides is not decided.
+import-linter 2 checks the layer rules as contracts in the virtual root's `pyproject.toml`. The tool may be replaced
+later; these contracts are what any replacement has to enforce.
 
 ## The contracts
 
 ```toml
 [tool.importlinter]
-root_package = "shop"
+root_packages = ["shop_core", "shop_storage_sql", "shop_catalog_http", "shop_server", "shop_cli"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Layers point inward"
+id = "packages"
+name = "Packages depend inward and siblings stay independent"
 type = "layers"
-layers = ["infrastructure", "adapters", "use_cases", "domain"]
-containers = ["shop"]
+layers = ["shop_server | shop_cli", "shop_storage_sql | shop_catalog_http", "shop_core"]
 
 [[tool.importlinter.contracts]]
+id = "cli-is-a-client"
+name = "The CLI is a client of the server"
+type = "forbidden"
+source_modules = ["shop_cli"]
+forbidden_modules = ["shop_storage_sql", "shop_catalog_http"]
+
+[[tool.importlinter.contracts]]
+id = "core-layers"
+name = "Use cases depend on the domain, never the reverse"
+type = "layers"
+containers = ["shop_core"]
+layers = ["use_cases", "domain"]
+
+[[tool.importlinter.contracts]]
+id = "core-no-outside-libraries"
 name = "The core names no outside library"
 type = "forbidden"
-source_modules = ["shop.domain", "shop.use_cases"]
-forbidden_modules = ["fastapi", "starlette", "pydantic", "pydantic_settings", "sqlalchemy", "httpx"]
-
-[[tool.importlinter.contracts]]
-name = "Driving adapters do not import each other"
-type = "independence"
-modules = ["shop.adapters.cli", "shop.adapters.http", "shop.adapters.mcp"]
+source_modules = ["shop_core"]
+forbidden_modules = ["aiohttp", "fastapi", "starlette", "pydantic", "pydantic_settings", "sqlalchemy"]
 ```
 
-- **`layers`** lists the highest layer first. Each may import only the ones below it. `containers` names the
-  package the layer names are relative to.
-- **`forbidden`** needs `include_external_packages = true`; without it the run stops with a configuration error.
-  Name root packages only: `pydantic.fields` is rejected as "subpackages of external packages are not valid". A
-  listed library that is not installed is fine. The list grows in the same change that adopts a library the core
-  must not see. An import that reaches a forbidden library through another module of the core is reported too,
-  with the chain.
-- **`independence`** fails with `Module 'shop.adapters.mcp' does not exist` when it names a subpackage that is not
-  there yet. Add a module to it when the subpackage is created.
-- **Do not set `exclude_type_checking_imports`.** It is off by default, and it has to stay off: an import under
-  `if TYPE_CHECKING:` counts as a dependency here. A core module that needs an adapter's type for an annotation
-  needs a port instead.
-- A module directly under `shop/` that is in no layer, such as `__main__.py`, is not checked by `layers`.
+- **`root_packages` lists every member.** A package left out is not checked at all, and nothing reports it. A new
+  capability also goes into the middle layer and `cli-is-a-client`.
+- **`layers`** lists the highest first; each may import only those below it. `|` puts packages on one level that may
+  not import each other (`:` would let them). `containers` names the package the layer names are relative to.
+- **`forbidden`** on outside libraries needs `include_external_packages = true`; without it the run stops with a
+  configuration error. Name top-level packages only: `pydantic.fields` is rejected. A listed library that is not
+  installed is fine. The list grows in the change that adopts a library the core must not see.
+- **Do not set `exclude_type_checking_imports`.** An import under `if TYPE_CHECKING:` counts here. A core module
+  that needs an adapter's type for an annotation needs a port instead.
+
+What these do not catch:
+
+- A dynamic import (`importlib.import_module("shop_server")`).
+- Controllers and the composition root share `shop-server`, so no contract stops a controller naming a concrete
+  adapter. Review keeps that rule. Once the driving adapters have subpackages, add an `independence` contract for
+  them; it fails on a module that does not exist yet, so add each as it is created.
+- A member that imports another, or a library, without declaring it. Every member is installed into one
+  environment, so it runs. Run deptry over each member's `src/` (`python-uv`).
 
 ## Running
 
@@ -49,29 +63,20 @@ modules = ["shop.adapters.cli", "shop.adapters.http", "shop.adapters.mcp"]
 uv run lint-imports
 ```
 
-It reads `[tool.importlinter]` from `pyproject.toml` in the current directory, prints each contract as `KEPT` or
-`BROKEN`, and exits 1 when one is broken. A broken contract names the import and its line:
-
-```text
-shop.use_cases is not allowed to import shop.adapters:
-- shop.use_cases.create_user -> shop.adapters.persistence.models (l.38)
-```
-
-- It runs as a commit hook and in CI through `uv run --no-sync lint-imports`. `python-code-style` owns the hook
-  file and the CI gate.
-- It writes a cache to `.import_linter_cache/`. Keep that directory out of Git.
-- `--contract <id>` limits a run to one contract. It matches a contract's `id` key, not its `name`, so add
-  `id = "layers"` to a contract before using it.
+It reads `[tool.importlinter]` from `pyproject.toml` in the current directory, so run it at the root. It prints each
+contract as `KEPT` or `BROKEN`, exits 1 when one is broken, and names the import and its line. It runs as a commit
+hook (`python-code-style` owns the hook file). Keep `.import_linter_cache/` out of Git. `--contract <id>` limits a
+run to one contract and matches `id`, not `name`.
 
 ## Fixing a broken contract
 
-- **The core imports an adapter or `infrastructure`.** State what the core needs as a port in `domain/ports.py`.
-  The adapter implements it, and the composition root passes it in.
+- **The core imports another package.** State what the core needs as a port in `domain/ports.py`. An adapter
+  implements it, and the composition root passes it in.
 - **The core imports an outside library.** Move the call behind a port. If the library is pure, does no I/O, and a
   port would add only indirection, it may stay in `domain`: leave it off the forbidden list and say why in a
   comment beside the list.
-- **An adapter imports `infrastructure`.** It is reaching for settings or a connector. Take the value or the
-  client as a constructor argument.
-- **One driving adapter imports another.** Move what they share into a use case, or into a module of `adapters/`
-  that neither owns.
+- **A capability imports `shop_server`.** It is reaching for settings or a connector. Take the value or the client
+  as a constructor argument.
+- **One capability imports another.** Move what they share into the core, behind a port if it does I/O.
+- **The CLI imports a capability.** Call the server instead.
 - **`ignore_imports`** silences one import by name. Treat adding one as a decision to record, not a fix.

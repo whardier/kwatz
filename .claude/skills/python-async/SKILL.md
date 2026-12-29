@@ -8,6 +8,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/async-python-patterns
     date: 2026-12-22
     hash: 5ed4e3ea95b394323088b0754668d72d8d0f70905826be41bf3b440f71fa9f07
+  - path: .reference/skills.sh/.agents/skills/async-python-patterns
+    date: 2026-12-29
+    hash: 5ed4e3ea95b394323088b0754668d72d8d0f70905826be41bf3b440f71fa9f07
 ---
 
 # Python async
@@ -81,7 +84,8 @@ async def fetch_all(items: list[int], limit: int = 5) -> list[int]:
 ```python
 try:
     async with asyncio.timeout(10):
-        response = await client.get(url)
+        async with session.get(url) as response:
+            body = await response.read()
 except TimeoutError:
     ...
 ```
@@ -111,8 +115,9 @@ except TimeoutError:
   `finally`.
 - An async generator that is abandoned before it is exhausted is finalized later, not at that point. Wrap one that
   holds a resource in `contextlib.aclosing()`.
-- Create one `httpx.AsyncClient` for the application and reuse it; each client owns a connection pool. Size the pool
-  with `httpx.Limits` to match the semaphore.
+- Create one `aiohttp.ClientSession` for the application, reuse it, and close it with `async with`; each owns a
+  connection pool. Size the pool with `connector=aiohttp.TCPConnector(limit=n)` to match the semaphore. The default
+  is 100 connections with no per-host limit, and waiting for a free one counts against the request's timeout.
 
 ## Bridge sync and async
 

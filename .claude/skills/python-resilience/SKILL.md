@@ -2,18 +2,22 @@
 name: python-resilience
 description: >
   Load when adding retries, exponential backoff, a timeout on a network call, a circuit breaker, or a fallback for a
-  failing dependency, or when deciding which errors are transient. Covers tenacity and httpx policy. Not for
+  failing dependency, or when deciding which errors are transient. Covers tenacity and aiohttp policy. Not for
   asyncio.timeout and cancellation (python-async) or testing retries (python-testing).
 sources:
   - path: .reference/skills.sh/.agents/skills/python-resilience
     date: 2026-12-22
     hash: ca23b9a771929ad20e2ff59df7d39b5439789efc09ac70ef20db5de79c1d57f2
+  - path: .reference/skills.sh/.agents/skills/python-resilience
+    date: 2026-12-29
+    hash: ca23b9a771929ad20e2ff59df7d39b5439789efc09ac70ef20db5de79c1d57f2
 ---
 
 # Python resilience
 
-Targets Python 3.14. tenacity and httpx have no version target: the names below are current in
-<https://tenacity.readthedocs.io/> and <https://www.python-httpx.org/>, so check them against the installed version.
+Targets Python 3.14. tenacity and aiohttp have no version target: check the names below against the installed
+version and <https://tenacity.readthedocs.io/> and <https://docs.aiohttp.org/en/stable/>. The project's own outbound
+HTTP uses aiohttp, a recorded preference that no tool enforces.
 
 ## Rules
 
@@ -21,7 +25,9 @@ Targets Python 3.14. tenacity and httpx have no version target: the names below 
   a dependency that is already failing. Pick the layer closest to the call and turn the others off.
 - **Retry only transient failures**: connection errors, timeouts, and HTTP 429, 502, 503, and 504. Never retry a
   `ValueError` or `TypeError` (a bug), an authentication failure, or another 4xx response.
-- **Retry only what is safe to repeat.** A `POST` that is not idempotent needs an idempotency key or no retry.
+- **Retry only what is safe to repeat.** A retry predicate judges the error, not the request, so apply a policy only
+  to a function whose call is safe. A `POST` or `PATCH` that is not idempotent needs an idempotency key or no retry.
+  Do not put a retry middleware on an `aiohttp.ClientSession`: it runs for every method.
 - **Bound attempts and total time**: `stop_after_attempt(5) | stop_after_delay(60)`. A bare `@retry` retries
   forever with no wait.
 - **Back off exponentially with jitter**, so many clients do not retry in step.
@@ -36,12 +42,16 @@ Targets Python 3.14. tenacity and httpx have no version target: the names below 
 
 ```python
 RETRY_STATUS = {429, 502, 503, 504}
+# Connection errors that another attempt cannot fix: a bad certificate, TLS setup, or pinned fingerprint.
+PERMANENT = (aiohttp.ClientSSLError, aiohttp.ServerFingerprintMismatch)
 
 
 def is_transient(exc: BaseException) -> bool:
-    if isinstance(exc, httpx.HTTPStatusError):
-        return exc.response.status_code in RETRY_STATUS
-    return isinstance(exc, httpx.TransportError)
+    if isinstance(exc, aiohttp.ClientResponseError):
+        return exc.status in RETRY_STATUS
+    if isinstance(exc, PERMANENT):
+        return False
+    return isinstance(exc, (aiohttp.ClientConnectionError, aiohttp.ClientPayloadError, TimeoutError))
 
 
 @retry(
@@ -51,15 +61,18 @@ def is_transient(exc: BaseException) -> bool:
     before_sleep=before_sleep_log(logger, logging.WARNING),
     reraise=True,
 )
-async def fetch_json(client: httpx.AsyncClient, url: str) -> dict[str, object]:
-    response = await client.get(url)
-    return response.raise_for_status().json()
+async def fetch_json(session: aiohttp.ClientSession, url: str) -> dict[str, object]:
+    async with session.get(url) as response:
+        response.raise_for_status()
+        return await response.json()
 ```
 
-- httpx exceptions do not derive from the built-in `ConnectionError`, `TimeoutError`, or `OSError`. A policy that
-  lists only the built-ins never retries an httpx call. `httpx.TransportError` covers `TimeoutException`
-  (`ConnectTimeout`, `ReadTimeout`, `WriteTimeout`, `PoolTimeout`) and `NetworkError` (`ConnectError`, `ReadError`,
-  `WriteError`, `CloseError`). `httpx.HTTPStatusError` is separate and is raised only by `raise_for_status()`.
+- The `total` timeout raises the built-in `TimeoutError`, which is not an `aiohttp.ClientError`. A policy or
+  handler that names only aiohttp's classes misses it.
+- `aiohttp.ClientConnectionError` covers refused and failed connects, DNS failures, disconnects, and the
+  `sock_connect`, `sock_read`, and `connect` timeouts, and also the TLS failures excluded above.
+  `ClientPayloadError` is a body cut short. `ClientResponseError` comes from `raise_for_status()` (status 400 and
+  up) and from `response.json()` on a wrong content type.
 - `@retry` works on `def` and `async def`; on a coroutine it sleeps without blocking the loop.
 - Without `reraise=True`, exhaustion raises `tenacity.RetryError`, and the real exception is at
   `exc.last_attempt.exception()`. Callers should not need to know that; set `reraise=True`.
@@ -71,11 +84,15 @@ async def fetch_json(client: httpx.AsyncClient, url: str) -> dict[str, object]:
 
 ## Timeouts
 
-- httpx applies a 5 second timeout to connect, read, write, and pool acquisition by default. Set it on the client
-  anyway, so the choice is visible: `httpx.AsyncClient(timeout=httpx.Timeout(10.0, connect=5.0))`. Override per call
-  with `client.get(url, timeout=30.0)`. Never pass `timeout=None` to a call that leaves the process.
-- An httpx timeout limits network inactivity, not the whole request, so a slow trickle of data never trips it.
-  Bound the whole operation, retries included, with `asyncio.timeout()` around the call; `python-async` owns its
+- A session defaults to `ClientTimeout(total=300, sock_connect=30)`. A `ClientTimeout` you pass, to the session or
+  to one request, replaces the whole value, and in the current release a field you omit has no limit. So
+  `ClientTimeout(sock_read=10)` removes the total limit. Name `total` every time. On a call that leaves the process,
+  never set it to `None`, and never pass `timeout=None` to a request, which removes every limit.
+- `total` covers one attempt, from waiting for a pooled connection to reading the body. `sock_read` limits only the
+  gap between reads, so a slow trickle of data never trips it. `connect` includes the wait for a pooled connection;
+  `sock_connect` covers only opening a new one. Override per request with
+  `session.get(url, timeout=aiohttp.ClientTimeout(total=30))`.
+- Bound the whole operation, retries included, with `asyncio.timeout()` around the call; `python-async` owns its
   semantics.
 - A caller's deadline is the budget for everything beneath it. Derive inner timeouts from it instead of stacking
   fixed ones that add up to more than the caller will wait.
@@ -87,22 +104,33 @@ Each connector (anything with a connection or a pool) has one factory in `shop/i
 `python-architecture-patterns` owns its shape. That factory is the one place the connector's policy is written:
 
 ```python
-# A catalog page is small; a read that stalls longer than this is a stuck connection, not a slow answer.
+# A catalog page is small; an attempt that takes longer than this is stuck, not slow.
+CATALOG_TOTAL_TIMEOUT_SECONDS = 15.0
+# A read that stalls this long means a dead connection.
 CATALOG_READ_TIMEOUT_SECONDS = 10.0
 # Connecting is local network only. Fail fast so the retry policy, not the socket, spends the budget.
 CATALOG_CONNECT_TIMEOUT_SECONDS = 2.0
-# tenacity retries the calls (see "Retry policy"), so the transport must not retry as well.
-CATALOG_TRANSPORT_RETRIES = 0
+# What the catalog service accepts from one client process.
+CATALOG_MAX_CONNECTIONS = 20
 
 
 @asynccontextmanager
-async def open_catalog_client(settings: Settings) -> AsyncGenerator[httpx.AsyncClient]:
-    timeout = httpx.Timeout(CATALOG_READ_TIMEOUT_SECONDS, connect=CATALOG_CONNECT_TIMEOUT_SECONDS)
-    transport = httpx.AsyncHTTPTransport(retries=CATALOG_TRANSPORT_RETRIES)
-    async with httpx.AsyncClient(base_url=settings.catalog_url, timeout=timeout, transport=transport) as client:
-        yield client
+async def open_catalog_client(settings: Settings) -> AsyncGenerator[aiohttp.ClientSession]:
+    timeout = aiohttp.ClientTimeout(
+        total=CATALOG_TOTAL_TIMEOUT_SECONDS,
+        sock_connect=CATALOG_CONNECT_TIMEOUT_SECONDS,
+        sock_read=CATALOG_READ_TIMEOUT_SECONDS,
+    )
+    connector = aiohttp.TCPConnector(limit=CATALOG_MAX_CONNECTIONS)
+    async with aiohttp.ClientSession(settings.catalog_url, connector=connector, timeout=timeout) as session:
+        yield session
 ```
 
+- The session owns the connector, and leaving `async with` closes both. Create it once for the application.
+- A base URL with a path must end in `/`, and request paths then have no leading `/`: `"items"` joins to the
+  path, `"/items"` replaces it.
+- aiohttp ignores `HTTP_PROXY` and the other proxy variables unless the session has `trust_env=True`, which also
+  reads credentials from `~/.netrc`.
 - One constant per number, named for the connector, with a comment that says why that value. A bare `timeout=10`
   at a call site is a second policy nobody will find.
 - A tenacity policy's numbers (attempts, total delay, backoff) are constants of the same kind, beside the factory.
@@ -113,9 +141,10 @@ async def open_catalog_client(settings: Settings) -> AsyncGenerator[httpx.AsyncC
 
 Check each layer before adding a policy, and keep exactly one:
 
-- `httpx.AsyncHTTPTransport(retries=n)` and `httpx.HTTPTransport(retries=n)` retry `ConnectError` and
-  `ConnectTimeout` only. They do not retry read or write errors or any status code. Leave it at the default of
-  zero when tenacity wraps the call.
+- aiohttp itself resends a `GET`, `HEAD`, `OPTIONS`, `TRACE`, `PUT`, or `DELETE` once, at once, when the server
+  disconnects or the socket fails after connecting. It has no public switch and no retry setting. Count it: five
+  attempts can put ten requests on the wire. It does not resend `POST` or `PATCH`, or retry a failed connect, a
+  timeout, or a status code.
 - An SDK client with a `max_retries` setting.
 - A job queue that redelivers failed tasks. See `python-background-jobs`.
 

@@ -46,9 +46,9 @@ def fail_safe[**P, T](default: T) -> Callable[[Callable[P, Awaitable[T]]], Calla
 ```python
 def retry_after_or_backoff(state: RetryCallState) -> float:
     exc = state.outcome.exception() if state.outcome else None
-    if isinstance(exc, httpx.HTTPStatusError):
-        header = exc.response.headers.get("Retry-After", "")
-        if header.isdigit():
+    if isinstance(exc, aiohttp.ClientResponseError) and exc.headers is not None:
+        header = exc.headers.get("Retry-After", "")
+        if header.isdecimal():
             return min(float(header), 30.0)
     return wait_exponential_jitter(initial=1, max=30)(state)
 ```
@@ -123,4 +123,4 @@ class CircuitBreaker:
   it is per process: several workers each learn about an outage separately.
 - It counts every `Exception`. Narrow the `except` to the transient errors, or a run of 404s opens the circuit.
 - The clock is a parameter so a test can move time. `CircuitOpenError` must not be in any retry condition.
-- Usage: `await breaker.call(lambda: fetch_json(client, url))`.
+- Usage: `await breaker.call(lambda: fetch_json(session, url))`.

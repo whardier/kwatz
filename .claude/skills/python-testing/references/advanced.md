@@ -1,7 +1,7 @@
-# Python testing: properties, adapters, generated files, test data
+# Python testing: properties, adapters, HTTP emulator, generated files, test data
 
 Read this for one of the tasks below. Everything else is in `SKILL.md`. Run on Hypothesis 6 and pytest 9 on
-2026-12-22.
+2026-12-22; the HTTP emulator on 2026-12-29.
 
 ## Property-based tests
 
@@ -15,7 +15,7 @@ def test_from_raw_is_idempotent(email: str, name: str) -> None:
     assert CreateUserRequest.from_raw(email=once.email.value, name=once.name) == once
 ```
 
-Two profiles, registered once in `tests/conftest.py`:
+Two profiles, registered once in the root `conftest.py`:
 
 ```python
 from hypothesis import settings
@@ -40,10 +40,10 @@ settings.load_profile("dev")
 ## Adapter tests
 
 A real adapter and its in-memory twin pass the same assertions, so the two cannot drift. Write each assertion once,
-as a plain function in `tests/support/` that takes the port, and call it from both places:
+as a plain function in the `tests/support/` of the package that owns the port, and call it from both places:
 
 ```python
-# --- tests/support/contracts.py
+# --- packages/shop-core/tests/support/contracts.py
 async def check_duplicate_email_is_rejected(uow: UnitOfWork, make_user: Callable[..., User]) -> None:
     async with uow:
         await uow.users.save(make_user())
@@ -53,7 +53,8 @@ async def check_duplicate_email_is_rejected(uow: UnitOfWork, make_user: Callable
             await uow.users.save(make_user())  # same email, new identifier
 
 
-# --- tests/integration/test_unit_of_work.py; tests/unit/adapters/ has the same test on the in-memory twin
+# --- packages/shop-storage-sql/tests/integration/test_unit_of_work.py
+# packages/shop-core/tests/unit/ has the same test on the in-memory twin
 pytestmark = pytest.mark.integration
 
 
@@ -70,11 +71,11 @@ async def test_duplicate_email_is_rejected(uow: UnitOfWork, make_user: Callable[
 
 - The `uow` fixture is the only part that differs: the unit one returns `InMemoryUnitOfWork()`.
 - **Which emulator each store gets is open,** because no store is chosen. Ask before adding one. It listens on
-  localhost, which is all the network guard allows.
+  locally.
 - One fixture owns the connection, every test starts from a known schema, and nothing survives the test: create
   the schema once in a `session` fixture and give each test a transaction that is rolled back, or a fresh store.
 - An emulator that works by patching one client library does not intercept another client for the same service. A
-  change of client can turn an emulated test into a real call; the network guard then fails it.
+  change of client can turn an emulated test into a real call: change the emulator in the same commit.
 - Inject a failure the emulator cannot produce by patching the project's own wrapper method:
 
 ```python
@@ -86,14 +87,59 @@ async def test_failed_commit_stores_nothing(uow: UnitOfWork, monkeypatch: pytest
     ...  # save and commit, expect the error, then assert through a new unit of work that nothing was stored
 ```
 
-- Integration tests run in Docker, on `linux/amd64` and `linux/arm64`, with every service image pinned by digest.
+- Integration tests run in Docker, with every service image pinned by digest and published for `linux/amd64` and
+  `linux/arm64`. arm64 is not tested yet, by a recorded decision.
+
+## HTTP emulator
+
+No version is set for aiohttp or tenacity: check the documentation for the installed version. The handler records
+what it received and answers with the statuses the test sets:
+
+```python
+# --- packages/shop-payments-acme/tests/support/fake_acme.py
+@dataclass
+class FakeAcme:
+    statuses: Sequence[int] = ()  # answered in order, then 200
+    seen: list[str] = field(default_factory=list)
+
+    async def handle(self, request: web.Request) -> web.Response:
+        self.seen.append(request.path)
+        status = self.statuses[len(self.seen) - 1] if len(self.seen) <= len(self.statuses) else 200
+        return web.json_response({"status": "ok"}, status=status)
+
+    def app(self) -> web.Application:
+        app = web.Application()
+        app.router.add_get("/{tail:.*}", self.handle)
+        return app
+
+
+# --- packages/shop-payments-acme/tests/integration/test_client.py
+@pytest.fixture
+def acme() -> FakeAcme:
+    return FakeAcme()
+
+
+@pytest_asyncio.fixture
+async def session(acme: FakeAcme) -> AsyncIterator[aiohttp.ClientSession]:
+    async with TestServer(acme.app()) as server:  # a free port on 127.0.0.1
+        async with aiohttp.ClientSession(base_url=server.make_url("/")) as session:
+            yield session
+
+
+@pytest.mark.asyncio
+async def test_fetch_retries_transient_errors(acme: FakeAcme, session: aiohttp.ClientSession) -> None:
+    acme.statuses = [503, 503]
+    assert await fetch_status.retry_with(wait=wait_none())(session, "/x") == {"status": "ok"}
+    assert len(acme.seen) == 3
+```
 
 ## Generated files
 
 A file generated from code, such as an OpenAPI document, is committed, and a test fails when it no longer matches:
 
 ```python
-OPENAPI = Path(__file__).parents[2] / "docs" / "openapi.json"  # the path is a placeholder
+# from packages/shop-server/tests/unit/, parents[4] is the repository root; the path is a placeholder
+OPENAPI = Path(__file__).parents[4] / "docs" / "openapi.json"
 
 
 def test_openapi_document_is_current(settings: Settings) -> None:
@@ -108,8 +154,9 @@ def test_openapi_document_is_current(settings: Settings) -> None:
 
 ## Test data
 
-`tests/data/` holds small, synthetic, committed files and a README that explains their naming. One session fixture
-checks them all, so a broken file is reported once instead of as a failure in every test that reads it:
+A member's `tests/data/` holds small, synthetic, committed files and a README that explains their naming. One session
+fixture in the member's `tests/conftest.py` checks them all, so a broken file is reported once instead of as a failure
+in every test that reads it:
 
 ```python
 DATA = Path(__file__).parent / "data"

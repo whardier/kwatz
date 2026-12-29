@@ -56,22 +56,31 @@ A batch waits for its slowest item. For steady throughput, prefer the semaphore 
 ## Pagination with an async generator
 
 ```python
-async def pages(client: httpx.AsyncClient, url: str) -> AsyncIterator[list[dict[str, object]]]:
-    next_url: str | None = url
-    while next_url:
-        body = (await client.get(next_url)).raise_for_status().json()
+async def pages(session: aiohttp.ClientSession, first: URL) -> AsyncIterator[list[dict[str, object]]]:
+    url: URL | None = first
+    while url is not None:
+        async with session.get(url) as response:
+            response.raise_for_status()
+            body = await response.json()
+            current = response.url
         yield body["items"]
-        next_url = body.get("next")
+        url = current.join(URL(body["next"])) if body.get("next") else None
+        if url is not None and url.origin() != first.origin():
+            raise ValueError("next page is on another origin")
 
 
-async with contextlib.aclosing(pages(client, url)) as stream:
+async with contextlib.aclosing(pages(session, URL("https://api.example.com/items"))) as stream:
     async for page in stream:
         ...
 ```
 
 - Annotate an async generator as `AsyncIterator[T]` from `collections.abc`.
 - `aclosing` matters when the consumer stops early; it closes the generator at that point.
-- The generator fetches one page at a time. Do not collect every page into a list before yielding.
+- The generator fetches one page at a time. Do not collect every page into a list before yielding. Yielding
+  outside the response block frees the connection while the consumer works.
+- `next` is input from outside, and a session's default headers, credentials among them, go to whatever host an
+  absolute URL names. Keep the origin check. `first` must be absolute.
+- `URL` is `yarl.URL`. Declare `yarl` as a dependency where you import it.
 
 ## Broadcast to many connections
 

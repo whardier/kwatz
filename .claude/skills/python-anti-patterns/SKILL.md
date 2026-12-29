@@ -8,6 +8,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-anti-patterns
     date: 2026-12-22
     hash: 9a98a1ddf7517582a43d9d27e3c84c3e3763791bb1f38926f1fe9bf49ad8e33a
+  - path: .reference/skills.sh/.agents/skills/python-anti-patterns
+    date: 2026-12-29
+    hash: 9a98a1ddf7517582a43d9d27e3c84c3e3763791bb1f38926f1fe9bf49ad8e33a
 ---
 
 # Python anti-patterns checklist
@@ -63,7 +66,7 @@ this skill holds no fixes of its own.
 - [ ] Only the success path is tested: no invalid input, no conflict, no edge case (`python-testing`).
 - [ ] A mock object standing in for one of the project's own classes, or a test that asserts on call counts instead
   of outcomes. Use a hand-written fake of the port (`python-testing`).
-- [ ] A test that can reach the network or read the developer's real credentials (`python-testing`).
+- [ ] A test that depends on a real external system or reads the developer's credentials (`python-testing`).
 
 ## Related skills
 

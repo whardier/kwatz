@@ -8,6 +8,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/fastapi-templates
     date: 2026-12-22
     hash: ff45d61c054d67cf62da1b1ce0107ac8185cf5061e80bbf38ac6156f4a5d0542
+  - path: .reference/skills.sh/.agents/skills/fastapi-templates
+    date: 2026-12-29
+    hash: ff45d61c054d67cf62da1b1ce0107ac8185cf5061e80bbf38ac6156f4a5d0542
 ---
 
 # FastAPI application wiring
@@ -217,7 +220,7 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
 - `AsyncClient(transport=ASGITransport(app=app))`, not the removed `AsyncClient(app=app)`.
 - Do not import Starlette's `TestClient`: it currently warns that httpx is deprecated for it in favor of httpx2,
   and under `filterwarnings = ["error"]` that fails collection. No client change is decided.
-- Fixtures, markers, fakes, and the network guard belong to `python-testing`.
+- Fixtures, markers, and fakes belong to `python-testing`.
 
 ## Related skills
 

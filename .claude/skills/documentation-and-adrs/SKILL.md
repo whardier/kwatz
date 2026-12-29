@@ -9,6 +9,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/documentation-and-adrs
     date: 2026-12-22
     hash: 893023c3ae9f2092950fdf39344a43bfb245f86018af312c86b0db0d8878762d
+  - path: .reference/skills.sh/.agents/skills/documentation-and-adrs
+    date: 2026-12-29
+    hash: 893023c3ae9f2092950fdf39344a43bfb245f86018af312c86b0db0d8878762d
   - path: .reference/skills.sh/.agents/skills/python-code-style
     date: 2026-12-22
     hash: ac7538b1ccb0e4b1cbcccfe883ff3d5e004e138af1b6830359a81a0400abc71c
@@ -31,13 +34,15 @@ skill owns the file format. Do not create `docs/decisions/` or `docs/adr/`, and 
 Before deciding, check `knowledge/decisions/index.md` for an existing decision and follow it. If the repository
 evidence conflicts (a stray ADR directory, a second naming scheme), report the conflict; do not add another scheme.
 
-Write a record when the choice would be expensive to reverse or someone will later ask why:
+Records are few. Write one only for an architectural decision that the project owner made or confirmed:
 
-- a framework, library, or major dependency; a build tool, hosting platform, or infrastructure
-- a data model or schema, a storage or data format, a protocol
-- an authentication strategy or an API style
-- a public interface or a project-wide convention
-- a rejected reasonable alternative, or an accepted risk or limitation
+- the system's structure and the boundaries between packages
+- a public interface, a storage or data format, or a protocol
+- the project's scope, including what it will not use, build, or do
+- an accepted risk to security or data
+
+Tool settings, workflow rules, plan deviations, and what a skill teaches are not records; `CLAUDE.md` says where they
+go. Never write one unasked: propose it. A subagent lists it under "Decisions to consider".
 
 Content rules:
 
@@ -52,16 +57,13 @@ Content rules:
 - Only the user moves it. A record starts at `draft`; on agreement, ask: `provisional` or `adopted`?
 - Before building on a decision: a `draft` is not authority, a `divesting` one takes nothing new, and a
   `deprecated` one leads to its replacement.
-- A record is not edited once it leaves `draft`, apart from its ADR status. To adjust or extend it, write a new
-  dated record with a "Builds on" link. To replace it, write a new one and set the old one to `deprecated`.
-  See `CLAUDE.md`.
-- Name the file for the area of work (`python-testing`), not for the answer.
+- A record is not edited once it leaves `draft`, apart from its ADR status. `CLAUDE.md` says how to extend, replace,
+  and name records.
 
 An interface that something outside its owner depends on also needs an integration control registration in
 `knowledge/integrations/`: one Kwatz publishes (an MCP tool, an HTTP route group, a command with stable output, a
 file or data format) or one it consumes from elsewhere (a provider's API, a store's protocol). A port inside the code
-does not. The decision says why the interface is as it is; the registration says who owns it, who depends on it, and
-what they were promised. `CLAUDE.md` has the template and the rules.
+does not. `CLAUDE.md` has the template and the rules.
 
 ## Comments
 
@@ -220,7 +222,7 @@ else echo "can't tell"; fi
 
 ## Before finishing
 
-- Every significant decision in the change has a record, and no rationale was invented.
+- Each architectural decision has a record or was raised with the owner; no rationale was invented.
 - Each README command was run. Public APIs document parameters, returns, and errors.
 - No commented-out code or stale `TODO` remains, and `CLAUDE.md` and `knowledge/` still describe the code.
 - Change logs were appended to, not rewritten. Prose edits kept every qualifier and added no guarantee.

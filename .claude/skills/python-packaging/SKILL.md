@@ -9,23 +9,29 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-packaging
     date: 2026-12-22
     hash: 4e9803c12a046de6aebda1ce337779affb69fb9cc9233fee8c944c3659ae2b0a
+  - path: .reference/skills.sh/.agents/skills/python-packaging
+    date: 2026-12-29
+    hash: 4e9803c12a046de6aebda1ce337779affb69fb9cc9233fee8c944c3659ae2b0a
 ---
 
 # Python packaging
 
-Targets Hatchling 1 with hatch-vcs 0.5, uv 0.14, and Python 3.14. Everything is configured in `pyproject.toml` and
-built and published with uv: Hatchling and `uv publish`, not the stale setuptools, `setup.py`, `MANIFEST.in`, or
-twine.
+Targets Hatchling 1 with hatch-vcs 0.5 and setuptools-scm 10, uv 0.14, and Python 3.14. Each workspace member is its
+own distribution, configured in its own `pyproject.toml` and versioned on its own; examples call the project `shop`.
+Members are built and published with uv: Hatchling and `uv publish`, not the stale setuptools, `setup.py`,
+`MANIFEST.in`, or twine.
 
 ## pyproject.toml
 
+A member, `packages/shop-cli/pyproject.toml`:
+
 ```toml
 [build-system]
-requires = ["hatchling~=1.0", "hatch-vcs~=0.5.0"]
+requires = ["hatchling~=1.0", "hatch-vcs~=0.5.0", "setuptools-scm~=10.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "demo"
+name = "shop-cli"
 dynamic = ["version"]
 description = "One sentence that says what the package does."
 readme = "README.md"
@@ -35,31 +41,32 @@ license-files = ["LICENSE"]
 authors = [{ name = "Ada Example", email = "ada@example.com" }]
 keywords = ["example"]
 classifiers = ["Programming Language :: Python :: 3.14", "Typing :: Typed"]
-dependencies = ["click"]
+dependencies = ["shop-core~=0.1", "click~=<major>.<minor>"]
 
 [project.urls]
-Homepage = "https://example.com/demo"
-Repository = "https://example.com/demo.git"
-Issues = "https://example.com/demo/issues"
-Changelog = "https://example.com/demo/blob/main/CHANGELOG.md"
+Repository = "https://example.com/shop.git"
 
 [project.scripts]
-demo = "demo.cli:main"
-
-[project.entry-points."demo.plugins"]
-builtin = "demo.plugins:builtin"
+shop = "shop_cli.main:main"
 
 [tool.hatch.version]
 source = "vcs"
+tag-pattern = "^shop-cli/v(?P<version>.+)$"
+
+[tool.hatch.version.raw-options]
+root = "../.."
+scm = { git = { describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--abbrev=40", "--match", "shop-cli/v[0-9]*"] } }
 
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/tests", "/README.md", "/LICENSE"]
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/demo"]
+[tool.uv.sources]
+shop-core = { workspace = true }
 ```
 
 - `license` is an SPDX expression string. The `{ text = "..." }` table form is deprecated.
+- `readme` and `license-files` resolve inside the member's directory. A `LICENSE` only at the repository root is
+  left out of the wheel without an error, so keep a copy in each member that is published.
 - Do not put an upper bound on `requires-python`.
 - Declare a dependency with a compatible-release specifier, never `==`: `~=2.14` means `>=2.14,<3`, and `~=0.5.0`
   means `>=0.5.0,<0.6`, the form for a package below 1.0. `uv.lock` pins exact versions; it is not published.
@@ -68,16 +75,24 @@ packages = ["src/demo"]
 
 ## Version
 
-The version comes from the Git tag. Tag `v1.2.3` builds `1.2.3`; a commit after it, or a dirty tree, builds a
-development version such as `1.2.4.dev1+g<hash>`. Tags follow Semantic Versioning.
+Each member takes its version from its own tags, `<package>/v<version>`: `shop-core/v0.1.0` builds `shop-core`
+0.1.0, and a commit after it, or a dirty tree, builds a development version such as `0.1.1.dev1+g<hash>`. Versions
+follow Semantic Versioning.
 
+- The package name appears in `name`, `tag-pattern`, and `--match`. All three must agree, or the member takes
+  another package's version.
+- `root = "../.."` points at the repository. `--match` keeps `git describe` from picking another member's tag.
+- setuptools-scm 10 deprecates the `tag_regex` setting that `tag-pattern` becomes, and warns. Its replacement,
+  `tag`, is not accepted through hatch-vcs 0.5.
+- A member with no tag yet is `0.1.devN`, which is outside `~=0.1`: a built package that needs it installs only
+  once it is tagged.
+- Do not set `fallback-version`; it hides a broken checkout.
 - Never write `version = "..."` in `pyproject.toml` or `__version__ = "..."` in code. Read it at run time with
-  `importlib.metadata.version("demo")`.
+  `importlib.metadata.version("shop-cli")`.
 - `uv version` and `uv version --bump` fail on a dynamic version. Release by tagging.
-- A build with no Git metadata fails: a container build context without `.git`, or a source archive. Set
-  `SETUPTOOLS_SCM_PRETEND_VERSION=<version>` for that build. CI checkouts need tags: `fetch-depth: 0`.
-- An editable install keeps the version from its last build. `python-uv` shows the `cache-keys` setting that
-  rebuilds it when the tag changes.
+- A build with no Git metadata fails. A container build sets it as `python-uv` describes. CI checkouts need tags:
+  `fetch-depth: 0`.
+- `python-uv` shows the `cache-keys` setting that rebuilds an editable install when the tag changes.
 
 ## Entry points
 
@@ -91,38 +106,32 @@ from importlib.metadata import version
 
 import click
 
-from demo.core import greet
-
 
 @click.group()
-@click.version_option(version("demo"), prog_name="demo")
+@click.version_option(version("shop-cli"), prog_name="shop")
 def main() -> None:
-    """Demo command-line tool."""
-
-
-@main.command()
-@click.argument("name")
-def hello(name: str) -> None:
-    """Greet NAME."""
-    click.echo(greet(name))
+    """Shop command-line tool."""
 ```
 
 - No Click version is set for this project. Check the Click documentation for the version `uv.lock` resolved. With
   `argparse`, `main()` has the same shape: parse `sys.argv`, return an `int`.
-- Run it with `uv run demo hello Ada`. Add `src/demo/__main__.py` that calls `main()` to support `python -m demo`.
+- Run it with `uv run shop --help`. Add `src/shop_cli/__main__.py` that calls `main()` to support
+  `python -m shop_cli`.
 - `[project.gui-scripts]` differs only on Windows, where it starts without a console.
 - `[project.entry-points."<group>"]` registers plugins. The host loads them with
-  `importlib.metadata.entry_points(group="demo.plugins")` and `entry_point.load()`.
+  `importlib.metadata.entry_points(group="shop.plugins")` and `entry_point.load()`. Whether this project discovers
+  capabilities that way, by wiring in `shop-server`, or both is not decided.
 
 ## Data files
 
-Hatchling ships every file inside the package directory that Git does not ignore, so `src/demo/data/greeting.txt` and
-`src/demo/py.typed` need no configuration. Add an empty `py.typed` when the package is typed.
+Hatchling ships every file inside the package directory that Git does not ignore, so `src/shop_cli/data/greeting.txt`
+and
+`src/shop_cli/py.typed` need no configuration. Add an empty `py.typed` when the package is typed.
 
 ```python
 from importlib.resources import files
 
-template = files("demo").joinpath("data/greeting.txt").read_text(encoding="utf-8")
+template = files("shop_cli").joinpath("data/greeting.txt").read_text(encoding="utf-8")
 ```
 
 Never build a path from `__file__`. The sdist includes every file Git does not ignore unless
@@ -131,29 +140,32 @@ Never build a path from `__file__`. The sdist includes every file Git does not i
 ## Build and check
 
 ```bash
-uv build --no-sources
+uv build --package shop-cli --no-sources   # or --all-packages
 unzip -l dist/*.whl
-uv run --isolated --no-project --python 3.14 --with dist/*.whl -- demo --version
+uv build --package shop-core --no-sources
+uv run --isolated --no-project --python 3.14 --find-links dist --with dist/shop_cli-*.whl -- shop --version
 ```
 
-- `uv build` writes `dist/<name>-<version>.tar.gz` and `dist/<name>-<version>-py3-none-any.whl`. `--no-sources`
-  proves the package builds without `[tool.uv.sources]`, as it will for users.
+- `uv build` writes an sdist and a wheel to `dist/` at the repository root. `--no-sources` proves the member builds
+  without `[tool.uv.sources]`, as it will for users.
+- A member that depends on another installs from the built files only when they are there too (`--find-links`) or
+  already published, at a version inside its range.
 - A pure-Python wheel is `py3-none-any` and serves `linux/amd64` and `linux/arm64` alike. Compiled extensions are out
   of scope here.
-- In a workspace, `uv build --package <name>` or `--all-packages`.
 - Read the wheel listing: the package, `py.typed`, data files, `entry_points.txt`, and the license must be there, and
   tests must not.
 
 ## Publish
 
-Publish from CI with PyPI trusted publishing, which needs no stored token. Register the repository, workflow file,
-and environment name as a trusted publisher on PyPI first.
+Whether and where the members are published is not decided; ask before adding a release step. The shape, for PyPI
+trusted publishing from CI, which needs no stored token: register the repository, workflow file, and environment
+name as a trusted publisher for each project first.
 
 ```yaml
 name: release
 on:
   push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+    tags: ["*/v[0-9]+.[0-9]+.[0-9]+"] # "*" does not match "/"
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -169,8 +181,10 @@ jobs:
       - uses: astral-sh/setup-uv@<sha>
         with:
           version: "0.14.0"
-      - run: uv build --no-sources
-      - run: uv run --isolated --no-project --python 3.14 --with dist/*.whl -- demo --version
+      - run: |
+          package="${GITHUB_REF_NAME%/v*}" # shop-core/v1.2.3 gives shop-core
+          uv build --package "$package" --no-sources
+          uv run --isolated --no-project --python 3.14 --with dist/*.whl -- python -c "import ${package//-/_}"
       - run: uv publish
 ```
 
@@ -194,20 +208,22 @@ uv publish --index testpypi
 - `explicit = true` keeps the index from being used for installs. Do not mix a private index with PyPI in a way that
   lets either satisfy any name; `python-uv` covers that.
 
+Release a member after the members it needs, so its ranges resolve for users.
+
 ## Release checklist
 
-1. Tests, `ruff check`, and `ty check` pass on the commit to release, and the tree is clean.
+1. The checks pass on the commit to release, and the tree is clean.
 2. The changelog has the release's entry.
-3. `uv build --no-sources`, then inspect and run the wheel as above.
+3. Build the member with `--no-sources`, then inspect and run the wheel as above.
 4. Rehearse on TestPyPI when the metadata changed.
-5. Tag `vX.Y.Z` and push the tag. CI publishes.
-6. Install the published version in a clean environment and run the command.
+5. Tag `<package>/vX.Y.Z` and push the tag.
+6. Install the published version in a clean environment and run it.
 
 ## Related skills
 
 When the task touches one of these areas, load that skill by name instead of guessing.
 
-- `python-uv` (`.claude/skills/python-uv/`): load when adding dependencies, locking, defining a workspace, or writing
+- `python-uv` (`.claude/skills/python-uv/`): load when adding dependencies, locking, syncing the workspace, or writing
   the container image.
 - `python-project-structure` (`.claude/skills/python-project-structure/`): load when deciding where modules and tests
   go under `src/`.

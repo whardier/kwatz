@@ -1,13 +1,12 @@
 # Ports and adapters: one worked slice
 
-One feature from entity to wiring, for a package named `shop`. The rules are in `SKILL.md`; this file shows the
-shapes. Each `# ---` comment names the module the code below it belongs in. The subpackage names under `adapters/`
-are placeholders: how it divides is not decided.
+One feature from entity to wiring. The rules are in `SKILL.md`; this file shows the shapes. Each `# ---` comment
+names the module the code below it belongs in. Module names outside `shop_core` are placeholders.
 
 ## Domain: entity and ports
 
 ```python
-# --- shop/domain/user.py
+# --- shop_core/domain/user.py
 @dataclass
 class User:
     id: UUID
@@ -24,7 +23,7 @@ class User:
         self.is_active = False
 
 
-# --- shop/domain/ports.py
+# --- shop_core/domain/ports.py
 type Clock = Callable[[], ZonedDateTime]
 
 
@@ -44,15 +43,13 @@ class UserRepository(Protocol):
 
 - An entity has an identity and changes over time, so it is a plain dataclass. The frozen, slotted form is for
   values, events, and requests.
-- Behavior that needs only the entity's own state (`deactivate`) belongs on the entity. The identifier is made in
-  the domain, and the time is handed in.
-- A port lists what the use cases call, not everything the storage can do. `UnitOfWork`, the port that exposes
-  `users`, is in `persistence.md`.
+- Behavior that needs only the entity's own state (`deactivate`) belongs on the entity.
+- A port lists what the use cases call. `UnitOfWork`, which exposes `users`, is in `persistence.md`.
 
 ## Use case
 
 ```python
-# --- shop/use_cases/create_user.py
+# --- shop_core/use_cases/create_user.py
 @dataclass(frozen=True, slots=True)
 class CreateUserRequest:
     email: EmailAddress
@@ -81,36 +78,39 @@ class CreateUser:
         return user
 ```
 
-- The request is owned by the use case, not by a controller. HTTP, command-line, and MCP controllers each build it
-  with `from_raw`, so they share one use case and one set of validation rules.
-- The use case commits. Leaving the block without `commit()` discards the writes.
+- The use case owns its request. Every driving adapter in the server builds it with `from_raw`, so they share one
+  use case and one set of validation rules.
 - A use case with several driven ports (unit of work, payment gateway, notifier) has the same shape: call the
   domain to decide, call the ports to act, and stop at the first failure.
 
 ## Controller
 
 ```python
-# --- shop/adapters/cli/commands.py
-async def create_user_command(use_case: CreateUser, email: str, name: str) -> tuple[int, str]:
+# --- shop_server/users.py
+async def create_user_controller(use_case: CreateUser, email: str, name: str) -> tuple[int, dict[str, str]]:
     try:
         user = await use_case.execute(CreateUserRequest.from_raw(email=email, name=name))
     except Exception as exc:
         return to_response(exc)  # this adapter's one error table; see python-error-handling
-    return 0, str(user.id)
+    return 201, {"id": str(user.id)}
 ```
 
-A controller is given its use case. It never imports the composition root, another driving adapter, or a driven
-adapter. An HTTP controller describes its body with a Pydantic model and passes the fields to `from_raw`.
+A controller is given its use case. It never opens the composition root or names a capability package. An HTTP
+controller describes its body with a Pydantic model and passes the fields to `from_raw`. The command line does not
+call use cases: `shop-cli` sends the request to the server.
 
 ## Vendor adapter
 
-An adapter for an external service (payments, email, another API) follows the same contract.
+An adapter for an external service (payments, email, another API) is a capability package with the same contract.
+`domain-driven-design.md` shows an aiohttp one.
 
 - The port is named for what the domain needs (`PaymentGateway.charge(amount, customer_id)`), not for the vendor.
 - The adapter is handed the vendor client its connector factory opened. It does not read settings or set
   module-level state such as a global API key.
 - Catch the vendor's exceptions in the adapter and raise a domain error, chained with `from exc`. No vendor
   exception type appears in a use case.
+- Call an HTTP API through a thin aiohttp client of the project's own. Weigh a vendor SDK that brings in httpx
+  before adopting it.
 - Use the vendor's async client. Where only a blocking client exists, wrap the call inside the adapter
   (`asyncio.to_thread`, see `python-async`), so the blocking call never shows in the port.
 - The test double is a small class with fixed answers (`FakePaymentGateway`), not a mocking library.
@@ -118,10 +118,10 @@ An adapter for an external service (payments, email, another API) follows the sa
 ## Connector factories
 
 A connector is anything with a connection or a pool: a database engine, an HTTP client, a model client, a queue.
-Each has one factory in `infrastructure/connectors.py`. `driver` stands for whichever library is adopted.
+Each has one factory in `shop-server`. `driver` stands for whichever library is adopted.
 
 ```python
-# --- shop/infrastructure/connectors.py
+# --- shop_server/connectors.py
 # Local store: a connect that takes longer than this means the store is down, not slow.
 DATABASE_CONNECT_TIMEOUT_SECONDS = 5.0
 
@@ -135,27 +135,33 @@ async def open_database(settings: Settings) -> AsyncGenerator[driver.Database]:
         await database.close()
 
 
+CATALOG_TIMEOUT = aiohttp.ClientTimeout(total=10, sock_connect=5)  # aiohttp's default total is 300 s
+
+
 @asynccontextmanager
-async def open_object_client(settings: Settings) -> AsyncGenerator[driver.ObjectClient]:
-    yield driver.ObjectClient()  # nothing to close; the same shape, so every factory composes the same way
+async def open_catalog_session(settings: Settings) -> AsyncGenerator[aiohttp.ClientSession]:
+    # A base_url with a path must end in "/", and request paths must not start with one.
+    async with aiohttp.ClientSession(base_url=settings.catalog_url, timeout=CATALOG_TIMEOUT) as session:
+        yield session
 ```
 
 - Build from settings, yield, close in `finally`. Annotate the return as `AsyncGenerator[T]`: ty reports
   `AsyncIterator[T]` under `@asynccontextmanager` as deprecated.
 - Timeouts and retries for a connector are set once, here, as named constants with the reasoning beside them. A
   call is retried at one layer only. `python-resilience` has the policy.
-- Every entry point opens connectors through these factories. None has its own way to build one.
+- A factory with nothing to close has the same shape. Every entry point in the server opens connectors through
+  these factories.
 
 ## Composition root
 
 ```python
-# --- shop/infrastructure/container.py
+# --- shop_server/container.py
 @dataclass(frozen=True, slots=True)
 class Container:
     """Process scope: built once, after every connector is open."""
 
     database: driver.Database
-    objects: driver.ObjectClient
+    catalog: CatalogClient
     clock: Clock
 
     @asynccontextmanager
@@ -169,19 +175,16 @@ class Container:
 async def open_container(settings: Settings) -> AsyncGenerator[Container]:
     async with AsyncExitStack() as stack:
         database = await stack.enter_async_context(open_database(settings))
-        objects = await stack.enter_async_context(open_object_client(settings))
-        yield Container(database=database, objects=objects, clock=utc_now)
+        session = await stack.enter_async_context(open_catalog_session(settings))
+        yield Container(database=database, catalog=CatalogHttpClient(session), clock=utc_now)
 ```
 
-- Enter every factory on one `AsyncExitStack`, or one `async with (...)`. Teardown then runs in reverse order, and
-  a startup that fails part-way closes what was already open.
+- Enter every factory on one `AsyncExitStack`, so teardown runs in reverse and a failed startup closes what opened.
 - Two scopes. Settings, connectors, and stateless adapters live for the process. A session, a unit of work, and
   the use case built on them live for one request or one command, opened with `async with`. Request state never
   lives in a process-scoped object.
-- The command line and the MCP server call `open_container` for the length of one command or one server run:
-  `async with open_container(get_settings()) as container, container.create_user() as use_case:`.
+- An MCP server calls `open_container` for the length of one server run, and a one-off server command for the
+  length of the command: `async with open_container(get_settings()) as container, container.create_user() as use_case:`.
 - The HTTP entry point's composition root is its lifespan, which enters the same factories and keeps the result on
   typed state; request-scoped objects come from `Depends` providers. `python-fastapi` owns both.
-- The function an entry point starts from opens the composition root, so it cannot live under `adapters/`: the
-  layers contract stops an adapter importing `infrastructure`.
 - Tests construct the use case directly on in-memory implementations. No patching.
