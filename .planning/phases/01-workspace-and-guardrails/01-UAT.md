@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 01-workspace-and-guardrails
 source: [01-VERIFICATION.md]
 started: 2026-12-23T07:47:04Z
