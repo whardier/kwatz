@@ -57,7 +57,7 @@ journal, or ingest behaviour.
 - **D-18 [informational]:** (2026-12-29) How container image versions work with per-package tags is left to Phase 4,
   which builds the first image.
 - **D-19:** (2026-12-29) Tests are not run under `bwrap`: "just remove bwrap.. that's fine to keep out." This replaces
-  that part of the answer to UAT test 5. Subprocesses and libraries that bypass Python's `socket` stay open.
+  that part of the answer to UAT test 5. Subprocesses and libraries that bypass Python's `socket` are accepted.
 
 ### Claude's Discretion
 None was delegated. Unasked implementation detail (file contents, contract wording, hook order) is the planner's.
