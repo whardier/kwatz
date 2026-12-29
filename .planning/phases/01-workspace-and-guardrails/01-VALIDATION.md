@@ -24,7 +24,7 @@ created: "2026-12-22"
 | **Config file** | root `pyproject.toml` `[tool.pytest]` |
 | **Quick run command** | `uv run pytest --no-cov -q` |
 | **Full suite command** | `uv run poe check` |
-| **Estimated runtime** | about 6 s of tests (74) |
+| **Estimated runtime** | about 6 s of tests (71) |
 
 ---
 
@@ -52,7 +52,6 @@ Task IDs are those of the phase's PLAN.md files.
 | WORK-03 | every check runs before a merge commit | functional + smoke | `uv run pytest tests/functional/test_hooks.py --no-cov && git hook run pre-merge-commit` | ✅ | ✅ green |
 | WORK-03 | ambient settings are removed | functional | `uv run pytest tests/functional/test_guards.py --no-cov` | ✅ | ✅ green |
 | WORK-04 | LFS image and both hook kinds | smoke | `git lfs ls-files \| grep docs/assets/kwatz.jpg && git hook list pre-commit && test -x .git/hooks/pre-push` | ✅ | ✅ green |
-| WORK-05 | `httpx` and forks rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ✅ | ✅ green |
 | DOCS-01 | README shows image and setup | smoke + review | `grep -n 'docs/assets/kwatz.jpg\|poe setup' README.md` | ✅ | ✅ green |
 | DOCS-02 | records valid, statuses as chosen | smoke | `uv run --no-project --with pyyaml .claude/skills/okf-generate/scripts/validate.py knowledge --strict` | ✅ | ✅ green |
 
@@ -75,6 +74,7 @@ Task IDs are those of the phase's PLAN.md files.
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
 | Packages are legitimate before the first lock | WORK-01 | the legitimacy check returned SUS for every package | a human reviews the package list at the planned checkpoint |
+| Outbound HTTP uses aiohttp; `httpx` is weighed before it is taken | WORK-05 | a preference that no tool enforces, by the HTTP client record | review new dependencies and outbound HTTP code |
 | README setup text is correct and clear | DOCS-01 | prose quality | read the README and follow it in a fresh clone |
 
 ---
