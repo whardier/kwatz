@@ -3,6 +3,54 @@ phase: 01
 review: 01-REVIEW.md
 titles: json
 findings:
+  - id: WR-17
+    severity: warning
+    disposition: open
+    title: "The knowledge checker refuses a correct index when text follows an entry"
+  - id: WR-18
+    severity: warning
+    disposition: open
+    title: "The knowledge hook runs whatever `python3` is on `PATH` (earlier WR-02)"
+  - id: WR-19
+    severity: warning
+    disposition: open
+    title: "A decision record with a wrong or missing `type` skips every check (earlier WR-03)"
+  - id: WR-20
+    severity: warning
+    disposition: open
+    title: "Frontmatter is cut at the first `---` found anywhere, also inside a value (earlier WR-04)"
+  - id: WR-21
+    severity: warning
+    disposition: open
+    title: "`uv run` updates a stale lockfile before anything can refuse it (earlier WR-06)"
+  - id: WR-22
+    severity: warning
+    disposition: open
+    title: "The parity test passes when `uv run poe check` repairs files instead of reporting them (earlier WR-15)"
+  - id: WR-23
+    severity: warning
+    disposition: open
+    title: "A tool's ignored cache directory under `packages/` makes every commit fail (earlier WR-16)"
+  - id: IN-11
+    severity: info
+    disposition: open
+    title: "An index line for a decision that no longer exists is not reported (earlier IN-02)"
+  - id: IN-12
+    severity: info
+    disposition: open
+    title: "The guide no longer says that `tests/conftest.py` sees the `KWATZ_` variables"
+  - id: IN-13
+    severity: info
+    disposition: open
+    title: "The guide says to list only the first `tests/support/` directory"
+  - id: IN-14
+    severity: info
+    disposition: open
+    title: "The guide does not mention the knowledge attributes hook"
+  - id: IN-15
+    severity: info
+    disposition: open
+    title: "Two passages describe work as open that is done"
   - id: WR-06
     severity: warning
     disposition: open
@@ -107,21 +155,33 @@ findings:
     severity: warning
     disposition: open
     title: "The settings guard misses lowercase names and wider fixtures"
-open: 26
-total: 26
-recorded: 2026-12-23T07:38:38.279Z
+open: 38
+total: 38
+recorded: 2026-12-29T22:51:30.975Z
 ---
 
 # Phase 01: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-06 | warning | open | - |
-| WR-15 | warning | open | - |
-| WR-16 | warning | open | - |
-| IN-01 | info | open | - |
-| IN-03 | info | open | - |
-| IN-10 | info | open | - |
+| WR-17 | warning | open | - |
+| WR-18 | warning | open | - |
+| WR-19 | warning | open | - |
+| WR-20 | warning | open | - |
+| WR-21 | warning | open | - |
+| WR-22 | warning | open | - |
+| WR-23 | warning | open | - |
+| IN-11 | info | open | - |
+| IN-12 | info | open | - |
+| IN-13 | info | open | - |
+| IN-14 | info | open | - |
+| IN-15 | info | open | - |
+| WR-06 | warning | open | - (not in the current review) |
+| WR-15 | warning | open | - (not in the current review) |
+| WR-16 | warning | open | - (not in the current review) |
+| IN-01 | info | open | - (not in the current review) |
+| IN-03 | info | open | - (not in the current review) |
+| IN-10 | info | open | - (not in the current review) |
 | WR-12 | warning | open | - (not in the current review) |
 | WR-13 | warning | open | - (not in the current review) |
 | WR-14 | warning | open | - (not in the current review) |
