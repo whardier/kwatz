@@ -3,11 +3,11 @@ type: Decision
 title: Python testing in the workspace. Test paths and the reach of the network guard
 description: >-
   pytest collects packages/ and tests/, and guards for the whole run remove KWATZ_ variables and refuse outside hosts,
-  with more limits to be closed, among them by running tests without a network.
+  with more limits to be closed and the rest accepted.
 status: draft
 x-adr-status: draft
 tags: [python, testing]
-generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-29T20:31:30Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-29T21:13:28Z" }
 ---
 
 # Python testing in the workspace. Test paths and the reach of the network guard
@@ -24,7 +24,8 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-29T20:31:30Z" }
 about; it came from the Phase 1 research, and the phase verification and plan 10 changed it. What to do about each limit
 is an agent proposal that the project owner adopted on 2026-12-29, in the fifth test of the phase's UAT, taking the
 recommended option. The owner said: "I don't really want tests to rely on external systems and all of that should be
-mocked." Sources: `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`,
+mocked." The owner first agreed to run tests under `bwrap` as well, and later that day dropped it: "just remove
+bwrap.. that's fine to keep out." Sources: `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`,
 `01-VERIFICATION.md`, `01-10-PLAN.md`, and `01-UAT.md` in the same directory.
 
 The workspace has no `src/` at its root. The guard settings were proposed while roadmap Phase 1 was planned
@@ -50,9 +51,8 @@ Agreed, and not built yet:
 - The audit hook also refuses name lookups.
 - A refused call fails the run, also when a library swallows the error.
 - The guards are set before any other `conftest.py` is imported.
-- Tests run under `bwrap --unshare-net`, so that subprocesses and native libraries have no network either. The guard in
-  Python stays.
-- Unix sockets are accepted as a limit.
+- Subprocesses, libraries that bypass Python's `socket` module, and Unix sockets are accepted as limits. Tests are not
+  run under `bwrap` or other isolation of the operating system.
 
 ## Alternatives considered
 
@@ -64,7 +64,8 @@ Agreed, and not built yet:
 
 ### Not stopped
 
-The guard as built does not stop these. All but the last are to be closed; Unix sockets are accepted.
+The guard as built does not stop these. DNS lookups, swallowed refusals, and early `conftest.py` files are to be
+closed. Subprocesses, libraries that bypass Python's `socket` module, and Unix sockets are accepted.
 
 - A DNS lookup of an outside name, also the one that Python makes when a send or `connect_ex` is given a name.
 - A subprocess, including a `multiprocessing` child that is started with `spawn`, unless it is itself a pytest run with
@@ -80,7 +81,7 @@ The guard as built does not stop these. All but the last are to be closed; Unix 
   through.
 
 Until the work is done, the testing record's sentence "tests can never reach the network" is more than the guard does.
-`bwrap` is Linux only and has to be installed, and a run that does not go through it has only the guard in Python.
+After it, a test that starts a subprocess or uses such a library without a mock can still reach the network.
 
 ### Also
 

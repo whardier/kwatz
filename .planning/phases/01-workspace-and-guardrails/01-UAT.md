@@ -60,12 +60,10 @@ blocked: 0
   artifacts:
     - path: "conftest.py"
       issue: "No lookup events, no record of refusals, guards set late"
-    - path: "pyproject.toml"
-      issue: "The test tasks and commit hook run pytest with networking on"
   missing:
     - "Close: DNS lookups, with the socket.getaddrinfo, socket.gethostbyname and socket.gethostbyaddr audit events"
     - "Close: a swallowed refusal, so that a refused call fails the run"
     - "Close: an early conftest.py, by setting the guards sooner (not yet tried)"
-    - "Close: subprocesses and native libraries, by running tests under bwrap --unshare-net (Linux; suite not yet tried)"
+    - "Accepted, no work: subprocesses and native libraries; bwrap was dropped by the owner (CONTEXT D-19)"
     - "Accepted, no work: Unix sockets"
   debug_session: ""
