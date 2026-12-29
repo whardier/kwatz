@@ -746,7 +746,7 @@ with `INTERNALERROR` [VERIFIED: throwaway run].
 
 ## Open Questions (RESOLVED)
 
-The project owner answered 1 to 3 on 2026-12-23. The answers are in `01-CONTEXT.md`.
+The project owner answered 1 to 3 on 2026-12-23, and 4 on 2026-12-29. The answers are in `01-CONTEXT.md`.
 
 1. **How does a TDD RED commit pass tests-on-commit?** `SKIP=pytest,ty git commit` skips just those hooks and keeps
    the rest [VERIFIED: throwaway run], but it narrows D-09. `xfail` markers would not satisfy `ty` for names that do
@@ -758,7 +758,7 @@ The project owner answered 1 to 3 on 2026-12-23. The answers are in `01-CONTEXT.
 3. **May `kwatz-cli` import `kwatz_core`?** This research recommended that it declare no dependency.
    **RESOLVED by D-14:** it may, and it declares `kwatz-core` when it imports it.
 4. **Container image versions** with per-package tags: the per-distribution override did not work.
-   **DEFERRED beyond Phase 1:** no image is built in this phase. It belongs to Phase 4, which builds the first one.
+   **RESOLVED by D-18:** left to Phase 4, which builds the first image. No image is built in this phase.
 
 ## Environment Availability
 

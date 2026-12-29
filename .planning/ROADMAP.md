@@ -60,7 +60,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. A deliberate violation is rejected: `kwatz-core` importing an adapter, or one source package importing another (WORK-02). The aiohttp preference is recorded and no tool enforces it (WORK-05)
   4. The README shows the project image, `git lfs ls-files` lists that image under `docs/assets/`, and both the LFS hooks and the prek hooks run (WORK-04, DOCS-01)
   5. The README explains how to set up a clone, and the workspace, project layout, and commit hooks records carry the status the project owner chose instead of `draft` (DOCS-01, DOCS-02)
-**Plans:** 13/15 plans executed
+**Plans:** 13/14 plans executed
 
 Plans:
 **Wave 1**
@@ -101,10 +101,7 @@ Plans:
 - [x] 01-13-PLAN.md — The guide's way out also covers files that Ruff rewrote outside the merge, a check dropped from `uv run poe check` fails a test, and an aborted merge no longer blocks later commits (wave 12)
 
 **Wave 13** *(gap closure, blocked on Wave 12 completion)*
-- [ ] 01-14-PLAN.md — Name lookups refused, a refused call fails the run even when a library swallows it, and the guards set before any other `conftest.py` (wave 13)
-
-**Wave 14** *(gap closure, blocked on Wave 13 completion)*
-- [ ] 01-15-PLAN.md — The test task and the commit hook run without a network, and the guide, README, and draft testing record follow (wave 14)
+- [ ] 01-14-PLAN.md — Name lookups refused, a refused call fails the run even when a library swallows it, the guards set before any other `conftest.py`, and the guide and draft testing record to match (wave 13)
 
 **Settle with the project owner first:**
 - The three draft records. The layout draft has no place for storage, the server, or code shared by the two Atlassian
@@ -359,7 +356,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Workspace and Guardrails | 13/15 | In Progress | - |
+| 1. Workspace and Guardrails | 13/14 | In Progress | - |
 | 2. Crash-Safe Journal | 0/TBD | Not started | - |
 | 3. Change Records and On-Disk Search | 0/TBD | Not started | - |
 | 4. Server, CLI, and Docker | 0/TBD | Not started | - |
