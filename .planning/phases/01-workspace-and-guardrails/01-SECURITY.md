@@ -60,10 +60,10 @@ created: "2026-12-23"
 | T-01-21 | Tampering | The `uv-sync` hook installing packages during a merge | medium | mitigate | `uv sync --locked --offline`, at `pre-merge-commit` only | closed |
 | T-01-22 | Elevation of privilege | A merged branch's tests run with the developer's rights before the merge commit exists | low | accept | Stated in `TODO.md` under "Risks nobody has accepted"; the owner has not judged it | open — below high threshold (non-blocking) |
 | T-01-23 | Repudiation | Cherry-pick, revert, rebase, and merges on GitHub run no check | low | accept | `DEVELOPMENT.md` lists them; CI is in `TODO.md`; the owner has not judged it | open — below high threshold (non-blocking) |
-| T-01-24 | Information disclosure | Test code sends data to an outside host, collection and teardown included | medium | mitigate | An audit hook added in `pytest_configure` refuses the call, with a canary for each call and moment | closed |
+| T-01-24 | Information disclosure | Test code sends data to an outside host, collection and teardown included | medium | accept | No control; the audit hook was removed with the socket guards (AR-01-03) | closed |
 | T-01-25 | Information disclosure | A test module or a wider fixture reads the developer's settings | medium | mitigate | `KWATZ_` variables removed in `pytest_configure`, ignoring case, with canaries | closed |
 | T-01-26 | Information disclosure | DNS lookups, subprocesses, connections without Python's `socket` module, an early `conftest.py` | medium | accept | No control (AR-01-03) | closed |
-| T-01-27 | Repudiation | A library swallows the guard's error and the test passes | low | mitigate | `pytest.fail` raises outside `Exception`; asyncio's datagram transport still hides it (not accepted) | closed |
+| T-01-27 | Repudiation | A library swallows the guard's error and the test passes | low | accept | No longer applies: there is no guard error to swallow (AR-01-03) | closed |
 | T-01-28 | Tampering | A clone set up earlier merges without checks | medium | mitigate | Setup ran again in the main checkout; the merge hook is installed | closed |
 | T-01-29 | Denial of service | Setup overwrites the Git LFS hooks, or the merge hook refuses good merges | low | mitigate | Setup forces nothing, the LFS hooks are intact, and a removal command exists | closed |
 | T-01-30 | Tampering | An edit to `prek.toml` or `[tool.poe]` that makes a check cover less | medium | mitigate | `hooked` in `tests/functional/test_hooks.py` counts a hook only when every setting is on a short list, with a case for each known way around it | closed |
@@ -80,11 +80,11 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 
 ## Open and residual risks
 
-- **T-01-07 and T-01-26, accepted.** Nothing stops a test from reaching the network (AR-01-03).
+- **T-01-07, T-01-24, T-01-26, and T-01-27, accepted.** Nothing stops a test from reaching the network (AR-01-03).
 - **T-01-22 and T-01-23, open.** Documented, not yet accepted by the owner.
 - **T-01-32 and T-01-33, open.** Documentation is the only answer to them, and the owner has not been asked to accept them.
 - **Hook launcher, unregistered.** Both hooks fall back to a `prek` on `PATH` when `.venv/bin/prek` is not executable.
-- **T-01-05, residual.** `importlib.import_module` gets past the package and core contracts. D-16 accepted that for the `httpx` ban only.
+- **T-01-05, residual.** `importlib.import_module` gets past the package and core contracts. Nobody has accepted that for these contracts.
 
 ---
 
@@ -94,7 +94,7 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 |---|---|---|---|---|
 | AR-01-01 | T-01-17 | A local hook cannot stop `git commit --no-verify`; `uv run poe check` still finds the problem, and CI is in `TODO.md` | Disposition set in plan 01-07; not separately confirmed by the owner | 2026-12-23 |
 | AR-01-02 | T-01-37 | Low risk; the documented way to find and restore the files is enough | Project owner | 2026-12-23 |
-| AR-01-03 | T-01-07, T-01-26 | Mock where needed; lock down the environment if ever needed | Project owner | 2026-12-29 |
+| AR-01-03 | T-01-07, T-01-24, T-01-26, T-01-27 | Mock where needed; lock down the environment if ever needed | Project owner | 2026-12-29 |
 
 ---
 
@@ -146,3 +146,11 @@ Verified at ASVS level 1: each control was found in the code or configuration, a
 | Threats found | 38 |
 | Closed | 32 |
 | Open | 6 |
+
+## Security Audit 2026-12-29
+
+| Metric | Count |
+|---|---|
+| Threats found | 38 |
+| Closed | 34 |
+| Open | 4 |
