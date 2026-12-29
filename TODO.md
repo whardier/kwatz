@@ -11,14 +11,17 @@ architectural decision, as `CLAUDE.md` describes.
   [lifecycle record](knowledge/decisions/2026-12-22-application-lifecycle-and-dependency-injection.md) says the
   lifespan builds them. Settle which is right: either a new record that builds on the lifecycle one, or a change to
   the skill in a sync run.
-- **Review the decision records that restate a refined skill.** Ten adopted records cover ground that a skill in
+- **Review the decision records that restate a refined skill.** Nine adopted records cover ground that a skill in
   `.claude/skills/` also teaches: hexagonal architecture, domain models and errors, application lifecycle,
-  persistence and unit of work, code style and checks, testing, async testing, timestamps, dependencies and pinning,
-  and the toolchain targets. The project owner decides which stay as enforced decisions and which are left to the
+  persistence and unit of work, code style and checks, testing, timestamps, dependencies and pinning, and the
+  toolchain targets. The project owner decides which stay as enforced decisions and which are left to the
   skill alone. Six of them were adopted in one message.
 - **Risks nobody has accepted.** A commit checks Python files that Git does not track yet, and Ruff can rewrite such a
-  file. An aborted merge leaves the environment as the merge set it, so later checks can pass wrongly. The limits of
-  the test network guard are the pending fifth test of the Phase 1 UAT.
+  file. An aborted merge leaves the environment as the merge set it, so later checks can pass wrongly. Merging a
+  branch runs that branch's code, its tests included, with the developer's rights before the merge commit exists
+  (T-01-22 in the Phase 1 security report); every branch is the project's own today. A dynamic import through
+  `importlib` gets past the package and core import contracts. The limits of the test network guard are the pending
+  fifth test of the Phase 1 UAT.
 
 ## At the next skill sync
 

@@ -259,7 +259,7 @@ scripts/sync-reference-skills.sh      upstream skills  ->  .reference/skills.sh/
 
 - **`.reference/skills.sh/`** holds exactly what the script downloaded. Nothing edits it, and a hook blocks agents
   from writing there. To change it, change the script and run it again.
-- **`.reference/local/`** is for preference skills the project writes itself. It is empty today.
+- **`.reference/local/`** is for preference skills the project writes itself. It holds one today, `python-timestamps`.
 - **`.claude/skills/`** holds the active skills. Each one names its source and that source's content hash in its
   frontmatter.
 - **Every vendored skill becomes an active skill.** Skills are merged only where they are redundant or contradict

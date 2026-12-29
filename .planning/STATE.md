@@ -74,8 +74,6 @@ None yet. Repository-level work that waits for the Python project is listed in `
 
 ### Blockers/Concerns
 
-- [Phase 1]: Three draft decisions (commit hooks, uv workspace, project layout) need the project owner before planning,
-  and the choice of aiohttp over httpx has no decision record
 
 - [Phase 4]: SRV-04 needs a store readable from the host; the research's default, a named volume, does not give that
   directly

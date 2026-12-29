@@ -104,8 +104,8 @@ Plans:
 - The three draft records. The layout draft has no place for storage, the server, or code shared by the two Atlassian
   sources, and it does not say where the composition root lives. The workspace draft leaves open whether the root is a
   package and how versions work across packages. The commit hooks draft needs its hook list and formatter confirmed.
-- A decision record for aiohttp instead of httpx. The choice is in `PROJECT.md` and not yet in `knowledge/decisions/`,
-  and nine Python skills still assume httpx (`TODO.md`).
+- Settled on 2026-12-23: aiohttp is a recorded preference (`knowledge/decisions/2026-12-22-preferred-http-client.md`).
+  Nine Python skills still assume httpx (`TODO.md`).
 - The image file is a JPEG named `.png`: rename it when it moves, or keep the name.
 
 **Spikes**: None against a real site.
