@@ -94,8 +94,9 @@ not own; `prek.toml` lists those paths and says why.
 
 The checks read the whole tree, not only the files in the commit, because a change to `pyproject.toml` alone can break
 a rule in a file the commit does not touch. So a commit also checks Python files that Git does not track yet, and Ruff
-can rewrite such a file or refuse the commit over it. `uv lock --check` is the exception: it runs when the commit holds
-a `pyproject.toml` or `uv.lock`.
+can rewrite such a file or refuse the commit over it. Two checks are exceptions: `uv lock --check` runs when the commit
+holds a `pyproject.toml` or `uv.lock`, and the knowledge attributes check when it holds a file under `knowledge/` or
+the check's own script.
 
 A merge without conflicts runs the same checks before the merge commit is made, through Git's `pre-merge-commit`
 hook. It leaves out five of the file checks, which name their own stages: file size, executable bit, final newline,
@@ -195,12 +196,13 @@ A test goes into `unit/`, `integration/`, or `functional/` under its package's `
 goes into the root `tests/`. The first test in an empty directory replaces its `.gitkeep`. No directory under `tests/`
 has an `__init__.py`.
 
-Helpers shared by a package's tests go in its `tests/support/`. The first such directory is listed in the root
+Helpers shared by a package's tests go in its `tests/support/`. Each such directory is listed in the root
 `pythonpath` under `[tool.pytest]`, and in `[tool.ty.environment] extra-paths`, or `ty check` cannot resolve the
-import.
+import. Give helper modules names that no other package uses.
 
 pytest collects `packages/` and `tests/`. The `KWATZ_` variables of your shell, in either case, are removed for
-the whole test run.
+the whole test run. A `conftest.py` that pytest loads at startup, such as `tests/conftest.py`, is imported before
+that, so it must not read settings at module level.
 
 Async tests run under pytest-asyncio in strict mode, as the `python-testing` skill describes. The project owner chose
 it over AnyIO's plugin: "we will be testing more than just fastapi async."
@@ -312,8 +314,6 @@ sync log. What stood out:
 
 Still open from that run: no security advisory source is checked. Context7 was not available during the first
 run, so it verified against canonical documentation by URL; later runs use Context7 first when the session has it.
-Decisions adopted after the skills were written left several skills behind them; the sync log lists each one under
-"Standards delta for the next run", and a second run picks them up.
 
 ## Knowledge base
 
