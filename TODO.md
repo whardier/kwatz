@@ -20,8 +20,8 @@ architectural decision, as `CLAUDE.md` describes.
   file. An aborted merge leaves the environment as the merge set it, so later checks can pass wrongly. Merging a
   branch runs that branch's code, its tests included, with the developer's rights before the merge commit exists
   (T-01-22 in the Phase 1 security report); every branch is the project's own today. A dynamic import through
-  `importlib` gets past the package and core import contracts. The limits of the test network guard are the pending
-  fifth test of the Phase 1 UAT.
+  `importlib` gets past the package and core import contracts. Closing the limits of the test network guard is gap
+  G-01-5 of the Phase 1 UAT.
 
 ## At the next skill sync
 

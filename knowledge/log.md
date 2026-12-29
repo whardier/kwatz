@@ -1,5 +1,10 @@
 # Knowledge log
 
+## 2026-12-29
+
+* **Update**: In [Python testing in the workspace](decisions/2026-12-23-python-testing.md), recorded the owner's answer
+  on each limit of the test network guard. The record stays a draft.
+
 ## 2026-12-23
 
 * **Update**: At the project owner's direction, merged the two timestamp records into one,

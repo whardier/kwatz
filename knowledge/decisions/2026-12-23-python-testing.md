@@ -3,11 +3,11 @@ type: Decision
 title: Python testing in the workspace. Test paths and the reach of the network guard
 description: >-
   pytest collects packages/ and tests/, and guards for the whole run remove KWATZ_ variables and refuse outside hosts,
-  which is still less than the testing record says.
+  with more limits to be closed, among them by running tests without a network.
 status: draft
 x-adr-status: draft
 tags: [python, testing]
-generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T04:15:30Z" }
+generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-29T20:31:30Z" }
 ---
 
 # Python testing in the workspace. Test paths and the reach of the network guard
@@ -20,17 +20,18 @@ generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-23T04:15:30Z" }
 
 ## Context
 
-**Derivation.** Origin: an agent proposal; the project owner has not been asked. The guard settings were proposed in the
-Phase 1 research, and the phase verification and plan 10 changed them. Whether the owner accepts each open limit is the
-pending fifth test of the phase's UAT. Sources: `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`,
+**Derivation.** Origin: two parts. The guard as built is an agent proposal that the project owner has not been asked
+about; it came from the Phase 1 research, and the phase verification and plan 10 changed it. What to do about each limit
+is an agent proposal that the project owner adopted on 2026-12-29, in the fifth test of the phase's UAT, taking the
+recommended option. The owner said: "I don't really want tests to rely on external systems and all of that should be
+mocked." Sources: `.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`,
 `01-VERIFICATION.md`, `01-10-PLAN.md`, and `01-UAT.md` in the same directory.
 
 The workspace has no `src/` at its root. The guard settings were proposed while roadmap Phase 1 was planned
 (`.planning/phases/01-workspace-and-guardrails/01-RESEARCH.md`). The verification of Phase 1 found that the guards
 covered less than the testing record says: other socket calls, test collection, and fixture teardown were open, and code
 outside a test saw the developer's variables (`.planning/phases/01-workspace-and-guardrails/01-VERIFICATION.md`). Plan
-10 of the phase closed those (`.planning/phases/01-workspace-and-guardrails/01-10-PLAN.md`). The project owner has not
-been asked about what is still open, and has accepted none of it.
+10 of the phase closed those (`.planning/phases/01-workspace-and-guardrails/01-10-PLAN.md`).
 
 ## Decision
 
@@ -43,6 +44,16 @@ been asked about what is still open, and has accepted none of it.
 - Variables that start with `KWATZ_`, in either case, are removed for the whole run before any test module is imported,
   and again before each test.
 
+Agreed, and not built yet:
+
+- Tests reach no external system; what a test needs from one is mocked.
+- The audit hook also refuses name lookups.
+- A refused call fails the run, also when a library swallows the error.
+- The guards are set before any other `conftest.py` is imported.
+- Tests run under `bwrap --unshare-net`, so that subprocesses and native libraries have no network either. The guard in
+  Python stays.
+- Unix sockets are accepted as a limit.
+
 ## Alternatives considered
 
 - **pytest-socket alone.** It leaves the other socket calls, collection, and teardown open.
@@ -53,7 +64,7 @@ been asked about what is still open, and has accepted none of it.
 
 ### Not stopped
 
-Each of these is open. Whether to close it or to accept it is not decided.
+The guard as built does not stop these. All but the last are to be closed; Unix sockets are accepted.
 
 - A DNS lookup of an outside name, also the one that Python makes when a send or `connect_ex` is given a name.
 - A subprocess, including a `multiprocessing` child that is started with `spawn`, unless it is itself a pytest run with
@@ -68,8 +79,8 @@ Each of these is open. Whether to close it or to accept it is not decided.
 - A Unix socket. pytest-socket refuses `connect` on one inside a test. `sendto`, and `connect` during collection, go
   through.
 
-The testing record's sentence "tests can never reach the network" is therefore still more than the guard does. Closing
-or accepting the difference is open.
+Until the work is done, the testing record's sentence "tests can never reach the network" is more than the guard does.
+`bwrap` is Linux only and has to be installed, and a run that does not go through it has only the guard in Python.
 
 ### Also
 
