@@ -198,10 +198,6 @@ has an `__init__.py`.
 pytest collects `packages/` and `tests/`. The `KWATZ_` variables of your shell, in either case, are removed for
 the whole test run.
 
-Nothing stops a test from reaching the network. Mock what a test needs from an external system, and read the logs for
-live calls and DNS lookups. Tests that ever need a full lockdown will run in something like a container with no network
-(see the [record](knowledge/decisions/2026-12-29-no-socket-guards.md)).
-
 Async tests run under pytest-asyncio in strict mode, as the `python-testing` skill describes. The project owner chose
 it over AnyIO's plugin: "we will be testing more than just fastapi async."
 

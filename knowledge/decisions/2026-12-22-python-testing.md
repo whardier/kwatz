@@ -2,8 +2,8 @@
 type: Decision
 title: Python testing. Layout, fakes, guards, and doctests
 description: >-
-  Tests mirror the layers, use in-memory fakes for use cases and real adapters against emulated services, run doctests,
-  and can never reach the network.
+  Tests mirror the layers, use in-memory fakes for use cases and real adapters against emulated services, and run
+  doctests.
 x-adr-status: adopted
 tags: [python, testing, conventions]
 generated: { by: "claude-code/claude-fable-5-2", at: "2026-12-22T01:00:59Z" }
@@ -52,8 +52,6 @@ day.
 
 ### Guards
 
-- **No network.** `pytest-socket` allows only localhost, set in `addopts`, so a client that was not faked fails at once
-  instead of reaching a real service.
 - **No ambient configuration.** An autouse fixture removes the developer's credentials and profile variables and sets
   fake ones, so a test cannot act as a real account.
 - **Runtime type checks.** The typeguard pytest plugin checks the package's annotations during every test run, and
@@ -80,13 +78,13 @@ day.
 
 ## Consequences
 
-- pytest-socket, typeguard, Hypothesis, and pytest-cov are in the [version targets](../standards/version-targets.md).
+- typeguard, Hypothesis, and pytest-cov are in the [version targets](../standards/version-targets.md).
   An async test plugin is not: which one, and in which mode, is not decided.
 - [Async first](2026-12-22-python-service-runtime.md) means most tests are coroutines. The plugin and its mode are not
   decided; the `python-testing` skill teaches pytest-asyncio in strict mode.
 - Which emulators to use depends on stores and services that are not chosen yet.
 - A service emulator that patches one client library does not intercept a different client for the same service. A
-  change of client can silently turn an emulated test into a real call, which the network guard then catches.
+  change of client can silently turn an emulated test into a real call.
 - A test that needs process-scoped state enters the lifespan and leaves it, as the
   [application lifecycle record](2026-12-22-application-lifecycle-and-dependency-injection.md) describes.
 - The `python-testing` skill covers some of this and not the rest.

@@ -33,8 +33,8 @@
   written and checked. Ruff builds on the python-code-style skill with an adjustable rule set, prek runs the hooks from
   the locked environment, and CI runs those same hooks. **ADR status: adopted.**
 * [Python testing. Layout, fakes, guards, and doctests](2026-12-22-python-testing.md) - Tests mirror the layers, use
-  in-memory fakes for use cases and real adapters against emulated services, run doctests, and can never reach the
-  network. **ADR status: adopted.**
+  in-memory fakes for use cases and real adapters against emulated services, and run doctests.
+  **ADR status: adopted.**
 * [ADR status. An x-adr-status attribute beside the OKF status](2026-12-22-adr-status.md) - Every decision record states
   its ADR status in x-adr-status as draft, provisional, adopted, divesting, or deprecated, and its status keeps to the
   values OKF defines. **ADR status: adopted.**
@@ -75,6 +75,3 @@
   and GitHub is read through REST only with either a token or a GitHub App. **ADR status: draft.**
 * [Binary assets. Images are stored through Git LFS](2026-12-22-binary-assets.md) - Images in this repository are stored
   through Git LFS under docs/assets, so Git history holds pointers and not the files. **ADR status: adopted.**
-* [No socket guards in tests. Mock, and constrain the environment when needed](2026-12-29-no-socket-guards.md) -
-  Tests mock external systems and nothing blocks their sockets; a full lockdown, when needed, comes from the environment
-  the tests run in. **ADR status: draft.**

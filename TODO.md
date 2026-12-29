@@ -22,12 +22,12 @@ architectural decision, as `CLAUDE.md` describes.
   (T-01-22 in the Phase 1 security report); every branch is the project's own today. A dynamic import through
   `importlib` gets past the package and core import contracts.
 - **Network lockdown for tests, when a reason appears.** Run those tests with no network, for example in Docker with
-  networking off ([record](knowledge/decisions/2026-12-29-no-socket-guards.md)).
+  networking off.
 
 ## At the next skill sync
 
 - **Drop the network guard from `python-testing`.** The skill and its guard reference still teach pytest-socket, and
-  `python-anti-patterns` points at it. The [record](knowledge/decisions/2026-12-29-no-socket-guards.md) drops it.
+  `python-anti-patterns` and `python-fastapi` point at it. Tests have no network guard.
 - **Teach the UTC rule in `python-timestamps`.** The skill teaches zoned values. The
   [timestamps record](knowledge/decisions/2026-12-22-timestamps.md) now holds every timestamp in UTC and converts to a
   named zone only in query results.
