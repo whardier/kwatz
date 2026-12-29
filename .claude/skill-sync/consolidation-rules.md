@@ -305,7 +305,7 @@ example, both match and both stay.
 rg -uun -i -e '\bpython-jose\b' -e '\bfrom jose\b' -e '\bpasslib\b' -e '\bmemory_profiler\b' \
   -e '\btwine\b' -e '\bsetup\.py\b' -e '\bsetuptools\b' -e '\bmypy\b' -e '\bpyright\b' \
   -e '\bblack\b' -e '\bisort\b' -e '\bflake8\b' -e '\bpip3? install\b' -e '\brequirements[\w-]*\.txt\b' \
-  -e '\bpoetry\b' -e '\bpipenv\b' .claude/skills --glob '!**/okf-*/**'
+  -e '\bpoetry\b' -e '\bpipenv\b' -e '\bpytest[-_]socket\b' .claude/skills --glob '!**/okf-*/**'
 
 # stale APIs
 rg -uun -e '\bclass Config:' -e '\.from_orm\(' -e '\.parse_obj\(' -e '@(root_)?validator\b' \

@@ -7,6 +7,98 @@ Newest run first. Each run records the reference roots it read, routing collisio
 each was resolved. On a re-run of the same date, refresh that date's section in place. New resolution rows take the
 next free R (routing) or C (contradiction) ID.
 
+## 2026-12-29 (fifth run: done)
+
+Plan: `tmp/2026-12-29-skill-sync/plan.md`, status DONE (2026-12-29). A re-sync of 11 skills in 5 batches.
+
+### Summary
+
+- **Factored out:**
+  - Network guards and pytest-socket, from `python-testing`, `python-anti-patterns`, and `python-fastapi`.
+  - httpx as the client for the project's own outbound HTTP, from `python-testing`, `python-resilience`,
+    `python-async`, `python-architecture-patterns`, and `python-uv`.
+  - The single-package layout, from `python-project-structure`.
+- **Updated:**
+  - The skills above; `python-timestamps` (UTC); `python-packaging` (a version and tag per package);
+    `documentation-and-adrs` (records are for architecture).
+- **Refreshed:** None.
+- **Gaps filled:** UTC conversion at the edges and query time zones; aiohttp's test server as the HTTP emulator;
+  the workspace layout and import contracts across packages; found while writing, TLS failures kept out of retries,
+  a same-origin check on paging links, and a path check on identifiers.
+
+Nothing planned was left undone.
+
+### Run record
+
+- **Reference roots:** unchanged; `scripts/skill-drift.py` reports every skill `current`.
+- **Standards:** version targets checked 2026-12-29 against the PyPI JSON API, endoflife.date, and
+  keepachangelog.com; all current. No advisory source was checked.
+- **Context7:** available.
+- **User decisions:** tests have no socket guard
+  (`knowledge/decisions/2026-12-29-no-socket-guards.md`). The plan was approved as proposed.
+
+### Results
+
+- **Targets written:** the 11 under "Batches written".
+- **Estimated tokens, before -> after:** always-on 2,608 -> 2,611; activation 55,908 -> 58,238; on demand
+  38,051 -> 38,616.
+- **Corrections:** 16 rows below, three of them security fixes.
+- **Review:** integrity, security and staleness, routing, standards, and drift pass. No file is over the ceiling.
+
+### Contradiction resolutions
+
+| ID  | Conflict | Resolution | Decided by |
+| --- | -------- | ---------- | ---------- |
+| C44 | The socket record says "mock"; the testing record says adapters meet an emulator | Both stand: fake the external system; adapters use an emulator | The testing record is the specific rule |
+| C45 | aiohttp is preferred; FastAPI's in-process test client is httpx | Keep it in tests | HTTP client record, point 4 |
+| C46 | The skill lists many cases for a record; `CLAUDE.md` allows only architecture | Follow `CLAUDE.md` | Project instructions |
+
+### Batches written
+
+| Batch | Targets | Before -> after (characters, `SKILL.md` + references) |
+| ----- | ------- | ----------------------------------------------------- |
+| 1 | `python-testing`, `python-anti-patterns`, `python-fastapi` | 24,739 -> 26,650 (about); 4,734 -> 4,905; 26,877 -> 27,018 |
+| 2 | `python-timestamps` | 5,041 -> 6,620 |
+| 3 | `python-resilience`, `python-async` | 14,333 -> 16,225; 11,458 -> 12,495 |
+| 4 | `python-project-structure`, `python-architecture-patterns`, `python-uv`, `python-packaging` | 8,260 -> 9,704; 42,155 -> 41,659; 9,632 -> 11,868; 7,888 -> 9,537 |
+| 5 | `documentation-and-adrs` | 11,996 -> 11,991 |
+
+### Corrections
+
+| Skill | Change | Source |
+| ----- | ------ | ------ |
+| `python-testing` | pytest-socket and its settings removed; `guards.md` renamed `configuration.md` | No-socket-guards record |
+| `python-testing` | aiohttp `TestServer` emulator replaces `httpx.MockTransport`; aiohttp re-sends an idempotent request once after a disconnect | HTTP client record; run |
+| `python-testing` | Workspace `testpaths`, `pythonpath`, `ty` `extra-paths`, `conftest.py` placement; settings variables removed in either case | Run; repository configuration |
+| `python-testing` | arm64 is published and not tested; a removed record is no longer cited | No-arm64-testing record |
+| `python-anti-patterns`, `python-fastapi` | Network guard wording removed | No-socket-guards record |
+| `python-timestamps` | UTC inside; sources converted; a naive value read in a configured zone; query zones | Timestamps record |
+| `python-timestamps` | UTC strings sort by time; `Instant.parse_iso` silently drops a disagreeing bracket | Run, Whenever 0.11.1 |
+| `python-resilience` | **Security:** the retry predicate excludes TLS and certificate fingerprint failures | Context7 aiohttp; run |
+| `python-resilience` | Retry only safe calls; aiohttp's own resend of idempotent methods; `ClientTimeout` replaces the default whole; `trust_env` off by default | Context7; run |
+| `python-resilience`, `python-async` | aiohttp client, timeouts, limits, and lifetime replace httpx | HTTP client record |
+| `python-async` | **Security:** paging refuses a next link on another origin, so credentials are not sent there | Run |
+| `python-architecture-patterns` | **Security:** an identifier value object rejects empty, `.`, and `..`, which climbed out of the API path | Run, aiohttp 3.14 |
+| `python-architecture-patterns`, `python-project-structure` | Workspace layout, contracts across packages and what they miss | Layout and workspace records; run |
+| `python-uv` | Plain `uv sync` installs every member; `--package` sync removes others; workspace Dockerfile; `ty check` takes no paths | Run, uv 0.14.0 |
+| `python-packaging` | A version per package from its own tags; a root-only `LICENSE` is left out of a member's wheel; sibling wheels needed to install | Run |
+| `documentation-and-adrs` | A record only for an architectural decision the owner made or confirmed | `CLAUDE.md` |
+
+### Open items
+
+- `python-fastapi` and its references, `python-configuration`, `python-design-patterns`, and
+  `python-error-handling` still show single-package paths.
+- `python-code-style` still runs `ty check src scripts`; a virtual root has no `src/`.
+- No record says how a source time that daylight saving skips or repeats is read. `python-timestamps` uses
+  `"compatible"` in its example and marks it open.
+- Controllers and the composition root share `kwatz-server`, so no import contract stops a controller from naming a
+  capability package, which the hexagonal record allows only to wiring.
+- Sharing test helpers through per-package `tests/support/` with unique module names is in two skills and in no record.
+- No member sets `dist_name`, so an image build can stamp only one version on every package.
+- `python-uv`, `python-fastapi`, and `python-testing` are close to the 12,000 ceiling.
+- Not run: `linux/arm64` builds, GitHub workflows, and several unchanged examples. No advisory source was checked.
+- `consolidation-rules.md` still sends a settled convention to a decision record, against `CLAUDE.md` (`TODO.md`).
+
 ## 2026-12-22 (fourth run: written and reviewed, done 2026-12-22)
 
 Plan: `tmp/2026-12-22c-skill-sync/plan.md`, status DONE (2026-12-22). A re-sync directed by the user in one
