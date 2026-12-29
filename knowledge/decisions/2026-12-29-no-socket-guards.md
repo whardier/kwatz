@@ -46,4 +46,5 @@ pytest-socket." Sources: the session of 2026-12-29 and
 
 - A test that forgets a mock can reach a real service, with whatever credentials it finds outside `KWATZ_` variables,
   such as those in a `.env` file.
-- A live call that succeeds and logs nothing is not noticed.
+- A live call that succeeds and logs nothing is not noticed. The owner accepts this: "I'm completely okay with you
+  missing things during tests. We will catch things later on when we limit things in the testing environment itself."
