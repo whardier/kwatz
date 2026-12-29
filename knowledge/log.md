@@ -2,6 +2,8 @@
 
 ## 2026-12-29
 
+* **Creation**: At the project owner's direction, drafted
+  [No socket guards in tests](decisions/2026-12-29-no-socket-guards.md), so that a skill sync leaves the guard out.
 * **Update**: At the project owner's direction, removed the network guard from the adopted
   [Python testing](decisions/2026-12-22-python-testing.md) record, rewritten in place, and removed the draft on the
   guard's reach.

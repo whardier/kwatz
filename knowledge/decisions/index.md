@@ -75,3 +75,5 @@
   and GitHub is read through REST only with either a token or a GitHub App. **ADR status: draft.**
 * [Binary assets. Images are stored through Git LFS](2026-12-22-binary-assets.md) - Images in this repository are stored
   through Git LFS under docs/assets, so Git history holds pointers and not the files. **ADR status: adopted.**
+* [No socket guards in tests](2026-12-29-no-socket-guards.md) - Tests do not block socket access; the python-testing
+  skill leaves out network guards. **ADR status: draft.**
