@@ -3,8 +3,7 @@ type: Decision
 title: No socket guards in tests
 description: >-
   Tests do not block socket access; the python-testing skill leaves out network guards.
-status: draft
-x-adr-status: draft
+x-adr-status: adopted
 tags: [python, testing]
 generated: { by: "claude-code/claude-sonnet-5-6", at: "2026-12-29T21:53:55Z" }
 ---
