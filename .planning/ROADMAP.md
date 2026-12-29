@@ -151,9 +151,6 @@ cheaply later. Verify only reads, so it can run before the server exists.
 **Plans**: TBD
 
 **Settle with the project owner first:**
-- A timestamps record that builds on the adopted one: stored values are UTC and the original offset is not kept. It has
-  to say whether the named-zone type stays; `PROJECT.md` still lists that as open. A UTC value already meets the
-  adopted record as written.
 - A record that change identity is a natural key. The adopted persistence record says identifiers are UUIDv7.
 
 **Spikes** (recommended here, required by Phases 9 and 10): the Jira and Confluence spikes need no Kwatz code. Running
@@ -374,7 +371,7 @@ data.
 
 - **Queries**: what changed between two times, what is in scope and how much, and replay from a cursor, each with a
   statement of how complete it is, over a source-time index (QRY-01 to QRY-05)
-- **Doors**: a paged HTTP API that can convert timestamps to a named time zone (API-01, API-02), CLI read commands
-  (CLI-05), and a thin MCP server written in the project, with no FastAPI-MCP and no MCP SDK (MCP-01)
+- **Doors**: a paged HTTP API (API-01), CLI read commands (CLI-05), and a thin MCP server written in the project, with
+  no FastAPI-MCP and no MCP SDK (MCP-01). On each, a range request may name a time zone for its results (API-02)
 - **Sources**: common content found across a rewritten default branch (GIT-07), and Jira and Confluence Data Center
   adapters marked untested (DC-01)

@@ -8,9 +8,9 @@
 * [Target Python 3.14 with uv, Ruff, ty, Hatchling, and pytest](2026-12-21-python-toolchain-targets.md) - Python 3.14 is
   the runtime and floor, the toolchain is uv, Ruff, ty, Hatchling with hatch-vcs, and pytest, and no library has a
   version target yet. **ADR status: adopted.**
-* [Python service runtime. Async first on FastAPI, no AWS Lambda](2026-12-22-python-service-runtime.md) - The project is
-  written async first, relies on FastAPI and async I/O, and does not run on AWS Lambda or use Powertools for AWS Lambda.
-  **ADR status: adopted.**
+* [Python service runtime. Async first on FastAPI and Uvicorn](2026-12-22-python-service-runtime.md) - The project
+  is written async first and runs as a long-running service on FastAPI and async I/O, served by Uvicorn, on a local
+  machine. **ADR status: adopted.**
 * [Hexagonal architecture. Layers, ports, and import contracts](2026-12-22-hexagonal-architecture.md) - The code follows
   ports and adapters in four layers with one allowed import direction, ports are Protocols in the domain, and
   import-linter enforces the rule. **ADR status: adopted.**
@@ -26,17 +26,15 @@
 * [Integration control registrations. A registry of interfaces others depend on](2026-12-22-integration-control-registrations.md) -
   Every interface that something outside its owner depends on is registered in knowledge/integrations/, with its
   custodian, subscribers, usage class, and status. **ADR status: adopted.**
-* [Timestamps. Zoned values in RFC 9557 format, using Whenever](2026-12-22-timestamps.md) - Timestamps are Whenever
-  ZonedDateTime values, written as RFC 9557 strings with a bracketed time zone, and every parser in the project must
-  read that format. **ADR status: adopted.**
+* [Timestamps. UTC throughout, RFC 9557 text, and a time zone offered on queries](2026-12-22-timestamps.md) -
+  Every timestamp Kwatz holds, stores, and indexes is in UTC, text uses the RFC 9557 format, and a range query may
+  name a time zone to get its results back in that zone. **ADR status: adopted.**
 * [Python code style and checks. Ruff, hooks, and CI](2026-12-22-python-code-style-and-checks.md) - How Python code is
   written and checked. Ruff builds on the python-code-style skill with an adjustable rule set, prek runs the hooks from
   the locked environment, and CI runs those same hooks. **ADR status: adopted.**
 * [Python testing. Layout, fakes, guards, and doctests](2026-12-22-python-testing.md) - Tests mirror the layers, use
   in-memory fakes for use cases and real adapters against emulated services, run doctests, and can never reach the
   network. **ADR status: adopted.**
-* [Async tests. pytest-asyncio in strict mode](2026-12-22-python-async-testing.md) - Async tests run under
-  pytest-asyncio in strict mode, which settles the plugin the testing record left open. **ADR status: adopted.**
 * [ADR status. An x-adr-status attribute beside the OKF status](2026-12-22-adr-status.md) - Every decision record states
   its ADR status in x-adr-status as draft, provisional, adopted, divesting, or deprecated, and its status keeps to the
   values OKF defines. **ADR status: adopted.**
@@ -67,9 +65,6 @@
 * [HTTP client. aiohttp is preferred for Kwatz's own code](2026-12-22-preferred-http-client.md) - Kwatz's own outbound
   HTTP uses aiohttp. A direct dependency that needs httpx or httpx2 is weighed before it is taken, and no tool enforces
   any of this. **ADR status: adopted.**
-* [Timestamps in storage. UTC, with no original offset kept](2026-12-22-timestamps-utc.md) - Stored timestamps are in
-  UTC and normalized records do not keep the original offset. A configured zone is used only for a value with no offset,
-  and an API may convert to a named zone on output. **ADR status: adopted.**
 * [Security posture. No authentication, local use only](2026-12-22-no-authentication.md) - Kwatz has no authentication
   and is meant to run locally in Docker for specific individuals. This is an accepted risk. **ADR status: provisional.**
 * [Container testing. arm64 is not tested in the first milestone](2026-12-22-no-arm64-testing.md) - arm64 images are
@@ -80,12 +75,6 @@
   and GitHub is read through REST only with either a token or a GitHub App. **ADR status: draft.**
 * [Binary assets. Images are stored through Git LFS](2026-12-22-binary-assets.md) - Images in this repository are stored
   through Git LFS under docs/assets, so Git history holds pointers and not the files. **ADR status: adopted.**
-* [Check command. poethepoet tasks, with types and tests on every commit](2026-12-22-check-command.md) - poethepoet
-  provides `uv run poe check` and `uv run poe setup`, and every commit runs lint, format, import contracts, the type
-  check, and the tests. **ADR status: adopted.**
-* [Commit hooks on merges. Every check runs before a merge commit](2026-12-23-commit-hooks.md) - prek installs a
-  pre-merge-commit hook beside the pre-commit hook, so a merge without conflicts runs every check of `uv run poe check`
-  before the merge commit is made. **ADR status: adopted.**
 * [Python testing in the workspace. Test paths and the reach of the network guard](2026-12-23-python-testing.md) -
   pytest collects packages/ and tests/, and guards for the whole run remove KWATZ_ variables and refuse outside hosts,
   which is still less than the testing record says. **ADR status: draft.**

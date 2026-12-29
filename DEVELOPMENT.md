@@ -55,6 +55,10 @@ Set up a clone as the [README](README.md#contributing) describes.
 
 To let Ruff fix what it can, run `uv run ruff check --fix .` and `uv run ruff format .`.
 
+poethepoet runs these tasks, from `[tool.poe]` in the root `pyproject.toml`. The project owner chose a task runner over
+a shell script, and chose to run the type check and the tests on every commit. Commits get slower as the tests grow,
+which may need revisiting.
+
 Tests keep the checks complete. `tests/functional/test_hooks.py` compares the checks of `uv run poe check` with the
 commit hooks, both ways, so a check dropped from either side fails. A hook counts only when it holds no setting but
 those the test lists, so a harmless new setting, such as a `description`, has to be added to that list.
@@ -111,7 +115,7 @@ The tracked ones show as ` M`, just like your own edits, and they stay after the
 `git restore -p <file>` asks for each part of the file whether to discard it. One part can hold both: `s` splits it
 where an unchanged line lies between them, and otherwise answer `n` and take Ruff's change out by hand.
 `git status --short` shows what is left. A passing `uv run poe check` does not: it can pass with some of these changes
-in place.
+in place. Nothing enforces this cleanup, and the project owner has accepted that risk.
 
 So before a merge that changes Ruff's settings or version, commit your own work or stash it with `git stash -u`, which
 takes untracked files along. Ruff's changes and yours can end up in the same file, and Git cannot restore a file that it
@@ -197,6 +201,9 @@ has to be given as an address, not as a name. The guards do not cover a DNS look
 connections without Python's `socket` module, a test that passes because a library swallowed the refusal, a
 `conftest.py` that pytest imports before the guards are set (such as `tests/conftest.py`), or every use of a Unix
 socket; see the [draft record](knowledge/decisions/2026-12-23-python-testing.md).
+
+Async tests run under pytest-asyncio in strict mode, as the `python-testing` skill describes. The project owner chose
+it over AnyIO's plugin: "we will be testing more than just fastapi async."
 
 ### Versions
 

@@ -2,6 +2,15 @@
 
 ## 2026-12-23
 
+* **Update**: At the project owner's direction, merged the two timestamp records into one,
+  [Timestamps](decisions/2026-12-22-timestamps.md), rewritten in place: every timestamp is UTC inside Kwatz, text uses
+  RFC 9557, and a range query may name a time zone to get its results back in that zone. The planning files follow.
+* **Update**: At the project owner's direction, rewrote the adopted
+  [service runtime](decisions/2026-12-22-python-service-runtime.md) record in place. It now states what the project
+  adopts, async first on FastAPI and Uvicorn as a long-running local service, and lists function platforms among the
+  alternatives that are out of scope.
+* **Update**: At the project owner's direction, removed three more records that `DEVELOPMENT.md` and the
+  `python-testing` skill already cover: the check command, commit hooks on merges, and async testing.
 * **Update**: At the project owner's direction, removed ten records that held tool settings and workflow rules, not
   decisions about the system: failing-test commits, ranges between Kwatz packages, CLI dependencies, undeclared
   imports, package versions, import contracts, guardrail self-checks, Context7 for GSD agents, the first commit hooks
@@ -23,22 +32,22 @@
   [HTTP client](decisions/2026-12-22-preferred-http-client.md) record was rewritten in place as a preference: aiohttp
   for Kwatz's own code, and a direct dependency that needs httpx or httpx2 is weighed before it is taken.
 * **Update**: The project owner gave ADR statuses. Adopted:
-  [container testing](decisions/2026-12-22-no-arm64-testing.md), [check command](decisions/2026-12-22-check-command.md),
+  [container testing](decisions/2026-12-22-no-arm64-testing.md), check command (since removed),
   [project layout](decisions/2026-12-22-project-layout.md),
-  [timestamps in storage](decisions/2026-12-22-timestamps-utc.md), [workspace](decisions/2026-12-22-uv-workspace.md),
+  timestamps in storage (since merged into the timestamps record), [workspace](decisions/2026-12-22-uv-workspace.md),
   Context7 for every GSD agent (since removed),
-  [commit hooks on merges](decisions/2026-12-23-commit-hooks.md). Provisional:
+  commit hooks on merges (since removed). Provisional:
   [security posture](decisions/2026-12-22-no-authentication.md). The other drafts stay drafts for now.
 * **Update**: The project owner accepted the risk in the draft
-  [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md) that Ruff's leftovers from an aborted merge go into a
+  Commit hooks on merges (since removed) that Ruff's leftovers from an aborted merge go into a
   later commit. The record stays a draft, and its other risks are unchanged.
-* **Update**: Extended the draft [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): what Ruff rewrites
+* **Update**: Extended the draft Commit hooks on merges (since removed): what Ruff rewrites
   outside a refused merge stays after the abort, as a residual risk, and a Ruff that only reports on merges as an
   alternative. The project owner has not been asked and has not accepted the risk.
 * **Update**: Extended the draft keeping the checks complete (since removed): the
   parity test now compares the checks of `uv run poe check` and the commit hooks both ways, so a check dropped from the
   command fails a test, and a check taken out of both lists still goes unnoticed. The project owner has not been asked.
-* **Update**: Extended the draft [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): how to abort a merge
+* **Update**: Extended the draft Commit hooks on merges (since removed): how to abort a merge
   after Ruff rewrote a file, the packages that an aborted merge leaves installed, as a residual risk, and `git am` among
   the commands that run no check. The project owner has not been asked and has not accepted the risk.
 * **Update**: Extended the draft keeping the checks complete (since removed): a commit
@@ -54,7 +63,7 @@
 * **Update**: Rewrote one sentence of the draft
   keeping the checks complete (since removed): the parity test requires each check on
   commits and on merges, and compares whole commands.
-* **Creation**: Drafted [Commit hooks on merges](decisions/2026-12-23-commit-hooks.md): every check of
+* **Creation**: Drafted Commit hooks on merges (since removed): every check of
   `uv run poe check` now runs before a merge commit as well. The project owner has not been asked.
 * **Creation**: Drafted [Python testing in the workspace](decisions/2026-12-23-python-testing.md): the test paths, and a
   network guard that stops `socket.connect` only, which is less than the
@@ -91,14 +100,14 @@
   [HTTP client](decisions/2026-12-22-preferred-http-client.md), and
   [binary assets](decisions/2026-12-22-binary-assets.md) to adopted. Nine Python skills still assume httpx (`TODO.md`),
   and the Python hooks are not yet in `prek.toml`.
-* **Creation**: Recorded the provisional [check command](decisions/2026-12-22-check-command.md) decision: poethepoet,
+* **Creation**: Recorded the provisional check command (since removed) decision: poethepoet,
   with the type check and tests on every commit.
 * **Creation**: Drafted nine decisions from the Key Decisions in `.planning/PROJECT.md` and the scoping of
   `.planning/REQUIREMENTS.md`, each stated by the project owner while the project was defined:
   [project scope](decisions/2026-12-22-project-scope-and-milestones.md), [journal](decisions/2026-12-22-journal.md),
   [server and ingest](decisions/2026-12-22-server-and-ingest.md),
   [http client](decisions/2026-12-22-preferred-http-client.md),
-  [timestamps in storage](decisions/2026-12-22-timestamps-utc.md),
+  timestamps in storage (since merged into the timestamps record),
   [security posture](decisions/2026-12-22-no-authentication.md),
   [container testing](decisions/2026-12-22-no-arm64-testing.md),
   [git and github ingest](decisions/2026-12-22-git-and-github-ingest.md),
@@ -139,7 +148,7 @@
 * **Update**: The project owner adopted
   [persistence and the unit of work](decisions/2026-12-22-persistence-and-unit-of-work.md) as written. Every decision
   record is now adopted.
-* **Creation**: Recorded the [async testing](decisions/2026-12-22-python-async-testing.md) decision (pytest-asyncio in
+* **Creation**: Recorded the async testing (since removed) decision (pytest-asyncio in
   strict mode), which builds on the testing record, and added pytest-asyncio to the
   [version targets](standards/version-targets.md).
 * **Update**: The project owner adopted seven records:

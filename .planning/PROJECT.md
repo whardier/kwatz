@@ -121,13 +121,11 @@ since its last visit.
 
 Source times are not trusted for ordering on their own.
 
-**Time zones.** Values that need to be UTC are UTC. The project owner leans toward normalizing everything to UTC
-and dropping the named-time-zone requirement, with a configured time zone (for example America/Los_Angeles) used
-where a source value does not say enough, and time zone handling treated as a value the system adds. Research on
-2026-12-22 found that a value stored in UTC already meets the recorded timestamp decision as written
-(`+00:00[UTC]`), that a value with an offset converts to an instant without any inference, and that the configured
-zone is needed only for a value with no offset at all. Whether the named-zone type is dropped as well is the
-project owner's call and is not settled.
+**Time zones.** Every timestamp Kwatz holds, stores, and indexes is in UTC, written in the RFC 9557 format
+(`+00:00[UTC]`). A source value with an offset is converted to UTC, and a configured time zone (for example
+America/Los_Angeles) is used only for a value with no offset at all. A range query may name a time zone, and its
+results then come back in that zone, in the RFC 9557 format with the offset and the zone name. The project owner
+settled this on 2026-12-23; the record is `knowledge/decisions/2026-12-22-timestamps.md`.
 
 **Ingest path.** Whether an upstream library writes directly to persistence and the journal or hands its output to
 the server was open. Two writers on a flat-file store is a real problem, which points to the server handling that
@@ -179,7 +177,7 @@ here.
 | The MCP door has its own controllers and limits, not derived from the HTTP routes | Not being DRY here is accepted; the doors share concepts, not code | — Pending |
 | The MCP door is a thin internal implementation, without FastAPI-MCP or the official MCP SDK | They bring in too much for something that needs to be fairly thin | — Pending |
 | aiohttp for the project's own HTTP | A more standardized interface; a preference, not a ban | — Pending |
-| Normalize stored timestamps to UTC; whether to drop the named-zone type is open | Sources give instants and bare offsets; a configured zone covers values with no offset | — Pending |
+| Every timestamp is UTC inside Kwatz; a range query may name a time zone for its results | Sources give instants and bare offsets; a configured zone covers values with no offset | Decided 2026-12-23 |
 | Storage packages and an HTTP server package join the layout | The layout draft names neither | — Pending |
 | Summaries and trajectory analysis are out, with no spike | Left to consumers until the store holds real data | — Pending |
 | Cloud only; Data Center adapters exist untested | Only Cloud can be supported | — Pending |

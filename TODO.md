@@ -22,6 +22,9 @@ architectural decision, as `CLAUDE.md` describes.
 
 ## At the next skill sync
 
+- **Teach the UTC rule in `python-timestamps`.** The skill teaches zoned values. The
+  [timestamps record](knowledge/decisions/2026-12-22-timestamps.md) now holds every timestamp in UTC and converts to a
+  named zone only in query results.
 - **Bring the sync rules in line with `CLAUDE.md`.** `.claude/skill-sync/consolidation-rules.md` still sends a
   convention that a sync settles into a decision record, and treats the decision records as the source of every
   convention. Conventions now live in the skills, and a decision record is written only when the project owner asks.

@@ -13,9 +13,8 @@ These are the versions the project builds against. The
 approved prek, import-linter, and the four test plugins on 2026-12-22, in the
 [code style](../decisions/2026-12-22-python-code-style-and-checks.md),
 [architecture](../decisions/2026-12-22-hexagonal-architecture.md), and
-[testing](../decisions/2026-12-22-python-testing.md) records, and pytest-asyncio the same day in the
-[async testing](../decisions/2026-12-22-python-async-testing.md) record. The project owner approved poethepoet,
-setuptools-scm, and deptry, with their ranges, at the Phase 1 dependency checkpoint on 2026-12-23.
+[testing](../decisions/2026-12-22-python-testing.md) records, and pytest-asyncio the same day. The project owner
+approved poethepoet, setuptools-scm, and deptry, with their ranges, at the Phase 1 dependency checkpoint on 2026-12-23.
 
 A major is the target. For a package below 1.0 the minor is the target, because breaking changes land in minors.
 

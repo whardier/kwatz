@@ -53,8 +53,8 @@ under two (see [Traceability](#traceability)).
 ### Time
 
 - [ ] **TIME-01**: Every record carries the time the change happened at the source and the time Kwatz observed it
-- [ ] **TIME-02**: Stored timestamps are in UTC; the source's original offset is not kept in normalized records and
-      remains only in the raw payload
+- [ ] **TIME-02**: Every timestamp Kwatz holds, stores, and indexes is in UTC, written in the RFC 9557 format as
+      `+00:00[UTC]`; the source's original offset is not kept in normalized records and remains only in the raw payload
 - [ ] **TIME-03**: When a later ingest reports an earlier source time for something, the earlier time wins, without
       rewriting what was already published
 - [ ] **TIME-04**: Queries sent to a source that filters by date account for the time zone that source applies
@@ -160,7 +160,9 @@ Deferred. Tracked, and not in the milestone 1 roadmap.
 - **QRY-04**: Results come with a statement of how complete they are
 - **QRY-05**: A source-time index over the journal, in UTC, serves range queries
 - **API-01**: An HTTP API over the queries, with bounded, paged results
-- **API-02**: The API can return timestamps converted to a named time zone, in the RFC 9557 format
+- **API-02**: A range request may name a time zone, and the results then carry their timestamps converted to that
+  zone, in the RFC 9557 format with the offset and the zone name; without one they are in UTC. This holds for the HTTP
+  API, the MCP tools, and the CLI read commands
 - **MCP-01**: An MCP server with its own narrower tools, limits, and descriptions, written in the project as a
   thin implementation without FastAPI-MCP or the official MCP SDK
 - **CLI-05**: Read commands in the CLI

@@ -65,7 +65,8 @@ Recent decisions affecting current work:
 - [Roadmap]: Git and GitHub come before Jira, so JIRA-07 can be checked against branches, commits, and pull requests
   already held
 - [After research]: Every branch is checked out, attachments are kept with their bytes, and GitHub is read by REST only
-- [After research]: Stored timestamps are UTC, and the original offset stays only in the raw payload
+- [2026-12-23]: Every timestamp is UTC inside Kwatz, and the original offset stays only in the raw payload; a range
+  query may name a time zone for its results (`knowledge/decisions/2026-12-22-timestamps.md`)
 
 ### Pending Todos
 
@@ -75,7 +76,7 @@ None yet. Repository-level work that waits for the Python project is listed in `
 
 - [Phase 1]: Three draft decisions (commit hooks, uv workspace, project layout) need the project owner before planning,
   and the choice of aiohttp over httpx has no decision record
-- [Phase 3]: Whether the named-zone timestamp type stays is open
+
 - [Phase 4]: SRV-04 needs a store readable from the host; the research's default, a named volume, does not give that
   directly
 - [Phases 7-10]: Spikes need read-only credentials for GitHub, Jira, and Confluence. The question whether Confluence
