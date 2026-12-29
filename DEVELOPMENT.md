@@ -195,12 +195,12 @@ A test goes into `unit/`, `integration/`, or `functional/` under its package's `
 goes into the root `tests/`. The first test in an empty directory replaces its `.gitkeep`. No directory under `tests/`
 has an `__init__.py`.
 
-The `KWATZ_` variables of your shell, in either case, are removed for the whole test run. A connection or a datagram to
-any host but `127.0.0.1` and `::1` is refused, also while tests are collected and in the teardown of a fixture. The host
-has to be given as an address, not as a name. The guards do not cover a DNS lookup, a subprocess, a library that opens
-connections without Python's `socket` module, a test that passes because a library swallowed the refusal, a
-`conftest.py` that pytest imports before the guards are set (such as `tests/conftest.py`), or every use of a Unix
-socket; see the [draft record](knowledge/decisions/2026-12-23-python-testing.md).
+pytest collects `packages/` and `tests/`. The `KWATZ_` variables of your shell, in either case, are removed for
+the whole test run.
+
+Nothing stops a test from reaching the network. Mock what a test needs from an external system, and read the logs for
+live calls and DNS lookups. Tests that ever need a full lockdown will run in something like a container with no network
+(see the [record](knowledge/decisions/2026-12-29-no-socket-guards.md)).
 
 Async tests run under pytest-asyncio in strict mode, as the `python-testing` skill describes. The project owner chose
 it over AnyIO's plugin: "we will be testing more than just fastapi async."

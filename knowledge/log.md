@@ -2,7 +2,10 @@
 
 ## 2026-12-29
 
-* **Update**: In [Python testing in the workspace](decisions/2026-12-23-python-testing.md), recorded the owner's answer
+* **Creation**: At the project owner's direction, drafted
+  [No socket guards in tests](decisions/2026-12-29-no-socket-guards.md), and removed the draft on the reach of the
+  network guard, which it makes moot.
+* **Update**: In Python testing in the workspace (since removed), recorded the owner's answer
   on each limit of the test network guard. The record stays a draft.
 
 ## 2026-12-23
@@ -62,7 +65,7 @@
   config now grants the Context7 tools to all agents. The project owner agreed to the change and has not reviewed the
   record.
 * **Update**: Rewrote two drafts after the gap fixes of roadmap Phase 1:
-  [Python testing in the workspace](decisions/2026-12-23-python-testing.md) now describes guards for the whole run and
+  Python testing in the workspace (since removed) now describes guards for the whole run and
   what they still do not stop, and keeping the checks complete (since removed) follows.
   The project owner has not been asked and has accepted none of the limits.
 * **Update**: Rewrote one sentence of the draft
@@ -70,7 +73,7 @@
   commits and on merges, and compares whole commands.
 * **Creation**: Drafted Commit hooks on merges (since removed): every check of
   `uv run poe check` now runs before a merge commit as well. The project owner has not been asked.
-* **Creation**: Drafted [Python testing in the workspace](decisions/2026-12-23-python-testing.md): the test paths, and a
+* **Creation**: Drafted Python testing in the workspace (since removed): the test paths, and a
   network guard that stops `socket.connect` only, which is less than the
   [testing](decisions/2026-12-22-python-testing.md) record says. The project owner has not been asked.
 * **Update**: At the end of roadmap Phase 1, rewrote three drafts to match the finished code:

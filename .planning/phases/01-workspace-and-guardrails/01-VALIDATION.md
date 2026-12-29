@@ -20,7 +20,7 @@ created: "2026-12-22"
 
 | Property | Value |
 |----------|-------|
-| **Framework** | pytest 9.2.0, with asyncio, socket, typeguard, and cov plugins |
+| **Framework** | pytest 9.2.0, with asyncio, typeguard, and cov plugins |
 | **Config file** | root `pyproject.toml` `[tool.pytest]` |
 | **Quick run command** | `uv run pytest --no-cov -q` |
 | **Full suite command** | `uv run poe check` |
@@ -50,7 +50,7 @@ Task IDs are those of the phase's PLAN.md files.
 | WORK-02 | every package directory is registered; none is hidden from uv | functional | `uv run pytest tests/functional/test_workspace.py tests/functional/test_dependencies.py --no-cov` | ✅ | ✅ green |
 | WORK-03 | one command, same checks on commit | smoke | `uv run poe check && uv run --no-sync prek run --all-files` | ✅ | ✅ green |
 | WORK-03 | every check runs before a merge commit | functional + smoke | `uv run pytest tests/functional/test_hooks.py --no-cov && git hook run pre-merge-commit` | ✅ | ✅ green |
-| WORK-03 | ambient settings and outside hosts are blocked | functional | `uv run pytest tests/functional/test_guards.py --no-cov` | ✅ | ✅ green |
+| WORK-03 | ambient settings are removed | functional | `uv run pytest tests/functional/test_guards.py --no-cov` | ✅ | ✅ green |
 | WORK-04 | LFS image and both hook kinds | smoke | `git lfs ls-files \| grep docs/assets/kwatz.jpg && git hook list pre-commit && test -x .git/hooks/pre-push` | ✅ | ✅ green |
 | WORK-05 | `httpx` and forks rejected | functional | `uv run pytest tests/functional/test_contracts.py --no-cov` | ✅ | ✅ green |
 | DOCS-01 | README shows image and setup | smoke + review | `grep -n 'docs/assets/kwatz.jpg\|poe setup' README.md` | ✅ | ✅ green |

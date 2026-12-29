@@ -59,6 +59,10 @@ journal, or ingest behaviour.
 - **D-19:** (2026-12-29) Tests are not run under `bwrap`: "just remove bwrap.. that's fine to keep out." This replaces
   that part of the answer to UAT test 5. Subprocesses and libraries that bypass Python's `socket` are accepted.
 
+- **D-20 [informational]:** (2026-12-29) No socket guards in tests, pytest-socket included; mock where needed, and use
+  an environment with no network if a lockdown is ever needed. This replaces the answer to UAT test 5 and D-19.
+  See `knowledge/decisions/2026-12-29-no-socket-guards.md`.
+
 ### Claude's Discretion
 None was delegated. Unasked implementation detail (file contents, contract wording, hook order) is the planner's.
 

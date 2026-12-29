@@ -40,7 +40,6 @@ verified against the PyPI JSON API on 2026-12-23. No security advisory source wa
 | pytest | 9 | 9.2.0 | Test runner. |
 | prek | 0.6 (pre-1.0) | 0.6.2 | The standard hook runner. |
 | import-linter | 2 | 2.18 | Checks the layer contracts. Approved, and may be replaced later. |
-| pytest-socket | 0.8 (pre-1.0) | 0.8.1 | Blocks network access in tests. |
 | typeguard | 4 | 4.7.0 | Runtime type checks during test runs. |
 | Hypothesis | 6 | 6.177.1 | Property tests. |
 | pytest-cov | 7 | 7.1.0 | Coverage reporting. |
