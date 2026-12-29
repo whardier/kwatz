@@ -20,7 +20,15 @@ architectural decision, as `CLAUDE.md` describes.
   file. An aborted merge leaves the environment as the merge set it, so later checks can pass wrongly. Merging a
   branch runs that branch's code, its tests included, with the developer's rights before the merge commit exists
   (T-01-22 in the Phase 1 security report); every branch is the project's own today. A dynamic import through
-  `importlib` gets past the package and core import contracts.
+  `importlib` gets past the package and core import contracts. Cherry-pick, revert, rebase, and merges on GitHub
+  run no check (T-01-23). After a refused or aborted merge, only `DEVELOPMENT.md` guards against losing work or
+  checking with the refused branch's packages (T-01-32, T-01-33).
+- **Open findings from the Phase 1 code review.** The warnings: a heading after an entry in a `knowledge/` index is
+  refused; the knowledge hook runs the `python3` on `PATH`; a record with a wrong `type` skips every check; a `---`
+  inside a frontmatter value cuts the frontmatter short; `uv run` updates a stale `uv.lock` before it can be refused;
+  no test notices if `poe check` starts repairing files; an ignored cache directory under `packages/` blocks every
+  commit. Details are in `.planning/phases/01-workspace-and-guardrails/01-REVIEW.md`, and `01-REVIEW-DISPOSITION.md`
+  beside it also lists older findings that nobody has closed.
 - **Network lockdown for tests, when a reason appears.** Run those tests with no network, for example in Docker with
   networking off.
 

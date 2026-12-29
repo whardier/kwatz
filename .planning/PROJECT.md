@@ -25,13 +25,12 @@ by permission, so a completeness claim names the identity, the scope, and the ti
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ A uv workspace of several packages, starting with `kwatz-core`, laid out by the recorded decisions — Phase 1
 
 ### Active
 
 Milestone 1, Mirror (the write side):
 
-- [ ] A uv workspace of several packages, starting with `kwatz-core`, laid out by the recorded decisions
 - [ ] Configuration schemas for sources, scopes, storage, the server, and time zone handling
 - [ ] A journal on flat files: a directory structure that is appended to in the order Kwatz observed things, that can
       be scanned quickly, and that maps cleanly onto object storage
@@ -135,7 +134,8 @@ through Docker too.
 **Existing groundwork.** The repository already holds an OKF knowledge base in `knowledge/` with adopted decisions
 on hexagonal architecture, persistence and the unit of work, domain models and errors, application lifecycle,
 timestamps, testing, code style, dependencies, and Docker; consolidated Python skills in `.claude/skills/`; and
-commit hooks. The uv workspace and project layout decisions are drafts. There is no application code.
+commit hooks. Phase 1 adopted the uv
+workspace and project layout decisions and built the packages, which hold no application code yet.
 
 **Architectural review, 2026-12-22.** A review of this document's content against the recorded decisions raised
 twelve findings. The project owner's answers are folded into the requirements, constraints, and key decisions
@@ -146,7 +146,7 @@ here.
 - **Language**: Python 3.14, async first — recorded decision; speed matters, so fast JSON parsing and other
   accelerators are wanted
 - **Architecture**: Hexagonal with DDD, in four layers, with import contracts — recorded decision
-- **Packaging**: One uv workspace, `kwatz-core` plus one package per capability and implementation — draft decisions
+- **Packaging**: One uv workspace, `kwatz-core` plus one package per capability and implementation — recorded decisions
 - **Runtime**: FastAPI for the server; Docker is the primary way to run it — recorded decisions
 - **HTTP client**: aiohttp, provided it supports proxies where needed; a preference for the project's own code, not enforced by tools — project
   owner's direction; aiohttp's documentation shows proxy support by argument and from the environment
@@ -204,4 +204,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-22 after project research*
+*Last updated: 2026-12-29 after Phase 1*

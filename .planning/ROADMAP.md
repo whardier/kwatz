@@ -21,7 +21,7 @@ any real source is read at scale. The sources follow one at a time: Git, GitHub,
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Workspace and Guardrails** - A clean clone builds every package, and the agreed rules are enforced on commit
+- [x] **Phase 1: Workspace and Guardrails** - A clean clone builds every package, and the agreed rules are enforced on commit (completed 2026-12-29)
 - [ ] **Phase 2: Crash-Safe Journal** - Observations are kept in order on flat files and survive a crash at any step
 - [ ] **Phase 3: Change Records and On-Disk Search** - Every observation becomes a rebuildable, dated change that ripgrep can find
 - [ ] **Phase 4: Server, CLI, and Docker** - An operator drives a fake source end to end through one always-on writer
@@ -60,7 +60,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. A deliberate violation is rejected: `kwatz-core` importing an adapter, or one source package importing another (WORK-02). The aiohttp preference is recorded and no tool enforces it (WORK-05)
   4. The README shows the project image, `git lfs ls-files` lists that image under `docs/assets/`, and both the LFS hooks and the prek hooks run (WORK-04, DOCS-01)
   5. The README explains how to set up a clone, and the workspace, project layout, and commit hooks records carry the status the project owner chose instead of `draft` (DOCS-01, DOCS-02)
-**Plans:** 13/13 plans executed
+**Plans:** 13/13 plans complete
 
 Plans:
 **Wave 1**
@@ -353,7 +353,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Workspace and Guardrails | 13/13 | In Progress | - |
+| 1. Workspace and Guardrails | 13/13 | Complete    | 2026-12-29 |
 | 2. Crash-Safe Journal | 0/TBD | Not started | - |
 | 3. Change Records and On-Disk Search | 0/TBD | Not started | - |
 | 4. Server, CLI, and Docker | 0/TBD | Not started | - |
