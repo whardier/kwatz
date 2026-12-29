@@ -26,20 +26,9 @@ architectural decision, as `CLAUDE.md` describes.
 
 ## At the next skill sync
 
-- **Drop the network guard from `python-testing`.** The skill and its guard reference still teach pytest-socket, and
-  `python-anti-patterns` and `python-fastapi` point at it. See the
-  [record](knowledge/decisions/2026-12-29-no-socket-guards.md).
-- **Teach the UTC rule in `python-timestamps`.** The skill teaches zoned values. The
-  [timestamps record](knowledge/decisions/2026-12-22-timestamps.md) now holds every timestamp in UTC and converts to a
-  named zone only in query results.
 - **Bring the sync rules in line with `CLAUDE.md`.** `.claude/skill-sync/consolidation-rules.md` still sends a
   convention that a sync settles into a decision record, and treats the decision records as the source of every
   convention. Conventions now live in the skills, and a decision record is written only when the project owner asks.
-
-- **Use aiohttp in the Python skills.** Kwatz's own code uses aiohttp for outbound HTTP. Nine skills assume httpx in
-  their text or examples, among them `python-resilience`,
-  `python-testing`, `python-async`, and `python-fastapi`. The
-  [HTTP client record](knowledge/decisions/2026-12-22-preferred-http-client.md) is adopted, so this needs a sync run.
 
 ## Tooling
 

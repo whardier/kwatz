@@ -195,6 +195,10 @@ A test goes into `unit/`, `integration/`, or `functional/` under its package's `
 goes into the root `tests/`. The first test in an empty directory replaces its `.gitkeep`. No directory under `tests/`
 has an `__init__.py`.
 
+Helpers shared by a package's tests go in its `tests/support/`. The first such directory is listed in the root
+`pythonpath` under `[tool.pytest]`, and in `[tool.ty.environment] extra-paths`, or `ty check` cannot resolve the
+import.
+
 pytest collects `packages/` and `tests/`. The `KWATZ_` variables of your shell, in either case, are removed for
 the whole test run.
 
