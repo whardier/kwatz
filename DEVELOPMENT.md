@@ -21,7 +21,7 @@ Context7 tools to all of them. The GSD installer writes the grant into the agent
 takes effect only when it runs again:
 
 ```bash
-npx -y @opengsd/gsd-core@1.25.0 --claude --local --relative-includes
+npx -y @opengsd/gsd-core@1.26.0 --claude --local --relative-includes
 ```
 
 Keep `--relative-includes`. Without it the installer writes absolute paths from your home directory into the installed
