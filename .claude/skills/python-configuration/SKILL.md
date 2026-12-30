@@ -8,6 +8,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-configuration
     date: 2026-12-22
     hash: ecc7b745bf5169e8ca9c34c336a03caf28ed2ef017bb17cedb0d0248988c6b1c
+  - path: .reference/skills.sh/.agents/skills/python-configuration
+    date: 2026-12-30
+    hash: ecc7b745bf5169e8ca9c34c336a03caf28ed2ef017bb17cedb0d0248988c6b1c
 ---
 
 # Python configuration
@@ -20,9 +23,9 @@ Targets Python 3.14. pydantic-settings has no version target: the forms below ar
 - Every value that differs between environments comes from the environment: URLs, credentials, limits, feature
   flags. None is written in code, and the same image runs everywhere.
 - One settings class parses and validates all of it at startup. No `os.getenv()` elsewhere in the code.
-- The class lives in `infrastructure/`: `shop/infrastructure/settings.py` in a package named `shop`. Only
-  `infrastructure/` imports it. The domain and the use cases never read it; the wiring passes values in. The import
-  contracts in `python-architecture-patterns` fail the commit otherwise.
+- The class lives in `shop-server`: `shop_server/settings.py`. Only the wiring and the entry point there read it,
+  and they pass values in. `shop-core` and the capability packages cannot import it: the import contracts in
+  `python-architecture-patterns` fail the commit. No contract stops a controller beside it from doing so.
 - A missing or invalid value stops the process at startup with a message that names the setting. It does not
   surface later as `None` in the middle of a request.
 - Defaults make local development work. A secret never has a default.
@@ -118,7 +121,7 @@ def get_settings() -> Settings:
 - A function with `lru_cache` gives one instance without work at import time, and a test can call
   `get_settings.cache_clear()`.
 - The entry point passes `Settings` to the connector factories and the composition root, which sit beside it in
-  `infrastructure/`. An adapter or a use case is given the values or the client it needs, never the settings
+  `shop-server`. An adapter or a use case is given the values or the client it needs, never the settings
   object.
 
 ## Sources and precedence

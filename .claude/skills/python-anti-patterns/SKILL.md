@@ -11,6 +11,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-anti-patterns
     date: 2026-12-29
     hash: 9a98a1ddf7517582a43d9d27e3c84c3e3763791bb1f38926f1fe9bf49ad8e33a
+  - path: .reference/skills.sh/.agents/skills/python-anti-patterns
+    date: 2026-12-30
+    hash: 76dd4b10b0aef675b97db8b95df14b83aff9fcdd5e978a0746a8dc3509705ec8
 ---
 
 # Python anti-patterns checklist

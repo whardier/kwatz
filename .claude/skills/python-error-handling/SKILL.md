@@ -8,6 +8,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-error-handling
     date: 2026-12-22
     hash: 1f1da6dd6e89c36d28660728512bcb93b17d4f210ddfa727e1b519147fea20b9
+  - path: .reference/skills.sh/.agents/skills/python-error-handling
+    date: 2026-12-30
+    hash: 246e47db3ed293af1543effb244da86e6c666392d87ac15fd018eb8002fe2936
 ---
 
 # Python error handling
@@ -46,7 +49,7 @@ Targets Python 3.14. Pydantic has no version target: the forms below are the cur
 ## The hierarchy
 
 ```python
-# --- shop/domain/errors.py
+# --- shop_core/domain/errors.py
 class ShopError(Exception):
     """Base class of every error the project raises on purpose."""
 
@@ -94,19 +97,19 @@ Each driving adapter maps errors to its own responses in one module, with one or
 row wins, so a subclass goes above its base. Anything not in the table is an internal error.
 
 ```python
-# --- shop/adapters/cli/errors.py
+# --- shop_server/errors.py
 logger = logging.getLogger(__name__)
 
-# (error, exit status, public message). None: the error's own message is safe to show.
-ERROR_TABLE: tuple[tuple[type[ShopError], int, str | None], ...] = (
-    (InvalidInputError, 2, None),
-    (EmailAlreadyExistsError, 3, "that email is already registered"),
-    (UserNotFoundError, 4, "no such user"),
+# (error, error code, public message). None: the error's own message is safe to show.
+ERROR_TABLE: tuple[tuple[type[ShopError], str, str | None], ...] = (
+    (InvalidInputError, "invalid_input", None),
+    (EmailAlreadyExistsError, "already_exists", "that email is already registered"),
+    (UserNotFoundError, "not_found", "no such user"),
 )
-INTERNAL_ERROR = (1, "internal error")
+INTERNAL_ERROR = ("internal_error", "internal error")
 
 
-def to_response(exc: Exception) -> tuple[int, str]:
+def to_response(exc: Exception) -> tuple[str, str]:
     for error_type, status, message in ERROR_TABLE:
         if isinstance(exc, error_type):
             logger.warning("rejected: %s", exc)
@@ -120,8 +123,9 @@ def to_response(exc: Exception) -> tuple[int, str]:
 - **A response never echoes the input, and an unexpected error returns a generic message.** The public message is
   fixed text from the table. Only an error whose own message holds no input, such as `InvalidInputError`, is shown
   as it is. Never send `str(exc)` of an arbitrary exception to a caller.
-- An HTTP adapter has the same table with status codes, used by one exception handler (`python-fastapi`). An MCP
-  adapter has its own. The tables are not shared: driving adapters do not import each other.
+- The HTTP controllers have the same table with status codes, used by one exception handler (`python-fastapi`). Each
+  other door, such as MCP, has its own. The tables are not shared: driving adapters do not import each other.
+- `shop-cli` is a client of the server, so it maps responses, not these errors.
 - Guard the order with a test: no row's class may be a subclass of an earlier row's class.
 
 ## Structured input with Pydantic

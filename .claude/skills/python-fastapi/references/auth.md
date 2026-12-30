@@ -33,7 +33,7 @@ neither.
 | Piece | Place | Why |
 | --- | --- | --- |
 | `TokenCodec` | the HTTP adapter | A bearer token is transport detail. The core sees a user ID. |
-| `PasswordHasher` | a port in `shop/domain/ports.py` | The use case decides when to verify. |
+| `PasswordHasher` | a port in `shop_core/domain/ports.py` | The use case decides when to verify. |
 | `PwdlibPasswordHasher` | a driven adapter | The only code that imports pwdlib. |
 | `Authenticate`, `GetUser` | `use_cases/` | The login handler and the current-user provider each call one. |
 
@@ -44,7 +44,7 @@ The lifespan builds one `TokenCodec` and one hasher and puts both on `ApiState` 
 ## Tokens and passwords
 
 ```python
-# --- shop/adapters/http/tokens.py
+# --- shop_server/http/tokens.py
 ALGORITHM = "HS256"  # fixed here, never read from the token header
 
 
@@ -94,7 +94,7 @@ Argon2 is slow on purpose and pwdlib is synchronous, so the adapter runs it in a
 ## Login and the current user
 
 ```python
-# --- shop/use_cases/authenticate.py
+# --- shop_core/use_cases/authenticate.py
 @dataclass(frozen=True, slots=True)
 class AuthenticateRequest:
     email: str
@@ -115,7 +115,7 @@ class Authenticate:
         return credentials.user_id
 
 
-# --- shop/adapters/http/auth.py
+# --- shop_server/http/auth.py
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")
 
 

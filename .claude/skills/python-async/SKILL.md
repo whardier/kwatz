@@ -11,6 +11,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/async-python-patterns
     date: 2026-12-29
     hash: 5ed4e3ea95b394323088b0754668d72d8d0f70905826be41bf3b440f71fa9f07
+  - path: .reference/skills.sh/.agents/skills/async-python-patterns
+    date: 2026-12-30
+    hash: d67100fd7366311244c35cc25ffccd12e950bbbda2528b91785129495269b7fd
 ---
 
 # Python async

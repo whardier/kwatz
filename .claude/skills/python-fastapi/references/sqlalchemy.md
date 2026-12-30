@@ -7,8 +7,8 @@ the documentation for the installed version.
 
 `python-architecture-patterns` owns the general shape in its `references/persistence.md`: the ports (`UnitOfWork`,
 `UserRepository`), the three mapper functions, the in-memory twin, and the rules. This file keeps its names and
-shows only what SQLAlchemy changes. It lives under `adapters/` (`shop/adapters/persistence/` here, a placeholder
-name) and is the only code that imports SQLAlchemy besides the wiring.
+shows only what SQLAlchemy changes. It lives in a capability package (`shop_storage_sql` here, a
+placeholder name) and is the only code that imports SQLAlchemy besides the wiring.
 
 ## Storage model
 

@@ -8,6 +8,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-design-patterns
     date: 2026-12-22
     hash: bb31c26764cb2bf8f19955e1610e8102509cb1569e1575a413ffb3ada23a3c16
+  - path: .reference/skills.sh/.agents/skills/python-design-patterns
+    date: 2026-12-30
+    hash: 56d18fd6695989997d2108d02a3aa242a1eda2b1e9ce427ef5a498013bc1e548
 ---
 
 # Python design patterns
@@ -42,8 +45,9 @@ skill does not define them. It says how to decide with them.
 
 ## Layers
 
-The project has four layers in one package, with imports pointing inward: `infrastructure/`, then `adapters/`, then
-`use_cases/`, then `domain/`. `python-architecture-patterns` owns the rules, and the layout is not a judgment call.
+The project has four layers across a uv workspace, with imports pointing inward. `shop-core` holds `domain` and
+`use_cases`, capability packages hold the driven adapters, and `shop-server` holds the controllers and the wiring.
+`python-architecture-patterns` owns the rules, and the layout is not a judgment call.
 What each layer means for a design decision:
 
 - **Controller** (a driving adapter): parse the input, call one use case, map the result. No business rules and no
@@ -53,7 +57,7 @@ What each layer means for a design decision:
   (`calculate_discount(user, orders)`) over functions that fetch it themselves.
 - **Driven adapter**: queries, external calls, caches, behind a port. Returns domain types, never driver rows or
   ORM models.
-- **Infrastructure**: settings, connector factories, and the one place that names concrete classes.
+- **Wiring** (`shop-server`): settings, connector factories, and the one place that names concrete classes.
 
 Do not return an ORM model or any other storage type from a controller. Map it to a response type at the boundary,
 so a schema change is not an API change.
@@ -66,7 +70,7 @@ so a schema change is not an API change.
   test fakes then need no common base class. A use case's Protocols are the ports in `domain/ports.py`.
 - Inherit only for a real "is a" relation with shared behavior. To add a channel, a backend, or a strategy, pass
   another collaborator.
-- Build the object graph in one place (the composition root, in `infrastructure/`). Nothing else chooses a
+- Build the object graph in one place (the composition root, in `shop-server`). Nothing else chooses a
   concrete class.
 
 ```python

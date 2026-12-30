@@ -8,6 +8,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/langchain-architecture
     date: 2026-12-22
     hash: d608ed5649fb5aff04144e3190b237120779a6adcc2d363aa0ab1ec30c0508cf
+  - path: .reference/skills.sh/.agents/skills/langchain-architecture
+    date: 2026-12-30
+    hash: 1950e48184b3c51cacfadc0bc0e16e21238f3eedcbace6c50c5052777d208191
 ---
 
 # LangChain and LangGraph agents

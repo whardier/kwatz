@@ -9,6 +9,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/arc42-documentation
     date: 2026-12-22
     hash: 8496bbf21e9d28602815b7b8566a9f6941a774dd1821208d78c7daad869dba7e
+  - path: .reference/skills.sh/.agents/skills/arc42-documentation
+    date: 2026-12-30
+    hash: 5bafe6abd6e4a5a8a5c4c5e5af55e20c325b88c597e63e90dba6af9c8c0be5dd
 ---
 
 # arc42 documentation

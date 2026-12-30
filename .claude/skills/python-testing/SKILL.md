@@ -17,6 +17,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/async-python-patterns
     date: 2026-12-29
     hash: 5ed4e3ea95b394323088b0754668d72d8d0f70905826be41bf3b440f71fa9f07
+  - path: .reference/skills.sh/.agents/skills/async-python-patterns
+    date: 2026-12-30
+    hash: d67100fd7366311244c35cc25ffccd12e950bbbda2528b91785129495269b7fd
 ---
 
 # Python testing
@@ -116,8 +119,7 @@ async def test_create_user_duplicate_email_keeps_the_first(clock: Clock) -> None
   fixture removes. Unit tests also touch no clock and no real sleep.
 - A fixture that needs cleanup yields. The default scope is `function`; widen it only for an expensive, read-only
   resource. `autouse=True` is for isolation every test needs, not for test data.
-- `monkeypatch.setenv`, `monkeypatch.delenv(name, raising=False)`, and `monkeypatch.setattr` undo themselves.
-  `tmp_path` is a per-test `pathlib.Path`. Use both instead of editing `os.environ` or writing into the repository.
+- Use `monkeypatch` and `tmp_path` instead of editing `os.environ` or writing into the repository.
 - Give parameter sets IDs so a failure names its case: `pytest.param(60, 59, False, id="before-expiry")`.
 - Pure functions carry doctest examples, and `--doctest-modules` runs them. A doctest never does I/O.
 

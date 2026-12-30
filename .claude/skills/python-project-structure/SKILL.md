@@ -12,6 +12,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-project-structure
     date: 2026-12-29
     hash: b7d35eb6783ddf2a99c130dc570e47341fd78749024382a6f74d146024404918
+  - path: .reference/skills.sh/.agents/skills/python-project-structure
+    date: 2026-12-30
+    hash: 87c846a2b5674edcae0058cfed0d72533cdcd0a2113863a31fcf39178372c68f
 ---
 
 # Python project structure

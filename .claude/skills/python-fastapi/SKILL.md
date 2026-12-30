@@ -11,6 +11,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/fastapi-templates
     date: 2026-12-29
     hash: ff45d61c054d67cf62da1b1ce0107ac8185cf5061e80bbf38ac6156f4a5d0542
+  - path: .reference/skills.sh/.agents/skills/fastapi-templates
+    date: 2026-12-30
+    hash: ff45d61c054d67cf62da1b1ce0107ac8185cf5061e80bbf38ac6156f4a5d0542
 ---
 
 # FastAPI application wiring
@@ -25,32 +28,32 @@ current releases on 2026-12-22, so check the documentation for the installed ver
 
 ## Where each piece goes
 
-- **`create_app()` and its lifespan are wiring, so they live in `infrastructure/`** (`shop/infrastructure/api.py`
-  here). The lifespan is the HTTP entry point's composition root: the only HTTP code that names a concrete adapter
-  or reads `Settings`. Run it with `uvicorn --factory shop.infrastructure.api:create_app`.
-- **The state class, providers, routers, schemas, and error handler are the HTTP adapter,** under `adapters/`
-  (`shop/adapters/http/` here; the name is a placeholder). It imports `use_cases` and `domain`, never
-  `infrastructure` or another adapter. So the state holds ports, port factories, and plain values, not `Settings`
-  and not a client library's type. `Depends` appears nowhere else.
+- **`create_app()` and its lifespan are wiring, so they live in `shop-server`** (`shop_server/api.py` here). The
+  lifespan is the HTTP entry point's composition root: the only HTTP code that names a concrete adapter or reads
+  `Settings`. Run it with `uvicorn --factory shop_server.api:create_app`.
+- **The state class, providers, routers, schemas, and error handler are the HTTP controllers,** also in `shop-server`
+  (`shop_server/http/` here; the name is a placeholder). They never import the wiring, the
+  settings, a capability package, or another adapter (no contract checks this), so the state holds ports, port
+  factories, and plain values. `Depends` appears nowhere else.
 - Whether the API is one application or several mounted ones is not decided. Write one, and ask before mounting.
 
 ## Typed state and providers
 
 ```python
-# --- shop/adapters/http/state.py
+# --- shop_server/http/state.py
 type UnitOfWorkFactory = Callable[[], AbstractAsyncContextManager[UnitOfWork]]
 
 
 class ApiState(State):  # starlette.datastructures.State
     unit_of_work: UnitOfWorkFactory
-    clock: Clock  # shop.domain.ports
+    clock: Clock  # shop_core.domain.ports
     ready: bool
 
     def __init__(self, *, unit_of_work: UnitOfWorkFactory, clock: Clock) -> None:
         super().__init__({"unit_of_work": unit_of_work, "clock": clock, "ready": False})
 
 
-# --- shop/adapters/http/dependencies.py
+# --- shop_server/http/dependencies.py
 def get_api_state(request: Request) -> ApiState:
     state = request.app.state
     if not isinstance(state, ApiState):
@@ -85,21 +88,20 @@ CreateUserDependency = Annotated[CreateUser, Depends(get_create_user)]
   response is sent, error or not. That is safe only because it never commits: the use case commits through the
   unit of work before the handler returns. A provider that commits on exit reports success for a write it then
   loses.
-- **A use case is built per request,** by a plain provider, on that request's unit of work.
 - A `yield` provider that catches an exception re-raises it. Request state never goes on `ApiState`.
 - Do not use `Depends(..., scope="lifespan")`: process-scoped objects go on the typed state.
 
 ## Application factory and lifespan
 
 ```python
-# --- shop/infrastructure/api.py
+# --- shop_server/api.py
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # loaded once, at startup; a bad value stops the process here
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         async with AsyncExitStack() as stack:
-            engine = await stack.enter_async_context(open_database(settings))  # shop/infrastructure/connectors.py
+            engine = await stack.enter_async_context(open_database(settings))  # shop_server/connectors.py
             session_factory = async_sessionmaker(engine, expire_on_commit=False)
             state = ApiState(unit_of_work=partial(open_unit_of_work, session_factory), clock=utc_now)
             app.state = state  # assigned once, after every connector is open
@@ -170,7 +172,7 @@ async def readyz(state: ApiStateDependency, response: Response) -> dict[str, boo
 has its own table, with status codes, and one handler that serves every route:
 
 ```python
-# --- shop/adapters/http/errors.py
+# --- shop_server/http/errors.py
 # (error, status code, public message). None: the error's own message is safe to show. Most specific first.
 ERROR_TABLE: tuple[tuple[type[ShopError], int, str | None], ...] = (
     (InvalidInputError, 422, None),
@@ -189,7 +191,7 @@ async def handle_shop_error(request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse({"detail": message}, status_code=status)
 ```
 
-- Handlers do not catch domain errors or raise `HTTPException` for them. They let the error reach this handler.
+- Handlers neither catch domain errors nor raise `HTTPException` for them.
 - A row is a caller's mistake and logs one warning line. A `ShopError` with no row is a failure on our side: it
   logs the traceback and answers with the generic message.
 - Anything that is not a `ShopError` gets the framework's plain 500, which shows nothing of the exception while
@@ -220,7 +222,6 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
 - `AsyncClient(transport=ASGITransport(app=app))`, not the removed `AsyncClient(app=app)`.
 - Do not import Starlette's `TestClient`: it currently warns that httpx is deprecated for it in favor of httpx2,
   and under `filterwarnings = ["error"]` that fails collection. No client change is decided.
-- Fixtures, markers, and fakes belong to `python-testing`.
 
 ## Related skills
 

@@ -9,6 +9,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-code-style
     date: 2026-12-22
     hash: ac7538b1ccb0e4b1cbcccfe883ff3d5e004e138af1b6830359a81a0400abc71c
+  - path: .reference/skills.sh/.agents/skills/python-code-style
+    date: 2026-12-30
+    hash: ac7538b1ccb0e4b1cbcccfe883ff3d5e004e138af1b6830359a81a0400abc71c
 ---
 
 # Python code style
@@ -207,6 +210,22 @@ language = "system"
 entry = "uv run --no-sync lint-imports"
 types = ["python"]
 pass_filenames = false
+
+[[repos.hooks]]
+id = "ty"
+name = "ty check"
+language = "system"
+entry = "uv run --no-sync ty check"
+always_run = true
+pass_filenames = false
+
+[[repos.hooks]]
+id = "pytest"
+name = "pytest"
+language = "system"
+entry = "uv run --no-sync pytest"
+always_run = true
+pass_filenames = false
 ```
 
 - Project tools run as **local** hooks through `uv run --no-sync`, so the version comes from `uv.lock` alone. Do not
@@ -218,7 +237,8 @@ pass_filenames = false
   project.
 - The import contracts belong to `python-architecture-patterns`. Add a local hook of the same shape for each
   generated file that has a staleness check.
-- Where `ty check` runs, as a hook or only in CI, is not decided. Do not add it as a hook without asking.
+- Every commit also runs `ty check` and the tests. A commit that holds only a failing test uses
+  `SKIP=pytest,ty git commit`; no other commit skips them.
 
 ## CI gate
 
@@ -227,9 +247,10 @@ CI runs the same hooks, so the gate and a developer's machine cannot drift apart
 ```bash
 uv sync --locked
 uv run --no-sync prek run --all-files
-uv run --no-sync ty check src scripts
 uv run --no-sync pytest --hypothesis-profile=ci
 ```
+
+The hooks already run `ty check`. The tests run again for the `ci` Hypothesis profile.
 
 `prek run --all-files` exits non-zero when a hook fails or rewrites a file. The checkout needs full history, because
 the version comes from Git tags; `python-uv` has the workflow steps around these commands.

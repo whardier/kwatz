@@ -11,6 +11,9 @@ sources:
   - path: .reference/skills.sh/.agents/skills/python-resilience
     date: 2026-12-29
     hash: ca23b9a771929ad20e2ff59df7d39b5439789efc09ac70ef20db5de79c1d57f2
+  - path: .reference/skills.sh/.agents/skills/python-resilience
+    date: 2026-12-30
+    hash: 795fc383264ac059dc1590600f8afb05dccf4ef759f1d21227de047e5bfd03cc
 ---
 
 # Python resilience
