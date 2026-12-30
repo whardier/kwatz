@@ -110,8 +110,9 @@ def main() -> int:
         if name.startswith(COPIED_THROUGH) and (edited := edits_to_copy(patched / name, skill_md.parent)):
             rows.append(f"{'EDITED':8} {name}: differs from its patched reference in {', '.join(edited)}")
             stale.append(name)
-        for entry in sources_of(skill_md):
-            path = entry.get("path", "")
+        # Earlier entries for a source stay as history, so only the last one says what the skill was built from.
+        latest = {entry.get("path", ""): entry for entry in sources_of(skill_md)}
+        for path, entry in latest.items():
             if not path.startswith(REFERENCE_PREFIX):
                 rows.append(f"{'untracked':8} {name} <- {path} (not in the lock file; check git log for that path)")
                 continue
