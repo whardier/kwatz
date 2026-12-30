@@ -7,6 +7,79 @@ Newest run first. Each run records the reference roots it read, routing collisio
 each was resolved. On a re-run of the same date, refresh that date's section in place. New resolution rows take the
 next free R (routing) or C (contradiction) ID.
 
+## 2026-12-30 (sixth run: done)
+
+Plan: `tmp/2026-12-30-skill-sync/plan.md`, status DONE (2026-12-30). A re-sync in 2 batches.
+
+### Summary
+
+- **Factored out:** None.
+- **Updated:** `python-fastapi`, `python-configuration`, `python-design-patterns`, `python-error-handling` (workspace
+  paths), `python-testing` (trimmed under the ceiling), `python-code-style` (the CI gate's commands and the `ty`
+  and `pytest` hooks), and the sync rules and skills (no decision records). Found while writing: `scripts/skill-drift.py`
+  judges only the last entry per source.
+- **Refreshed:** `arc42-documentation`, `python-anti-patterns`, `python-async`, `python-design-patterns`,
+  `python-error-handling`, `python-langchain`, `python-project-structure`, `python-resilience`, `python-testing`.
+  Provenance only: the upstream changes need no body change.
+- **Gaps filled:** None.
+
+Nothing planned was left undone.
+
+### Run record
+
+- **Reference roots:** `.reference/skills.sh` re-vendored, 11 files changed; `.reference/local` unchanged.
+- **Standards:** version targets checked 2026-12-30 against the PyPI JSON API and endoflife.date; all current. No
+  advisory source was checked.
+- **Context7:** available.
+- **User decisions:** the plan was approved with both leftovers from the fifth run included; a sync writes no decision
+  record.
+
+### Results
+
+- **Targets written:** the 12 skills under "Batches written", the sync rules, and the three `skill-sync-*` skills.
+- **Estimated tokens, before -> after:** always-on 2,611 -> 2,611; activation 58,238 -> 58,800; on demand
+  38,616 -> 38,616. Activation grew from the added `sources` entries and the `ty` and `pytest` hook example.
+- **Corrections:** 6 rows below, none a security fix.
+- **Review:** integrity, security and staleness, routing, standards, and drift pass. No file is over the ceiling.
+
+### Contradiction resolutions
+
+| ID  | Conflict | Resolution | Decided by |
+| --- | -------- | ---------- | ---------- |
+| C47 | Upstream now chains a parse error with `from e`; `python-error-handling` uses `from None` | Keep ours | Reference text ranks last |
+| C48 | Upstream retries httpx errors; `python-resilience` retries aiohttp errors | Keep aiohttp | HTTP client record |
+
+### Open items
+
+- The fifth run's other open items stand. Its single-package and `ty check` items are done.
+- `python-testing` (11,930), `python-fastapi` (11,919), `documentation-and-adrs` (11,991), and `python-uv` (11,868)
+  are just under the 12,000 ceiling. Each new `sources` entry adds about 160 characters, so the next re-sync of any
+  of them needs a split or a trim.
+- The adopted code style record still says `ty check` runs over `src` and `scripts`, and that where it runs is not
+  decided. Neither holds since Phase 1.
+- The hook example in `python-code-style` passes staged files to Ruff; the repository's hooks check the whole tree.
+
+### Batches written
+
+| Batch | Targets | Before -> after (characters, `SKILL.md` + references) |
+| ----- | ------- | ----------------------------------------------------- |
+| 1 | `arc42-documentation`, `python-anti-patterns`, `python-async` | 8,317 -> 8,479; 4,905 -> 5,068; 12,495 -> 12,659 |
+| 1 | `python-design-patterns`, `python-error-handling`, `python-langchain` | 6,864 -> 7,114; 10,899 -> 11,216; 16,784 -> 16,949 |
+| 1 | `python-project-structure`, `python-resilience`, `python-testing` | 9,704 -> 9,871; 16,225 -> 16,385; 26,671 -> 26,835 |
+| 2 | `python-fastapi`, `python-configuration`, `python-code-style` | 27,018 -> 27,240 (about); 8,136 -> 8,329; 10,130 -> 10,673 |
+
+### Corrections
+
+| Skill or file | Change | Source |
+| ------------- | ------ | ------ |
+| `python-fastapi`, `python-configuration`, `python-design-patterns`, `python-error-handling` | Example paths follow the workspace | Project layout and workspace records |
+| `python-error-handling` | The error table example moved from a CLI adapter to `shop-server`; `shop-cli` is a client of the server | Project layout record |
+| `python-code-style` | `ty check` and `pytest` hooks added, "where ty runs" no longer open, `ty check src scripts` removed | `01-CONTEXT.md` D-09 and D-17; `prek.toml` |
+| `consolidation-rules.md`, the three `skill-sync-*` skills | A sync writes no decision record | The user's request, 2026-12-30 |
+| `scripts/skill-drift.py` | Judges the last `sources` entry per source, so kept history no longer reads as drift | Run |
+
+No security fixes. Sources of the nine refreshed skills were compared by upstream diff, not reread in full.
+
 ## 2026-12-29 (fifth run: done)
 
 Plan: `tmp/2026-12-29-skill-sync/plan.md`, status DONE (2026-12-29). A re-sync of 11 skills in 5 batches.
