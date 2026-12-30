@@ -73,9 +73,8 @@ re-sync: start a new namespace and let steps 1 and 2 decide what, if anything, c
 11. **Ask the user.** Ask only what precedence can't settle, at most three questions per round, then stop and wait.
 12. **Apply the answers.**
     - Record them under "User answers" and update the affected targets and batches.
-    - Write approved version targets to `knowledge/standards/version-targets.md`, and record each decision that sets or
-      moves a standard or rules a tool in or out in `knowledge/decisions/`, both as `CLAUDE.md` describes. Add a
-      pattern to the rules' "Security and staleness" greps for each tool ruled out.
+    - Write approved version targets to `knowledge/standards/version-targets.md`, as `CLAUDE.md` describes. Write no
+      decision record. Add a pattern to the rules' "Security and staleness" greps for each tool ruled out.
     - Set the status to `APPROVED (YYYY-MM-DD)`.
     - Add a dated section for this run to the sync log, newest first. Open it with "Summary (planned)", the four
       headings "Records" in the rules defines, copied from the plan's Summary. Then: roots, the date the standards

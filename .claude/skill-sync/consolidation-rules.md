@@ -162,8 +162,8 @@ The standards are the authority for what every skill targets. They are:
 
 **The version targets file does not exist until the first sync run creates it.** While it is missing, no target has
 been set: `skill-sync-plan` proposes the targets that the skills in scope need, verified against the chain below, and
-asks the user. What the user approves is written as an Open Knowledge Format concept following `CLAUDE.md`, and
-significant choices also get a decision record.
+asks the user. What the user approves is written as an Open Knowledge Format concept following `CLAUDE.md`. A
+sync writes no decision record.
 
 - **Read them every run, and never target from memory or from a reference.** A reference was written against whatever
   was current when its author wrote it, and a model recalls something older still. The standards win over both. A skill
@@ -398,14 +398,12 @@ sources:
 
   The plan phase writes it as intent, under "Summary (planned)". The review phase rewrites it as what happened,
   renames it "Summary", and adds a last line for anything planned and not done.
-- **Decisions:** a user decision that sets or moves a standard, rules a tool in or out, or changes these rules is also
-  recorded in `knowledge/decisions/` as `CLAUDE.md` describes. The sync log links to the record instead of restating
-  it.
-- **A contradiction can expose a project decision.** When resolving one settles how project code is written or built
-  (where tests live, the import style, how images are pinned), it is a project decision that the sync happened to
-  surface, not a sync artifact. Record it as `CLAUDE.md` describes: one record per subject, named for the subject,
-  at `x-adr-status: draft` until the user agrees. The sync log row links to it. Resolutions about what a skill covers or
-  how it is worded stay in the sync log only.
+- **No decision records.** A sync reads `knowledge/decisions/` and never creates or changes a record there. What
+  the user decides during a run goes to the sync log, a version target to `knowledge/standards/version-targets.md`,
+  and a rule about how a sync works into this file.
+- **A contradiction can settle how project code is written** (where tests live, the import style, how images are
+  pinned). The convention stays in the skill that teaches it, and the sync log row says why. If it looks like an
+  architectural decision, list it in the run's open items for the user to take up outside the sync.
 - **Nothing durable lives only in the plan.** The write phase copies each batch's Corrections rows and the batch's
   before and after sizes into the run's sync log section as it finishes the batch, because the plan is gitignored and
   a run can stop before review.

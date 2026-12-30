@@ -105,8 +105,8 @@ lines:
 
 As each batch finishes, copy its Corrections rows and its before and after sizes into this run's section of
 `.claude/skill-sync/sync-log.md`, and run `scripts/skill-drift.py` to confirm every skill written reads `current`. It
-keeps failing until the last batch, because it also names the reference skills not yet written. If the batch applied
-a resolution that is really a project decision, record it as "Records" in the rules describes.
+keeps failing until the last batch, because it also names the reference skills not yet written. Write no decision
+record; "Records" in the rules says where a decision that surfaces goes.
 
 When every batch is checked, run `scripts/skill-drift.py`. It must pass: every reference skill has a current active
 skill built from it. Then name the next step, `/skill-sync-review`. Don't commit. Review proposes the commits.

@@ -51,9 +51,8 @@ Read `.claude/skill-sync/consolidation-rules.md` before starting.
    - Corrections: the count, plus one line per security fix.
    - Open items, including follow-up work. Remove the open items this run finished.
 
-   Confirm that every user decision from the run that set or moved a standard has its record in
-   `knowledge/decisions/`, and run the validator on `knowledge/` as `CLAUDE.md` describes. Then set the plan's status
-   to `DONE (YYYY-MM-DD)`.
+   Write no decision record. If the run changed anything in `knowledge/`, run the validator on it as `CLAUDE.md`
+   describes. Then set the plan's status to `DONE (YYYY-MM-DD)`.
 
 7. **Propose commits** in Conventional Commits form, staging explicit paths. For example:
    - `feat(skills): add consolidated skills from reference sync` (`.claude/skills/`)

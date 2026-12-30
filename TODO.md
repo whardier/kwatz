@@ -32,12 +32,6 @@ architectural decision, as `CLAUDE.md` describes.
 - **Network lockdown for tests, when a reason appears.** Run those tests with no network, for example in Docker with
   networking off.
 
-## At the next skill sync
-
-- **Bring the sync rules in line with `CLAUDE.md`.** `.claude/skill-sync/consolidation-rules.md` still sends a
-  convention that a sync settles into a decision record, and treats the decision records as the source of every
-  convention. Conventions now live in the skills, and a decision record is written only when the project owner asks.
-
 ## Tooling
 
 The Python project and its lockfile now exist, so these can be done.
