@@ -2,7 +2,7 @@
 
 ## 2026-12-30
 
-* **Update**: Added the open points of each decision under its entry in the
+* **Update**: Added the outliers of each decision under its entry in the
   [decisions index](decisions/index.md).
 
 ## 2026-12-29
