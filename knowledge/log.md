@@ -1,5 +1,10 @@
 # Knowledge log
 
+## 2026-12-30
+
+* **Update**: Added the open points of each decision under its entry in the
+  [decisions index](decisions/index.md).
+
 ## 2026-12-29
 
 * **Creation**: At the project owner's direction, drafted
